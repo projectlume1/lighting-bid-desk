@@ -93,5 +93,6 @@
   "url": "",
   "note": "Set url to the reader service (Make webhook or worker) once it exists. Never put an API key in this file."
  },
- "register_url": "https://script.google.com/macros/s/AKfycbwOEnZFyjfibFcIQ7wKfqBPQE1cL6Y30HAWLBPplurJ3Cj2fD3r3B5BiBhFnC5jqdM/exec"
+ "register_url": "https://script.google.com/macros/s/AKfycbwOEnZFyjfibFcIQ7wKfqBPQE1cL6Y30HAWLBPplurJ3Cj2fD3r3B5BiBhFnC5jqdM/exec",
+ "portal_url": "https://projectlume1.github.io/lighting-bid-desk/portal/"
 }

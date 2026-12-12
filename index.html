@@ -142,6 +142,7 @@ td select,td input.w{min-height:40px;font-size:15px;padding:6px 8px;text-align:l
 .over{color:var(--bad);font-weight:700}
 h2.sec{margin-top:28px}
 details.paste{margin-top:8px;border-top:0;padding-top:0}details.paste summary{font-size:15px;min-height:36px}
+label.chk{display:flex;gap:6px;align-items:center;font-size:14px;white-space:nowrap}label.chk input{width:auto;min-height:0}
 .pd{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 14px;padding:10px 12px;background:var(--soft);border:1px solid var(--hair)}.pd label{font-size:13px;color:var(--mute);display:grid;gap:2px}.pd input{min-height:40px;padding:6px 8px}
 .foot{border-top:2px solid var(--rule);font-size:14px;color:var(--mute)}.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}.foot b{color:var(--ink);font-weight:500}
 details{margin-top:36px;border-top:1px solid var(--rule);padding-top:10px}
@@ -658,7 +659,7 @@ function vFollow(){
   const cl={};for(const r of rows){const k=r.c.gc||r.x.architect||'Not given';const g=cl[k]=cl[k]||{n:0,open:0,won:0,lost:0,wonv:0,bidv:0};g.n++;if(r.stt=='Won'){g.won++;g.wonv+=r.T.grand}else if(r.stt=='Lost')g.lost++;else if(r.stt!='No bid')g.open++;g.bidv+=r.T.grand}
   return `<div class="lede"><div><h2>Follow-up and clients</h2><p>What needs attention, every bid's status, and how each client has gone. Statuses, dates, notes and price-request dates are kept in this browser and, once connected, in the team register sheet.</p></div></div>
   ${vSync()}<div class="due">${groups.map(([h,G])=>`<div class="${G.some(g=>g.hot)?'hot':''}"><h3>${h}</h3>${G.length?`<ul>${G.map(g=>`<li>${esc(g.txt)}${g.kind=='chase'?` <button type="button" class="link" data-chase="${esc(g.m)}" data-p="${esc(g.x.project)}">copy chase</button>`:g.kind=='fup'?` <button type="button" class="link" data-fup="${esc(g.x.project)}">copy follow-up</button>`:''}</li>`).join('')}</ul>`:'<p class="raw" style="margin:0">Nothing due.</p>'}</div>`).join('')}</div>
-  <h2>Bids</h2><div class="scroll"><table class="stack"><thead><tr><th>Project</th><th>Bidding to</th><th>Bid date</th><th>Status</th><th>Manufacturer quotes</th><th class="num">Bid total</th><th>Next follow-up</th><th>Notes</th></tr></thead><tbody>${rows.map(r=>`<tr>
+  <h2>Bids</h2><div class="scroll"><table class="stack"><thead><tr><th>Project</th><th>Bidding to</th><th>Bid date</th><th>Status</th><th>Manufacturer quotes</th><th class="num">Bid total</th><th>Next follow-up</th><th>Notes</th><th>Client portal</th></tr></thead><tbody>${rows.map(r=>`<tr>
   <td data-l="Project" style="min-width:11em"><button type="button" class="link" data-openp="${r.i}">${esc(r.x.project)}</button><div class="raw">${esc(r.x.architect||'Architect not given')}</div></td>
   <td data-l="Bidding to"><input class="w" data-crm="${esc(r.x.project)}" data-f="gc" value="${esc(r.c.gc||'')}" placeholder="Contractor or client" aria-label="Bidding to"><input class="w" data-crm="${esc(r.x.project)}" data-f="contact" value="${esc(r.c.contact||'')}" placeholder="Contact name" aria-label="Contact" style="margin-top:4px"><input class="w" type="email" data-crm="${esc(r.x.project)}" data-f="email" value="${esc(r.c.email||'')}" placeholder="Contact email" aria-label="Contact email" style="margin-top:4px"></td>
   <td data-l="Bid date">${esc(fmtD(r.x.bid)||'Not set')}${isFinite(r.bd)&&r.stt=='Bidding'?`<div class="${r.bd<0?'over':'raw'}">${r.bd<0?(-r.bd)+' days ago':r.bd==0?'today':'in '+r.bd+' days'}</div>`:''}</td>
@@ -666,9 +667,11 @@ function vFollow(){
   <td data-l="Quotes">${r.inn} of ${r.Ms.length} in${r.wait.length?`<div class="raw">Waiting: ${r.wait.map(m=>`${esc(m)} <button type="button" class="link" data-chase="${esc(m)}" data-p="${esc(r.x.project)}">chase</button>`).join(', ')}</div>`:''}</td>
   <td class="num" data-l="Bid total">${r.T.grand?money(r.T.grand):'—'}</td>
   <td data-l="Next follow-up"><input class="w" type="date" data-crm="${esc(r.x.project)}" data-f="follow" value="${esc(r.c.follow||'')}" aria-label="Next follow-up"></td>
-  <td data-l="Notes"><input class="w" data-crm="${esc(r.x.project)}" data-f="notes" value="${esc(r.c.notes||'')}" placeholder="Notes" aria-label="Notes" style="min-width:12em">${/submitted/i.test(r.stt)?` <button type="button" class="link" data-fup="${esc(r.x.project)}">copy follow-up</button>`:''}</td></tr>`).join('')}</tbody></table></div>
-  <h2 class="sec">Clients</h2><div class="scroll"><table class="stack"><thead><tr><th>Client</th><th class="num">Bids</th><th class="num">Open</th><th class="num">Won</th><th class="num">Lost</th><th class="num">Hit rate</th><th class="num">Value bid</th><th class="num">Value won</th></tr></thead><tbody>${Object.entries(cl).sort((a,b)=>b[1].n-a[1].n).map(([k,g])=>`<tr><td data-l="Client"><b>${esc(k)}</b></td><td class="num" data-l="Bids">${g.n}</td><td class="num" data-l="Open">${g.open}</td><td class="num" data-l="Won">${g.won}</td><td class="num" data-l="Lost">${g.lost}</td><td class="num" data-l="Hit rate">${g.won+g.lost?Math.round(g.won/(g.won+g.lost)*100)+'%':'—'}</td><td class="num" data-l="Value bid">${g.bidv?money(g.bidv):'—'}</td><td class="num" data-l="Value won">${g.wonv?money(g.wonv):'—'}</td></tr>`).join('')}</tbody></table></div>
-  <p class="raw">A client is the "Bidding to" contractor when filled in, otherwise the architect.</p>`;
+  <td data-l="Notes"><input class="w" data-crm="${esc(r.x.project)}" data-f="notes" value="${esc(r.c.notes||'')}" placeholder="Notes" aria-label="Notes" style="min-width:12em">${/submitted/i.test(r.stt)?` <button type="button" class="link" data-fup="${esc(r.x.project)}">copy follow-up</button>`:''}</td>
+  <td data-l="Client portal" style="min-width:14em"><label class="chk"><input type="checkbox" data-crm="${esc(r.x.project)}" data-f="portal" ${r.c.portal=='hide'?'':'checked'}> Show to client</label><input class="w" data-crm="${esc(r.x.project)}" data-f="cnote" value="${esc(r.c.cnote||'')}" placeholder="Note the client sees" aria-label="Note the client sees" style="margin-top:4px"><input class="w" type="url" data-crm="${esc(r.x.project)}" data-f="qurl" value="${esc(r.c.qurl||'')}" placeholder="Quotation link (https://)" aria-label="Quotation link for the client" style="margin-top:4px"></td></tr>`).join('')}</tbody></table></div>
+  <h2 class="sec">Clients</h2><div class="scroll"><table class="stack"><thead><tr><th>Client</th><th class="num">Bids</th><th class="num">Open</th><th class="num">Won</th><th class="num">Lost</th><th class="num">Hit rate</th><th class="num">Value bid</th><th class="num">Value won</th><th>Portal</th></tr></thead><tbody>${Object.entries(cl).sort((a,b)=>b[1].n-a[1].n).map(([k,g])=>`<tr><td data-l="Client"><b>${esc(k)}</b></td><td class="num" data-l="Bids">${g.n}</td><td class="num" data-l="Open">${g.open}</td><td class="num" data-l="Won">${g.won}</td><td class="num" data-l="Lost">${g.lost}</td><td class="num" data-l="Hit rate">${g.won+g.lost?Math.round(g.won/(g.won+g.lost)*100)+'%':'—'}</td><td class="num" data-l="Value bid">${g.bidv?money(g.bidv):'—'}</td><td class="num" data-l="Value won">${g.wonv?money(g.wonv):'—'}</td><td data-l="Portal">${portalCell(k)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="raw">A client is the "Bidding to" contractor when filled in, otherwise the architect.</p>
+  ${vPortal()}`;
 }
 function vSvc(){
   return `<p>Spreadsheets and CSV files are read in this page. Text PDFs are read by a built-in table reader. Drawing-sheet or scanned PDFs, and the "Ask AI" buttons, need a small reader service that holds the Claude API key, because a key can never sit in a public web page.</p>
@@ -703,7 +706,7 @@ let ptm;function touch(p){if(!p)return;crm(p).u=now();save();if(REG&&KEY){clearT
 function payload(){
   const bids=[],requests=[];
   for(const x of S){const c=crm(x.project),L=lines(x),T=bidTot(bidRows(L,x),x),inb=L.filter(l=>l.pick);
-    bids.push({project:x.project,architect:x.architect||'',bidding_to:c.gc||'',contact:c.contact||'',bid_date:x.bid||'',status:c.status||'Bidding',submitted:c.subm||'',next_follow_up:c.follow||'',notes:c.notes||'',bid_total:T.grand?T.grand.toFixed(2):'',cost_total:T.cost?T.cost.toFixed(2):'',types:L.length,in_bid:inb.length,to_source:L.filter(l=>l.state=='source').length,quote_no:quoteNo(x),updated_at:c.u||'',contact_email:c.email||'',follow_up_text:fupText(x)});
+    bids.push({project:x.project,architect:x.architect||'',bidding_to:c.gc||'',contact:c.contact||'',bid_date:x.bid||'',status:c.status||'Bidding',submitted:c.subm||'',next_follow_up:c.follow||'',notes:c.notes||'',bid_total:T.grand?T.grand.toFixed(2):'',cost_total:T.cost?T.cost.toFixed(2):'',types:L.length,in_bid:inb.length,to_source:L.filter(l=>l.state=='source').length,quote_no:quoteNo(x),updated_at:c.u||'',contact_email:c.email||'',follow_up_text:fupText(x),portal:c.portal=='hide'?'hide':'show',client_note:c.cnote||'',quote_url:c.qurl||''});
     const by={};inb.forEach(l=>(by[l.pick.mfr]=by[l.pick.mfr]||[]).push(l));
     for(const m in by){const r=(st.rq||{})[x.project+':'+m]||{};requests.push({request_id:x.project+'|'+m,project:x.project,manufacturer:m,types:by[m].map(l=>l.sp.tag).join(' '),sent:r.sent||'',received:r.recv||'',bid_date:x.bid||'',request_text:reqText(x,m,by[m]),chase_text:chaseText(x,m),updated_at:r.u||''})}}
   return {bids,requests};
@@ -716,12 +719,59 @@ async function sync(action){
     const r=await fetch(REG,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
     const j=await r.json();if(!j.ok)throw new Error(j.error=='bad key'?'The Register did not accept the sync key.':j.error||'error');
     if(action=='pull'){let n=0;
-      for(const b of j.bids||[]){if(!b.project)continue;const c=crm(b.project);if(b.updated_at&&b.updated_at>(c.u||'')){Object.assign(c,{status:b.status||c.status,gc:b.bidding_to,contact:b.contact,email:b.contact_email||c.email,follow:b.next_follow_up,notes:b.notes,subm:b.submitted,u:b.updated_at});n++}}
+      for(const b of j.bids||[]){if(!b.project)continue;const c=crm(b.project);if(b.updated_at&&b.updated_at>(c.u||'')){Object.assign(c,{status:b.status||c.status,gc:b.bidding_to,contact:b.contact,email:b.contact_email||c.email,follow:b.next_follow_up,notes:b.notes,subm:b.submitted,portal:b.portal||c.portal,cnote:b.client_note??c.cnote,qurl:b.quote_url??c.qurl,u:b.updated_at});n++}}
       st.rq=st.rq||{};for(const q of j.requests||[]){if(!q.project||!q.manufacturer)continue;const k=q.project+':'+q.manufacturer,r=st.rq[k]||{};if(q.updated_at&&q.updated_at>(r.u||'')){st.rq[k]={...r,sent:q.sent,recv:q.received,u:q.updated_at};n++}}
       st.sync={at:now(),msg:`Read the Register: ${n} change${n==1?'':'s'} brought in.`};save();render();sync('push');return}
     st.sync={at:now(),msg:`Saved to the Register: ${j.bids} bid row${j.bids==1?'':'s'} and ${j.requests} request row${j.requests==1?'':'s'} updated.`};
   }catch(e){st.sync={...(st.sync||{}),msg:/Failed to fetch|NetworkError|Load failed/i.test(e.message)?'Could not reach the Register from here. Sync works on the GitHub Pages site; this preview blocks outside connections.':e.message}}
   save();paintSync();
+}
+/* ---------- client portal (access links and requests; clients only ever get client-safe fields) ---------- */
+let PORTAL={codes:null,intake:null,msg:'',busy:false};
+const portalBase=()=>meta.portal_url||new URL('portal/',location.href).href;
+const portalLink=c=>portalBase()+'#c='+c;
+const clientOf=x=>{const c=crm(x.project);return c.gc||x.architect||'Not given'};
+const activeCode=k=>(PORTAL.codes||[]).find(c=>String(c.active).toLowerCase()!='no'&&norm(c.client)==norm(k));
+async function portalCall(body){
+  const r=await fetch(REG,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,...body})});
+  const j=await r.json();if(!j.ok)throw new Error(j.error=='bad key'?'The Register did not accept the sync key.':j.error=='unknown action'?'The Register needs ClientPortal.gs and a new web app version (see docs/DEPLOY.md).':j.error||'error');return j;
+}
+async function portalLoad(){
+  if(!REG||!KEY||PORTAL.busy)return;PORTAL.busy=true;PORTAL.msg='Reading the client portal…';
+  try{const [a,b]=await Promise.all([portalCall({action:'client_codes_list'}),portalCall({action:'client_intake_list'})]);PORTAL.codes=a.codes||[];PORTAL.intake=b.intake||[];PORTAL.msg=''}
+  catch(e){PORTAL.msg=/Failed to fetch|NetworkError|Load failed/i.test(e.message)?'Could not reach the Register from here.':e.message}
+  PORTAL.busy=false;if(area=='follow')render();
+}
+function portalCell(k){
+  if(!REG||!KEY)return '<span class="raw">Connect sync</span>';
+  if(!PORTAL.codes)return '<span class="raw">…</span>';
+  const a=activeCode(k);
+  return a?`<button type="button" class="link" data-cplink="${esc(a.code)}">copy link</button>`:k=='Not given'?'':`<button type="button" class="link" data-mkcode="${esc(k)}">create link</button>`;
+}
+const ISTAT=['New','Contacted','Added as bid','Closed'];
+function vPortal(){
+  const head=`<h2 class="sec">Client portal</h2><p class="raw">Each client signs in at <a href="${esc(portalBase())}" target="_blank" rel="noopener">${esc(portalBase())}</a> with their own link and sees only their projects: stage, bid date, quotation number once sent, your note and the quotation link. Costs, totals, margins, internal notes and manufacturer pricing never leave the Register.</p>`;
+  if(!REG||!KEY)return head+'<p class="raw">Connect the sync key above to create client links and see portal requests.</p>';
+  if(PORTAL.codes==null&&!PORTAL.busy)setTimeout(portalLoad,0);
+  const codes=(PORTAL.codes||[]).slice().reverse(),intake=(PORTAL.intake||[]).slice().reverse(),newN=intake.filter(r=>(r.status||'New')=='New').length;
+  return head+`<div class="pd"><div style="flex:1 1 22em"><b>Access links</b><div class="raw">${PORTAL.msg?esc(PORTAL.msg):'Create a link from the Portal column in Clients. Send it yourself; nothing is emailed from here.'}</div></div><button type="button" class="small" id="cpRe">Refresh</button></div>
+  ${codes.length?`<div class="scroll"><table class="stack"><thead><tr><th>Client</th><th>Created</th><th>Last opened</th><th class="num">Opens</th><th>Status</th><th></th></tr></thead><tbody>${codes.map(c=>{const on=String(c.active).toLowerCase()!='no';return `<tr><td data-l="Client"><b>${esc(c.client)}</b></td><td data-l="Created">${esc(fmtD(String(c.created).slice(0,10)))}</td><td data-l="Last opened">${c.last_seen?esc(fmtD(String(c.last_seen).slice(0,10))):'<span class="raw">Not yet</span>'}</td><td class="num" data-l="Opens">${esc(c.views||'0')}</td><td data-l="Status">${on?'Active':'<span class="raw">Revoked</span>'}</td><td>${on?`<button type="button" class="link" data-cplink="${esc(c.code)}">copy link</button> · <button type="button" class="link" data-revoke="${esc(c.code)}" data-cl="${esc(c.client)}">revoke</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:PORTAL.codes?'<p class="raw">No client links yet.</p>':''}
+  <h2 class="sec">Requests from the portal${newN?` <span class="st source">${newN} new</span>`:''}</h2>
+  ${intake.length?`<div class="scroll"><table class="stack"><thead><tr><th>Received</th><th>From</th><th>Project</th><th>Message</th><th>Status</th></tr></thead><tbody>${intake.map(r=>`<tr><td data-l="Received">${esc(fmtD(String(r.received).slice(0,10)))}<div class="raw">${esc(r.kind)}</div></td><td data-l="From"><b>${esc(r.contact||r.company)}</b>${r.contact&&r.company?`<div>${esc(r.company)}</div>`:''}<div class="raw">${esc(r.email)}${r.phone?' · '+esc(r.phone):''}</div>${r.client_from_code?`<div class="raw">Signed in as ${esc(r.client_from_code)}</div>`:''}</td><td data-l="Project">${esc(r.project||'—')}${r.location?`<div class="raw">${esc(r.location)}</div>`:''}${r.bid_date?`<div class="raw">Bid ${esc(fmtD(r.bid_date))}</div>`:''}${r.architect?`<div class="raw">${esc(r.architect)}</div>`:''}${/^https?:\/\//i.test(r.files_link||'')?`<div><a href="${esc(r.files_link)}" target="_blank" rel="noopener noreferrer">Drawings</a></div>`:''}</td><td data-l="Message" style="white-space:pre-wrap;max-width:28em">${esc(r.message)}</td><td data-l="Status"><select data-intake="${esc(r.id)}" aria-label="Request status">${ISTAT.map(o=>`<option ${(r.status||'New')==o?'selected':''}>${o}</option>`).join('')}</select>${r.kind=='Access request'&&!activeCode(r.company||r.contact)?` <div><button type="button" class="link" data-mkcode="${esc(r.company||r.contact)}">create link</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`:PORTAL.intake?'<p class="raw">No requests yet. New projects and access requests that clients send from the portal show here.</p>':''}`;
+}
+async function mkCode(client){
+  const projects=S.filter(x=>norm(clientOf(x))==norm(client)).map(x=>x.project).join('|');
+  try{const j=await portalCall({action:'client_code_new',client,projects});PORTAL.codes=[...(PORTAL.codes||[]),{code:j.code,client:j.client,projects,active:'yes',created:now(),last_seen:'',views:'0'}];render();copy(portalLink(j.code),'Link for '+client+' copied. Send it to them yourself.')}
+  catch(e){toast(e.message)}
+}
+async function revoke(code,client){
+  if(!confirm('Revoke the portal link for '+client+'? It stops working right away.'))return;
+  try{await portalCall({action:'client_code_revoke',code});const c=(PORTAL.codes||[]).find(c=>c.code==code);if(c)c.active='no';render();toast('Link revoked')}
+  catch(e){toast(e.message)}
+}
+async function intakeStatus(id,status){
+  try{await portalCall({action:'client_intake_status',id,status});const r=(PORTAL.intake||[]).find(r=>r.id==id);if(r)r.status=status;toast('Saved')}
+  catch(e){toast(e.message)}
 }
 function paintSync(){const el=$('syncmsg');if(el)el.textContent=(st.sync?.msg||'')+(st.sync?.at?' Last synced '+new Date(st.sync.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.':'')}
 function vSync(){
@@ -744,8 +794,9 @@ $('out').addEventListener('change',e=>{const t=e.target,d=t.dataset;
   else if(t.id=='lot'){const s=S[pi];(st.bid=st.bid||{})[s.project]={...(st.bid[s.project]||{}),lot:t.checked};touch(s.project);render()}
   else if(t.id=='srcP'){st.srcP=t.value;save();render()}
   else if(t.id=='srcOpen'){st.srcOpen=t.checked;save();render()}
-  else if(d.crm){const c=crm(d.crm);c[d.f]=t.value;if(d.f=='status'&&/submitted/i.test(t.value)&&!c.subm)c.subm=new Date().toLocaleDateString('en-CA');touch(d.crm);render()}
-  else if(t.id=='skey'){KEY=t.value.trim();try{localStorage.setItem('lbd1key',KEY)}catch(x){}render();if(KEY)sync('pull')}
+  else if(d.crm){const c=crm(d.crm);c[d.f]=t.type=='checkbox'?(t.checked?'show':'hide'):t.value;if(d.f=='qurl'&&t.value&&!/^https:\/\//i.test(t.value))toast('Clients only see links that start with https://');if(d.f=='status'&&/submitted/i.test(t.value)&&!c.subm)c.subm=new Date().toLocaleDateString('en-CA');touch(d.crm);render()}
+  else if(d.intake){intakeStatus(d.intake,t.value)}
+  else if(t.id=='skey'){KEY=t.value.trim();PORTAL.codes=PORTAL.intake=null;try{localStorage.setItem('lbd1key',KEY)}catch(x){}render();if(KEY)sync('pull')}
   else if(t.id=='acat'){AF.cat=t.value;render()}else if(t.id=='abr'){AF.brand=t.value;render()}else if(t.id=='asrc'){AF.src=t.value;render()}});
 let atm;
 $('out').addEventListener('input',e=>{const t=e.target;if(t.id=='terms'){st.terms=t.value;save()}
@@ -761,6 +812,10 @@ $('out').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.open){const [i,tag]=d.open.split('|');pi=+i;st.pi=pi;$('q').value=tag;go('bid','types')}
   if(d.chase){const s=S.find(x=>x.project==d.p);copy(chaseText(s,d.chase),'Chase email copied')}
   if(t.id=='sgo')sync('pull');
+  if(t.id=='cpRe')portalLoad();
+  if(d.mkcode)mkCode(d.mkcode);
+  if(d.cplink)copy(portalLink(d.cplink),'Portal link copied');
+  if(d.revoke)revoke(d.revoke,d.cl);
   if(d.fup){const s=S.find(x=>x.project==d.fup);copy(fupText(s),'Follow-up email copied')}
   if(t.id=='cpX')copy(bidCopy(false),'Copied. Paste into Excel.');
   if(t.id=='cpT')copy(bidCopy(true),'Quote text copied')});

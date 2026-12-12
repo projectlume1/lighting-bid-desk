@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lighting Bid Desk</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Ccircle cx='16' cy='14' r='7' fill='%23ffe600'/%3E%3Crect x='12' y='23' width='8' height='3' fill='%23ffe600'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#ececE8);--mute:light-dark(#5b5b57,#a6a6a0);--rule:light-dark(#111,#8a8a84);--bad:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;display:grid;place-items:center;padding:24px}
+form{width:min(420px,100%);border:2px solid var(--rule);padding:28px}
+.mark{width:40px;height:40px;background:#111;display:grid;place-items:center;margin-bottom:18px}
+.mark i{width:16px;height:16px;border-radius:50%;background:#ffe600;box-shadow:0 13px 0 -5px #ffe600}
+h1{font-weight:500;font-size:30px;letter-spacing:-.02em;line-height:1.1;margin:0 0 4px}
+p{color:var(--mute);font-size:14px;margin:0 0 18px}
+label{display:block;font-size:14px;font-weight:500}
+input[type=password]{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--rule);padding:10px 12px;width:100%;margin-top:4px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400;margin:12px 0 18px}
+button{font:inherit;font-weight:500;border:1px solid var(--rule);background:var(--ink);color:var(--bg);padding:10px 18px;cursor:pointer;width:100%}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #ffe600;outline-offset:2px}
+#msg{min-height:1.5em;margin-top:12px;font-size:14px}#msg.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<form id="f" autocomplete="on">
+  <div class="mark" aria-hidden="true"><i></i></div>
+  <h1>Lighting bid desk</h1>
+  <p>Private. Lume team only.</p>
+  <input type="text" name="username" value="Lume bid desk" autocomplete="username" hidden>
+  <label>Password<input type="password" id="pw" name="password" autocomplete="current-password" required autofocus></label>
+  <label class="chk"><input type="checkbox" id="keep"> Keep me signed in on this device</label>
+  <button type="submit" id="go">Open</button>
+  <div id="msg" role="status"></div>
+</form>
+<script>
+(function(){
+var LOCK=__LOCK__;
+var $=function(id){return document.getElementById(id)};
+var ub=function(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+var bu=function(u){var s='';u=new Uint8Array(u);for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)};
+var S={get:function(){try{return sessionStorage.getItem('lbdLock')||localStorage.getItem('lbdLock')}catch(e){return null}},
+  set:function(v,keep){try{sessionStorage.setItem('lbdLock',v);if(keep)localStorage.setItem('lbdLock',v)}catch(e){}},
+  del:function(){try{sessionStorage.removeItem('lbdLock');localStorage.removeItem('lbdLock')}catch(e){}}};
+if(!window.crypto||!crypto.subtle||!window.DecompressionStream){$('msg').className='bad';$('msg').textContent='This browser is too old to open the bid desk. Use a current Chrome, Edge, Safari or Firefox.';$('go').disabled=true;return}
+
+function derive(pw){
+  return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']).then(function(base){
+    return crypto.subtle.deriveBits({name:'PBKDF2',salt:ub(LOCK.salt),iterations:LOCK.rounds,hash:'SHA-256'},base,256)});
+}
+function unlock(raw){
+  return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
+    .then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:ub(LOCK.iv)},k,ub(LOCK.data))})
+    .then(function(gz){return new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text()})
+    .then(JSON.parse);
+}
+function boot(app){
+  // the app's data files come from the decrypted bundle, never from the network
+  var real=window.fetch.bind(window),base=new URL('.',location.href).href;
+  window.fetch=function(input,init){
+    try{var u=new URL(typeof input=='string'?input:input.url,location.href).href;
+      if(u.indexOf(base)===0){var p=decodeURIComponent(u.slice(base.length).split(/[?#]/)[0]);
+        if(Object.prototype.hasOwnProperty.call(app.files,p))return Promise.resolve(new Response(app.files[p],{status:200,headers:{'Content-Type':/\.json$/i.test(p)?'application/json':'text/csv'}}))}}catch(e){}
+    return real(input,init);
+  };
+  document.open();document.write(app.html);document.close();
+}
+var saved=S.get();
+if(saved){$('msg').textContent='Opening…';unlock(ub(saved)).then(boot,function(){S.del();$('msg').textContent=''})}
+$('f').addEventListener('submit',function(e){
+  e.preventDefault();var pw=$('pw').value;if(!pw)return;
+  $('go').disabled=true;$('msg').className='';$('msg').textContent='Checking…';
+  derive(pw).then(function(raw){return unlock(raw).then(function(app){S.set(bu(raw),$('keep').checked);boot(app)})})
+    .catch(function(){$('go').disabled=false;$('msg').className='bad';$('msg').textContent='That password did not open the bid desk.';$('pw').select()});
+});
+})();
+</script>
+</body>
+</html>

@@ -2,7 +2,10 @@
 
 A browser-based workspace for lighting sales and bid teams. Drop in an architect's lighting fixture schedule and the Bid Desk reads every fixture type, matches it to a manufacturer fixture archive, flags what needs a swap or sourcing, drafts the price requests, and builds the quotation.
 
-**Live site:** https://projectlume1.github.io/lighting-bid-desk/
+**Bid desk (team, password):** https://projectlume1.github.io/lighting-bid-desk/  
+**Client portal:** https://projectlume1.github.io/lighting-bid-desk/portal/
+
+The bid desk is published encrypted behind a team password; the client portal is a separate public page where each client signs in with their own link and sees only their own projects, never costs or internal notes. Setup: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Areas
 
@@ -35,7 +38,7 @@ A browser-based workspace for lighting sales and bid teams. Drop in an architect
 
 ## Running locally
 
-No build step. Serve the folder with any static server, for example `npx http-server .`, and open the printed address.
+The source runs unlocked locally. Serve the folder with any static server, for example `npx http-server .`, and open the printed address.
 
 ## Files
 
@@ -43,6 +46,9 @@ No build step. Serve the folder with any static server, for example `npx http-se
 index.html            the app
 lib/decode.js         ordering-guide decoder for catalog numbers
 schedules/            archive, sample schedules, configuration
+portal/        client portal (public, no data)
+tools/         lock.mjs and lock-page.html: the password-locked build
+tests/         register tests: node tests/register.test.mjs
 register/BidDesk.gs   Google Apps Script for the optional register sync
 docs/                 architecture and deployment notes
 ```

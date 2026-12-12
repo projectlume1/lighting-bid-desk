@@ -1,11 +1,30 @@
 # Deploying
 
-1. Push this folder to the repository's `main` branch (everything except `_old/`).
-2. Settings → Pages → Deploy from a branch → `main`, folder `/ (root)`.
-3. The site is served at `https://<account>.github.io/<repo>/`. `.nojekyll` makes Pages serve files as they are.
+Two sites come out of this repository:
 
-## Register sync, one time
-1. Add `register/BidDesk.gs` to the register spreadsheet's Apps Script project.
-2. Run `setupBidDesk()`: it creates the `BidDesk_Bids` and `BidDesk_Requests` tabs and a random `BIDDESK_KEY` script property.
-3. Deploy a new version of the web app (same deployment keeps the same URL) and put the URL in `schedules/index.json` → `register_url`.
-4. In the Bid Desk, open Follow-up and clients and enter the key once per browser.
+| Site | Address | Who |
+|---|---|---|
+| Bid desk | `https://projectlume1.github.io/lighting-bid-desk/` | Lume team only, behind a password |
+| Client portal | `https://projectlume1.github.io/lighting-bid-desk/portal/` | Clients, each with their own access link |
+
+## Password wall, one time
+1. Settings → Secrets and variables → Actions → **New repository secret**: name `BIDDESK_PASSWORD`, value a long password (12+ characters; a passphrase of four or five words is good). Share it with the team yourself.
+2. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+3. Actions → *Publish locked site* → **Run workflow** (or push any commit).
+
+From then on every push to `main` rebuilds the site: `tools/lock.mjs` encrypts the whole bid desk and its data files (AES-256-GCM, key from the password with PBKDF2-SHA256, 600,000 rounds) and publishes only that, plus `portal/`. Nothing else from the repository is served.
+
+To change the password: update the secret and run the workflow again. Everyone signs in again with the new one.
+
+To build locally: `BIDDESK_PASSWORD='…' node tools/lock.mjs _site`, then serve `_site`.
+
+**The repository itself is public**, so the app's code and the made-up sample schedules can be read on github.com. Real prices, statuses, notes and clients are never in the repository (they live in each browser and the Register). To hide the code as well, make the repository private: on GitHub Pro or a paid organization plan, Pages keeps working from a private repository.
+
+## Register: sync and client portal, one time
+1. In the Lume Register's Apps Script project, add `register/BidDesk.gs` and `register/ClientPortal.gs` as files next to `Code.gs` (replace older copies).
+2. Run `setupBidDesk()` once if it has never been run, then `setupClientPortal()`: it adds the `Client_Access` and `Client_Intake` tabs.
+3. Deploy → Manage deployments → edit the existing web app → **New version**. The URL stays the same.
+4. In the Bid Desk, open Follow-up and clients and enter the sync key once per browser.
+
+## Giving a client access
+Follow-up and clients → Clients → Portal → **create link**. The link is copied; send it to the client yourself. Revoke it from Client portal → Access links. Per bid, untick **Show to client** to keep a bid off the portal, and fill in the note and quotation link the client sees.

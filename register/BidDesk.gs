@@ -9,7 +9,8 @@
  * (Follow-up and clients > Sync with the Lume Register). The key is never stored in the site.
  *
  * Tabs
- *   BidDesk_Bids      one row per project: status, client, follow-up, totals
+ *   BidDesk_Bids      one row per project: status, client, follow-up, totals, and the three
+ *                     client-portal columns (portal show/hide, client_note, quote_url)
  *   BidDesk_Requests  one row per project + manufacturer price request: sent / received dates,
  *                     the request email text and a ready chase text. rep_email and draft_state
  *                     are for people and Make to fill; the app never overwrites them.
@@ -25,7 +26,7 @@ var BD_BIDS = 'BidDesk_Bids';
 var BD_REQ = 'BidDesk_Requests';
 var BD_BID_COLS = ['project', 'architect', 'bidding_to', 'contact', 'bid_date', 'status', 'submitted',
   'next_follow_up', 'notes', 'bid_total', 'cost_total', 'types', 'in_bid', 'to_source', 'quote_no',
-  'updated_at', 'contact_email', 'follow_up_text'];
+  'updated_at', 'contact_email', 'follow_up_text', 'portal', 'client_note', 'quote_url'];
 var BD_REQ_COLS = ['request_id', 'project', 'manufacturer', 'rep_email', 'types', 'sent', 'received',
   'days_waiting', 'bid_date', 'request_text', 'chase_text', 'draft_state', 'updated_at'];
 var BD_APP_KEEP = { rep_email: 1, draft_state: 1 };   // columns the app never writes
@@ -52,8 +53,11 @@ function doPost(e) {
   var out = function (o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); };
   var body;
   try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return out({ ok: false, error: 'bad json' }); }
+  // client portal: public actions carry no team key and only ever get client-safe fields (ClientPortal.gs)
+  if (body.action === 'client_view' || body.action === 'client_intake') return out(cpPublic_(body));
   var key = PropertiesService.getScriptProperties().getProperty('BIDDESK_KEY');
   if (!key || body.key !== key) return out({ ok: false, error: 'bad key' });
+  if (/^client_/.test(String(body.action || ''))) return out(cpTeam_(body));
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {

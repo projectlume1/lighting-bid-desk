@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lume Lighting · Client portal</title>
+<meta name="description" content="Lume Lighting client portal: follow your lighting quotations and send us new projects.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Ccircle cx='16' cy='14' r='7' fill='%23ffe600'/%3E%3Crect x='12' y='23' width='8' height='3' fill='%23ffe600'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#ececE8);--mute:light-dark(#5b5b57,#a6a6a0);--soft:light-dark(#f2f2ef,#232322);--rule:light-dark(#111,#8a8a84);--hair:light-dark(#cacac5,#3a3a37);--hi:#ffe600;--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d6b3a,#7fd49b)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif}
+a{color:inherit}
+.band{padding:clamp(18px,2.6vw,30px) max(4vw,16px)}
+.wrap{max-width:980px;margin:0 auto}
+header.band{border-bottom:2px solid var(--rule);padding-bottom:16px}
+.tb{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:40px;height:40px;background:#111;display:grid;place-items:center;flex:none}
+.mark i{width:16px;height:16px;border-radius:50%;background:var(--hi);box-shadow:0 13px 0 -5px var(--hi)}
+h1{font-weight:500;font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mute);font-size:14px}
+h2{font-size:22px;font-weight:500;margin:0 0 6px;letter-spacing:-.01em}
+h3{font-size:17px;font-weight:700;margin:0}
+p{margin:0 0 12px}
+.raw{color:var(--mute);font-size:14px}
+button,.btn{font:inherit;font-weight:500;border:1px solid var(--rule);background:var(--ink);color:var(--bg);padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink)}
+button.link{border:0;background:none;color:inherit;padding:0;text-decoration:underline;font-weight:400;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+input,textarea,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--rule);padding:9px 11px;width:100%}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-size:14px;font-weight:500}
+label input,label textarea{margin-top:4px;font-weight:400}
+.card{border:1px solid var(--rule);padding:clamp(16px,2.4vw,26px);background:var(--bg)}
+.signin{max-width:520px}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.row>label{flex:1 1 16em}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400;margin-top:10px}
+.chk input{width:auto}
+.msg{min-height:1.5em;margin-top:10px;font-size:14px}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.projects{display:grid;gap:16px}
+.proj header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start}
+.badge{font-size:13px;font-weight:700;padding:3px 9px;border:1px solid var(--rule);white-space:nowrap}
+.badge.s-sent{background:var(--hi);color:#111;border-color:#111}
+.badge.s-won{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.badge.s-closed{color:var(--mute);border-color:var(--hair)}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:18px 0 14px;padding:0;counter-reset:s}
+.steps li{border-top:4px solid var(--hair);padding-top:8px;font-size:14px;color:var(--mute);padding-right:8px}
+.steps li.done{border-color:var(--ink);color:var(--ink)}
+.steps li.now{border-color:var(--hi);color:var(--ink);font-weight:700}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:0 0 12px}
+dt{font-size:13px;color:var(--mute)}dd{margin:0;font-weight:500}
+.note{background:var(--soft);border-left:4px solid var(--hi);padding:10px 14px;margin:0 0 12px;white-space:pre-wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px}
+.full{grid-column:1/-1}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+section+section{margin-top:clamp(28px,4vw,44px)}
+.empty{border:1px dashed var(--hair);padding:22px;color:var(--mute)}
+footer.band{border-top:1px solid var(--hair);margin-top:40px;font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+@media (max-width:560px){.steps li{font-size:12px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap tb">
+  <div class="brand"><div class="mark" aria-hidden="true"><i></i></div><div><h1>Client portal</h1><div class="sub">Lume Lighting</div></div></div>
+  <div id="who" class="sub" hidden><span id="whoName"></span> · <button type="button" class="link" id="signout">Sign out</button></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+
+  <section id="vSignin">
+    <div class="card signin">
+      <h2>Sign in</h2>
+      <p class="raw">Use the access link or code Lume sent you. It shows the lighting quotations we are preparing for you and their status.</p>
+      <form id="fSignin" autocomplete="off">
+        <div class="row"><label>Access code<input id="code" name="code" required spellcheck="false" autocapitalize="off" inputmode="text" maxlength="40"></label><button type="submit" id="go">Open</button></div>
+        <label class="chk"><input type="checkbox" id="remember"> Keep me signed in on this device</label>
+        <div class="msg" id="signinMsg" role="status"></div>
+      </form>
+      <p class="raw" style="margin:6px 0 0">No code yet? <button type="button" class="link" data-form="access">Request access</button> or <button type="button" class="link" data-form="project">send us a project</button>.</p>
+    </div>
+  </section>
+
+  <section id="vProjects" hidden>
+    <div class="top"><div><h2 id="projTitle">Your projects</h2><p class="raw" id="projSub"></p></div>
+      <div class="row"><button type="button" class="ghost" id="refresh">Refresh</button><button type="button" data-form="project">Send a new project</button></div></div>
+    <div class="projects" id="projects"></div>
+  </section>
+
+  <section id="vForm" hidden>
+    <div class="card">
+      <h2 id="formTitle">Send us a project</h2>
+      <p class="raw" id="formSub">Tell us about the job and share the drawings or lighting schedule. We will confirm by email.</p>
+      <form id="fIntake" novalidate>
+        <input type="hidden" name="kind" id="kind" value="project">
+        <div class="grid2">
+          <label>Your name<input name="contact" required maxlength="120" autocomplete="name"></label>
+          <label>Company<input name="company" maxlength="120" autocomplete="organization"></label>
+          <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
+          <label>Phone<input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+          <label class="pj">Project name<input name="project" maxlength="200"></label>
+          <label class="pj">Location<input name="location" maxlength="200"></label>
+          <label class="pj">Bid date<input name="bid_date" type="date"></label>
+          <label class="pj">Architect or designer<input name="architect" maxlength="200"></label>
+          <label class="pj full">Link to drawings or lighting schedule<input name="files_link" type="url" placeholder="https://… (Dropbox, Google Drive, plan room)" maxlength="300"></label>
+          <label class="full"><span id="msgLabel">Anything we should know</span><textarea name="message" maxlength="3000"></textarea></label>
+          <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <div class="row" style="margin-top:14px"><button type="submit" id="send">Send</button><button type="button" class="ghost" id="cancel">Back</button></div>
+        <div class="msg" id="formMsg" role="status"></div>
+      </form>
+    </div>
+  </section>
+
+</div></main>
+<footer class="band"><div class="wrap">Lume Lighting · This portal shows only what Lume has shared with you.</div></footer>
+
+<script>
+{
+const REGISTER='https://script.google.com/macros/s/AKfycbwOEnZFyjfibFcIQ7wKfqBPQE1cL6Y30HAWLBPplurJ3Cj2fD3r3B5BiBhFnC5jqdM/exec';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD=d=>{if(!/^\d{4}-\d{2}-\d{2}/.test(d||''))return d||'';const [y,m,dd]=d.slice(0,10).split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+const store={get(k){try{return sessionStorage.getItem(k)||localStorage.getItem(k)||''}catch(e){return ''}},
+  set(k,v,keep){try{sessionStorage.setItem(k,v);if(keep)localStorage.setItem(k,v)}catch(e){}},
+  del(k){try{sessionStorage.removeItem(k);localStorage.removeItem(k)}catch(e){}}};
+const DEMO=new URLSearchParams(location.search).has('demo');
+let CODE='',last='vSignin';
+
+async function call(body){
+  if(DEMO)return demo(body);
+  const r=await fetch(REGISTER,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  return r.json();
+}
+function show(v){for(const id of ['vSignin','vProjects','vForm'])$(id).hidden=id!=v;if(v!='vForm')last=v;window.scrollTo(0,0)}
+
+const STAGES=['In preparation','Quotation sent','Awarded'];
+function card(b){
+  const closed=b.stage=='Closed',i=closed?-1:STAGES.indexOf(b.stage);
+  const cls=closed?'s-closed':b.stage=='Awarded'?'s-won':b.stage=='Quotation sent'?'s-sent':'';
+  const steps=closed?'':`<ol class="steps">${STAGES.map((s,j)=>`<li class="${j<i?'done':j==i?'now':''}">${s}</li>`).join('')}</ol>`;
+  const facts=[['Bid date',fmtD(b.bid_date)],['Architect',b.architect],['Quotation',b.quote_no],['Sent',fmtD(b.submitted)]].filter(f=>f[1]);
+  return `<article class="card proj"><header><div><h3>${esc(b.project)}</h3>${b.updated?`<div class="raw">Updated ${esc(fmtD(b.updated))}</div>`:''}</div><span class="badge ${cls}">${esc(b.stage)}</span></header>
+  ${steps}${facts.length?`<dl>${facts.map(f=>`<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>`:''}
+  ${b.note?`<p class="note">${esc(b.note)}</p>`:''}
+  ${b.quote_url?`<a class="btn" href="${esc(b.quote_url)}" target="_blank" rel="noopener noreferrer">Open quotation</a>`:''}</article>`;
+}
+function paint(j){
+  $('who').hidden=false;$('whoName').textContent=j.client;
+  $('projTitle').textContent='Projects for '+j.client;
+  const n=j.bids.length,open=j.bids.filter(b=>b.stage=='In preparation').length;
+  $('projSub').textContent=n?`${n} project${n==1?'':'s'}${open?', '+open+' in preparation':''}. Checked ${new Date(j.at||Date.now()).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:'';
+  $('projects').innerHTML=n?j.bids.map(card).join(''):`<div class="empty">Nothing is shared with you yet. When we start on one of your projects it will show here. You can also <button type="button" class="link" data-form="project">send us a project</button>.</div>`;
+  show('vProjects');
+}
+async function signIn(code,keep){
+  code=String(code||'').trim().replace(/\s+/g,'');
+  const m=$('signinMsg');m.className='msg';m.textContent='Opening…';$('go').disabled=true;
+  try{
+    const j=await call({action:'client_view',code});
+    if(!j.ok){m.className='msg bad';m.textContent=j.error=='bad code'?'That code was not recognised. Check the link Lume sent you, or request access.':j.error=='busy'?'Too many attempts right now. Please try again in a little while.':'Something went wrong. Please try again.';store.del('lumeCode');show('vSignin');return}
+    CODE=code;store.set('lumeCode',code,keep);paint(j);
+  }catch(e){m.className='msg bad';m.textContent='Could not reach Lume just now. Check your connection and try again.';show('vSignin')}
+  finally{$('go').disabled=false}
+}
+function openForm(kind){
+  $('kind').value=kind;const acc=kind=='access';
+  $('formTitle').textContent=acc?'Request access':'Send us a project';
+  $('formSub').textContent=acc?'Tell us who you are and which projects you are bidding. We will send you an access link by email.':'Tell us about the job and share the drawings or lighting schedule. We will confirm by email.';
+  $('msgLabel').textContent=acc?'Projects you would like to follow':'Anything we should know';
+  document.querySelectorAll('.pj').forEach(e=>e.hidden=acc);
+  $('formMsg').className='msg';$('formMsg').textContent='';show('vForm');
+  $('fIntake').querySelector('input[name=contact]').focus();
+}
+
+$('fSignin').addEventListener('submit',e=>{e.preventDefault();signIn($('code').value,$('remember').checked)});
+$('refresh').addEventListener('click',()=>signIn(CODE,!!localStorage.getItem('lumeCode')));
+$('signout').addEventListener('click',()=>{store.del('lumeCode');CODE='';$('who').hidden=true;$('code').value='';$('signinMsg').textContent='';show('vSignin')});
+$('cancel').addEventListener('click',()=>show(last));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-form]');if(b)openForm(b.dataset.form)});
+$('fIntake').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,m=$('formMsg'),body={action:'client_intake',code:CODE};
+  for(const el of f.elements)if(el.name)body[el.name]=el.value;
+  if(!body.contact.trim()){m.className='msg bad';m.textContent='Please add your name.';return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email.trim())){m.className='msg bad';m.textContent='Please add an email address we can reply to.';return}
+  if(body.files_link&&!/^https?:\/\//i.test(body.files_link)){m.className='msg bad';m.textContent='The drawings link should start with https://';return}
+  $('send').disabled=true;m.className='msg';m.textContent='Sending…';
+  try{const j=await call(body);
+    if(j.ok){f.reset();$('kind').value=body.kind;m.className='msg ok';m.textContent=body.kind=='access'?'Thank you. We will email you an access link.':'Thank you. We have it and will confirm by email.'}
+    else{m.className='msg bad';m.textContent=j.error=='busy'?'We are receiving a lot of requests right now. Please try again shortly.':'That did not go through. Please check the email address and try again.'}}
+  catch(x){m.className='msg bad';m.textContent='Could not reach Lume just now. Please try again.'}
+  finally{$('send').disabled=false}
+});
+
+/* demo data for previewing the layout: add ?demo to the address */
+function demo(b){
+  if(b.action=='client_intake')return {ok:true};
+  if(b.code.length<12)return {ok:false,error:'bad code'};
+  return {ok:true,client:'Fenwick Hale Architects',at:new Date().toISOString(),bids:[
+    {project:'Cedar Ridge Middle School',architect:'Fenwick Hale Architects',bid_date:'2027-01-14',stage:'Quotation sent',submitted:'2026-12-10',quote_no:'Q-CRMS-20261210',note:'Alternates for types C1 and F1 are listed on page 2 of the quotation.',quote_url:'https://example.com/quote.pdf',updated:'2026-12-11'},
+    {project:'Riverside Library Annex',architect:'Fenwick Hale Architects',bid_date:'2027-02-20',stage:'In preparation',submitted:'',quote_no:'',note:'',quote_url:'',updated:'2026-12-09'},
+    {project:'Elm Street Clinic',architect:'Fenwick Hale Architects',bid_date:'2026-10-02',stage:'Awarded',submitted:'2026-09-28',quote_no:'Q-ESC-20260928',note:'Release for submittals expected in January.',quote_url:'',updated:'2026-11-30'}]};
+}
+
+/* sign in from an access link (#c=CODE), then drop the code from the address bar */
+const h=new URLSearchParams(location.hash.slice(1)).get('c');
+if(h){history.replaceState(null,'',location.pathname+location.search);signIn(h,false)}
+else{const c=store.get('lumeCode');if(c)signIn(c,!!localStorage.getItem('lumeCode'))}
+}
+</script>
+</body>
+</html>

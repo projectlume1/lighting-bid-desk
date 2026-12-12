@@ -1,0 +1,40 @@
+name: Publish locked site
+
+# Builds the password-locked Bid Desk plus the public client portal and publishes them to GitHub Pages.
+# Needs: Settings > Secrets and variables > Actions > secret BIDDESK_PASSWORD
+#        Settings > Pages > Source: GitHub Actions
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build locked site
+        env:
+          BIDDESK_PASSWORD: ${{ secrets.BIDDESK_PASSWORD }}
+        run: node tools/lock.mjs _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
