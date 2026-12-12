@@ -22,9 +22,12 @@ To build locally: `BIDDESK_PASSWORD='…' node tools/lock.mjs _site`, then serve
 
 ## Register: sync and client portal, one time
 1. In the Lume Register's Apps Script project, add `register/BidDesk.gs` and `register/ClientPortal.gs` as files next to `Code.gs` (replace older copies).
-2. Run `setupBidDesk()` once if it has never been run, then `setupClientPortal()`: it adds the `Client_Access` and `Client_Intake` tabs.
+2. Run `setupBidDesk()` once if it has never been run, then `setupClientPortal()`: it adds the `Client_Access` and `Client_Intake` tabs and, the first time, one test link for the sample client (Fenwick Hale Architects). The link is in the execution log; revoke it from the Bid Desk when you are done testing.
 3. Deploy → Manage deployments → edit the existing web app → **New version**. The URL stays the same.
 4. In the Bid Desk, open Follow-up and clients and enter the sync key once per browser.
 
 ## Giving a client access
 Follow-up and clients → Clients → Portal → **create link**. The link is copied; send it to the client yourself. Revoke it from Client portal → Access links. Per bid, untick **Show to client** to keep a bid off the portal, and fill in the note and quotation link the client sees.
+
+## Trying the portal without the Register
+Open `portal/?demo` and sign in with any code of 12 or more letters and numbers, for example `LumeTest2026`. It shows made-up projects and sends nothing anywhere.

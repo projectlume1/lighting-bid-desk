@@ -78,6 +78,7 @@ footer.band{border-top:1px solid var(--hair);margin-top:40px;font-size:14px;colo
 </div></header>
 
 <main class="band"><div class="wrap">
+  <p class="note" id="demoNote" hidden>Demo: sample projects, not real data. Any code of 12 or more letters and numbers opens it.</p>
 
   <section id="vSignin">
     <div class="card signin">
@@ -137,6 +138,7 @@ const store={get(k){try{return sessionStorage.getItem(k)||localStorage.getItem(k
   del(k){try{sessionStorage.removeItem(k);localStorage.removeItem(k)}catch(e){}}};
 const DEMO=new URLSearchParams(location.search).has('demo');
 let CODE='',last='vSignin';
+if(DEMO)$('demoNote').hidden=false;
 
 async function call(body){
   if(DEMO)return demo(body);
@@ -169,7 +171,7 @@ async function signIn(code,keep){
   const m=$('signinMsg');m.className='msg';m.textContent='Opening…';$('go').disabled=true;
   try{
     const j=await call({action:'client_view',code});
-    if(!j.ok){m.className='msg bad';m.textContent=j.error=='bad code'?'That code was not recognised. Check the link Lume sent you, or request access.':j.error=='busy'?'Too many attempts right now. Please try again in a little while.':'Something went wrong. Please try again.';store.del('lumeCode');show('vSignin');return}
+    if(!j.ok){m.className='msg bad';m.textContent=j.error=='bad code'?'That code was not recognised. Check the link Lume sent you, or request access.':j.error=='busy'?'Too many attempts right now. Please try again in a little while.':/bad key|unknown action/.test(j.error||'')?'The portal is not switched on yet. Lume is finishing setup; please try again later.':'Something went wrong. Please try again.';store.del('lumeCode');show('vSignin');return}
     CODE=code;store.set('lumeCode',code,keep);paint(j);
   }catch(e){m.className='msg bad';m.textContent='Could not reach Lume just now. Check your connection and try again.';show('vSignin')}
   finally{$('go').disabled=false}

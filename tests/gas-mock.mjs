@@ -23,5 +23,5 @@ export function makeRegister(key='TEAMKEY123'){
     Logger:{log(){}}};
   vm.createContext(ctx);
   for(const f of ['BidDesk.gs','ClientPortal.gs'])vm.runInContext(readFileSync(new URL('../register/'+f,import.meta.url),'utf8'),ctx,{filename:f});
-  return {post:body=>JSON.parse(ctx.doPost({postData:{contents:JSON.stringify(body)}}).t),sheets,cache};
+  return {post:body=>JSON.parse(ctx.doPost({postData:{contents:JSON.stringify(body)}}).t),run:fn=>ctx[fn](),sheets,cache};
 }

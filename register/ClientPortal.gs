@@ -31,9 +31,20 @@ var CP_INTAKE_FIELDS = ['company', 'contact', 'email', 'phone', 'project', 'loca
 var CP_STAGE = { 'Bidding': 'In preparation', 'Submitted': 'Quotation sent', 'Won': 'Awarded',
   'Lost': 'Closed', 'No bid': 'Closed' };
 
+var CP_PORTAL_URL = 'https://projectlume1.github.io/lighting-bid-desk/portal/';
+var CP_TEST_CLIENT = 'Fenwick Hale Architects';   // the sample client, so the test link shows the sample bid
+
 function setupClientPortal() {
   cpSheet_(CP_ACCESS, CP_ACCESS_COLS);
   cpSheet_(CP_INTAKE, CP_INTAKE_COLS);
+  // one test link the first time, for the sample client; revoke it from the Bid Desk when done testing
+  if (!cpRead_(CP_ACCESS, CP_ACCESS_COLS).length) {
+    var code = cpNewCode_();
+    cpSheet_(CP_ACCESS, CP_ACCESS_COLS).appendRow(cpRow_(CP_ACCESS_COLS, {
+      code: code, client: CP_TEST_CLIENT, projects: '', active: 'yes',
+      created: new Date().toISOString(), last_seen: '', views: '0' }));
+    Logger.log('Test client link (' + CP_TEST_CLIENT + '): ' + CP_PORTAL_URL + '#c=' + code + '   code: ' + code);
+  }
   Logger.log('Client portal tabs ready.');
 }
 
