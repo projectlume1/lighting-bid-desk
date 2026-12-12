@@ -803,7 +803,18 @@ async function boot(){
     READER=(meta.reader&&meta.reader.url)||'';REG=meta.register_url||'';
     const parts=[],files=[].concat(meta.archive||[]);
     const get=async(u,src)=>{try{const r=await fetch(u,{credentials:'omit'});if(r.ok){const A=await r.json(),F=(Array.isArray(A)?A:A.fixtures||[]).map(fromArchive).filter(f=>f.id);if(A.sample)F.forEach(f=>f.sample=true);parts.push({src,A,F})}}catch(x){}};
-    await Promise.all([meta.archive_live?get(meta.archive_live,'live'):0,...files.map(f=>get('schedules/'+f,f))]);
+    await Promise.all(files.map(f=>get('schedules/'+f,f)));
+    // live feed loads after first paint so a slow feed never holds the page
+    if(meta.archive_live)setTimeout(async()=>{await get(meta.archive_live,'live');if(parts.some(q=>q.src=='live')){buildLib(parts);finishLib();const fo=document.activeElement?.id,pos=document.activeElement?.selectionStart;render();if(fo&&$(fo)){$(fo).focus();try{$(fo).setSelectionRange(pos,pos)}catch(x){}}}},0);
+    buildLib(parts);
+    finishLib();
+    for(const e of meta.schedules||[]){try{const s=toSchedule(parseDelim(await (await fetch('schedules/'+e.file)).text()),e);if(s)S.push(s)}catch(x){}}
+    try{for(const u of JSON.parse(localStorage.getItem('lbd1u'))||[])if(u&&u.project&&Array.isArray(u.rows))S.push(u)}catch(x){}
+    $('note').textContent=meta.note||'';
+  }catch(e){$('note').textContent='No shared schedules or fixture archive found. Add a schedule to read it.'}
+  boot2();
+}
+function buildLib(parts){
     if(parts.length){
       // seed first (keeps ordering options and specs); the live feed updates links and status and adds new products
       const key=f=>norm(f.mfr)+':'+norm(f.code),by=new Map(),live=parts.find(p=>p.src=='live');
@@ -812,14 +823,14 @@ async function boot(){
       if(live)for(const f of live.F){const o=by.get(key(f));if(o){if(f.url)o.url=f.url;if(f.sheet)o.sheet=f.sheet;if(f.status)o.status=f.status;if(f.repl)o.repl=f.repl;upd++}else{by.set(key(f),f);added++}}
       LIB=[...by.values()];const seed=parts.find(p=>p.src!='live'&&!p.A.sample)||parts[0];
       arch={src:live?`Seed archive plus live feed (${live.F.length} crawled, ${added} new, ${upd} refreshed)`:meta.archive_live?'Seed archive (live feed not reachable from here)':'Archive file',updated:String((live&&live.F.length?live.A.updated:seed.A.updated)||'').slice(0,10),note:seed.A.note||'',n:LIB.filter(f=>!f.sample).length,ns:LIB.filter(f=>f.sample).length}}
-    else{const lg=parseDelim(await (await fetch('schedules/'+meta.library)).text()),H=lg[0].map(h=>h.toLowerCase().trim()),g=(r,n)=>r[H.indexOf(n)]||'';
-      LIB=lg.slice(1).filter(r=>r[0]).map(r=>fromArchive({id:g(r,'code'),model_prefix:g(r,'code'),brand:g(r,'manufacturer'),family:g(r,'family'),category:g(r,'category'),mounting:g(r,'mounting'),lumens_min:g(r,'lumens min'),lumens_max:g(r,'lumens max'),cct:g(r,'cct options'),cri:g(r,'cri'),voltage:g(r,'voltage'),dimming:g(r,'dimming'),emergency:g(r,'emergency option')=='Yes',cutsheet_url:g(r,'cut sheet')}));arch={src:'Cut sheet library'}}
+    else{LIB=[];arch={src:'No archive file found'}}
+}
+function finishLib(){
     LIB.forEach(f=>{const z=f.family.match(/\b(\d{1,2})\b(?!\s*v)/i);if(z&&/downlight|cylinder|pendant/.test(f.cat))f.size=+z[1];const h=f.family.toLowerCase().match(/\b(round|square)\b/);if(h)f.shape=h[1]});
     LIB.forEach(f=>f.text=[f.code,f.mfr,f.parent,f.family,f.cat,f.mount.join(' '),f.ccts.join(' '),f.dim.join(' '),f.status].join(' ').toLowerCase());
-    for(const e of meta.schedules||[]){try{const s=toSchedule(parseDelim(await (await fetch('schedules/'+e.file)).text()),e);if(s)S.push(s)}catch(x){}}
-    try{for(const u of JSON.parse(localStorage.getItem('lbd1u'))||[])if(u&&u.project&&Array.isArray(u.rows))S.push(u)}catch(x){}
-    $('note').textContent=meta.note||'';
-  }catch(e){$('note').textContent='No shared schedules or fixture archive found. Add a schedule to read it.'}
+    if($('ver'))$('ver').textContent=LIB.length?`${arch.n??LIB.length} catalog products in the archive${arch.updated?', updated '+fmtD(arch.updated):''}`:'';
+}
+function boot2(){
   $('nom').innerHTML='<thead><tr><th>Architect writes</th><th>Read as</th></tr></thead><tbody>'+NOM.map(n=>`<tr><td><code>${esc(n[4])}</code></td><td>${esc(n[2])}</td></tr>`).join('')+NOMX.map(x=>`<tr><td><code>${esc(x[0])}</code></td><td>${esc(x[1])}</td></tr>`).join('')+'</tbody>';
   $('svc').innerHTML=vSvc();$('ver').textContent=LIB.length?`${arch.n??LIB.length} catalog products in the archive${arch.updated?', updated '+fmtD(arch.updated):''}`:'';
   pi=Math.min(st.pi||0,Math.max(0,S.length-1));tab=TABS.some(t=>t[0]==st.tab)?st.tab:'types';
