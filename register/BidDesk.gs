@@ -25,7 +25,7 @@ var BD_BIDS = 'BidDesk_Bids';
 var BD_REQ = 'BidDesk_Requests';
 var BD_BID_COLS = ['project', 'architect', 'bidding_to', 'contact', 'bid_date', 'status', 'submitted',
   'next_follow_up', 'notes', 'bid_total', 'cost_total', 'types', 'in_bid', 'to_source', 'quote_no',
-  'updated_at'];
+  'updated_at', 'contact_email', 'follow_up_text'];
 var BD_REQ_COLS = ['request_id', 'project', 'manufacturer', 'rep_email', 'types', 'sent', 'received',
   'days_waiting', 'bid_date', 'request_text', 'chase_text', 'draft_state', 'updated_at'];
 var BD_APP_KEEP = { rep_email: 1, draft_state: 1 };   // columns the app never writes
