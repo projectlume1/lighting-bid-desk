@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lighting Bid Desk</title>
+<meta name="claude:search" content="A lighting bid desk with four areas: search the fixture archive and past schedules, bidding, sourcing, and follow-up and client management. Drop in an architect's lighting fixture schedule (PDF, Excel, CSV) and it reads each fixture type, matches it against a manufacturer fixture archive, recommends swaps or flags items to source, then drafts price requests per manufacturer and builds a bid quote. Includes a searchable fixture archive. Styled like a construction drawing sheet with ruled tables and a yellow highlight.">
+<meta name="description" content="Read lighting fixture schedules, match them to a manufacturer fixture archive, source swaps, draft price requests and build bid quotations.">
+<meta property="og:title" content="Lighting Bid Desk">
+<meta property="og:description" content="Read lighting fixture schedules, match to a fixture archive, source, price and quote.">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Ccircle cx='16' cy='14' r='7' fill='%23ffe600'/%3E%3Crect x='12' y='23' width='8' height='3' fill='%23ffe600'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#ececE8);--mute:light-dark(#5b5b57,#a6a6a0);--plane:light-dark(#d8d8d4,#2b2b29);--soft:light-dark(#f2f2ef,#232322);--rule:light-dark(#111,#8a8a84);--hair:light-dark(#cacac5,#3a3a37);--hi:#ffe600;--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d6b3a,#7fd49b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(18px,2.6vw,30px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-bottom:2px solid var(--rule);padding-bottom:16px}
+.tb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+h1{font-weight:500;font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0}
+h2{font-size:22px;font-weight:500;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-size:16px;margin:0 0 4px}
+.blk{display:grid;grid-template-columns:repeat(3,auto);border:1px solid var(--rule);font-size:14px}
+.blk div{padding:6px 12px;border-right:1px solid var(--hair)}
+.blk div:last-child{border-right:0}
+.blk span{display:block;color:var(--mute);font-size:13px}
+.blk b{font-weight:500;font-size:16px;white-space:nowrap}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+select,input,button,.btn,textarea{font:inherit;font-size:16px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:0}
+select,button,.btn{min-height:44px;padding:8px 14px;cursor:pointer}
+#proj{font-size:18px;font-weight:500;min-width:min(100%,20em)}
+#q,#aq{min-height:44px;padding:8px 12px;flex:1 1 14em}
+button:hover,.btn:hover{background:var(--soft)}
+:is(button,select,input,textarea,summary,a):focus-visible,.btn:focus-within,.dz:focus-within{outline:3px solid var(--hi);outline-offset:1px}
+button.solid,.btn.solid{background:var(--ink);color:var(--bg)}
+button.small{min-height:36px;padding:4px 10px;font-size:14px}
+.btn{position:relative;display:inline-flex;align-items:center}
+.btn input,.dz input{position:absolute;width:1px;height:1px;opacity:0}
+.dz{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 22px;align-items:center;border:2px dashed var(--rule);padding:16px 20px;margin-top:16px;cursor:pointer;background:var(--soft)}
+.dz:hover{background:color-mix(in srgb,var(--hi) 22%,var(--soft))}
+.dz svg{width:44px;height:44px}
+.dz strong{display:block;font-size:20px;font-weight:500;line-height:1.2}
+.dz small{display:block;color:var(--mute);font-size:14px}
+.dz .btn{pointer-events:none}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--rule);margin:16px 0 0}
+.pipe button{border:0;border-right:1px solid var(--hair);text-align:left;padding:8px 12px;min-height:60px;background:var(--bg)}
+.pipe button:last-child{border-right:0}
+.pipe span{display:block;font-size:13px;color:var(--mute)}
+.pipe b{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
+.pipe .warn{background:var(--hi);color:#111}.pipe .warn span{color:#333}
+.steps{background:var(--plane);padding-block:0}
+.tabs{display:flex;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:14px 18px;min-height:52px;font-size:16px;border-bottom:4px solid transparent}
+.tabs button b{font-weight:700;margin-right:8px;font-variant-numeric:tabular-nums}
+.tabs button[aria-selected=true]{background:var(--bg);border-bottom-color:var(--ink);font-weight:500}
+.tabs .n{display:inline-block;margin-left:6px;font-size:13px;font-weight:700;background:var(--hi);color:#111;padding:0 6px}
+.lede{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.lede p{margin:0;color:var(--mute);max-width:72ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:700;font-size:13px;padding:7px 10px;border-bottom:1px solid var(--rule);background:var(--soft);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--hair);vertical-align:top}
+td.tag{font-weight:700;font-size:18px;white-space:nowrap}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spec{min-width:16em;max-width:30em}
+.raw{color:var(--mute);font-size:13px;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chips span{font-size:13px;padding:1px 7px;background:var(--soft);border:1px solid var(--hair);white-space:nowrap}
+.chips .flag{background:var(--hi);border-color:var(--hi);color:#111}
+.st{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border:1px solid var(--rule);white-space:nowrap;margin-bottom:6px}
+.st.archive{border-color:var(--ok);color:var(--ok)}
+.st.swap,.st.source{background:var(--hi);border-color:var(--hi);color:#111}
+.st.owner,.st.out{color:var(--mute);border-color:var(--hair)}
+.match{min-width:16em}
+.match select{width:100%;min-height:40px;font-size:15px;padding:6px 8px}
+.ord{list-style:none;margin:8px 0 0;padding:0;font-size:13px;display:grid;gap:4px}
+.ord>li{padding-left:0}.ord b{font-weight:700;margin-right:4px}
+.ord li.no{color:var(--bad)}.ord li.no b{color:var(--ink)}
+.segs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.sg{display:inline-flex;flex-direction:column;border:1px solid var(--hair);padding:2px 6px;font-size:12px;line-height:1.3;background:var(--bg)}
+.sg code{background:none;padding:0;font-weight:700;font-size:13px}.sg small{color:var(--mute);font-size:11px}
+.sg.unk{border-style:dashed}.sg.add{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--hi)}.sg.pre{background:var(--soft)}
+.cf{font-size:13px;margin-top:4px;background:var(--hi);color:#111;padding:2px 6px;display:inline-block}
+.why{list-style:none;margin:6px 0 0;padding:0;font-size:13px}
+.why .no{color:var(--bad)}
+.why .unk{color:var(--mute)}
+.score{display:inline-block;font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;padding:0 6px;border:1px solid var(--rule);margin-right:6px}
+.score.lo{background:var(--hi);color:#111;border-color:var(--hi)}
+code{font-size:13px;overflow-wrap:anywhere;background:var(--soft);padding:1px 4px}
+td input{width:6.5em;min-height:40px;padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums}
+td input.lead{width:7.5em;text-align:left}
+.unit{color:var(--mute);font-size:13px;margin-left:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,34em),1fr));gap:20px}
+.card{border-top:2px solid var(--rule);padding-top:10px}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.card .tagbig{font-size:26px;font-weight:700;margin-right:10px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:10px}
+.pair>div{background:var(--soft);padding:10px 12px;border:1px solid var(--hair)}
+.pair>div.pick{border:2px solid var(--ink)}
+.pair h3{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 4px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.links{font-size:14px;margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.ai{margin-top:10px;font-size:14px;border-left:3px solid var(--hi);padding:6px 10px;background:var(--soft)}
+.reqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30em),1fr));gap:20px}
+.req{border-top:2px solid var(--rule);padding-top:10px}
+.req header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+pre{white-space:pre-wrap;font:14px/1.55 "Hanken Grotesk",system-ui,sans-serif;background:var(--soft);padding:14px 16px;margin:0;border:1px solid var(--hair)}
+.sheet{border:2px solid var(--rule);margin-top:18px}
+.sheet .hd{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));border-bottom:2px solid var(--rule)}
+.sheet .hd div{padding:10px 14px;border-right:1px solid var(--hair)}
+.sheet .hd div:last-child{border-right:0}
+.sheet .hd span{display:block;font-size:13px;color:var(--mute)}
+.sheet .hd strong{font-size:22px;font-weight:500;line-height:1.15}
+.sheet table td,.sheet table th{padding:8px 12px}
+.tot td{font-weight:700;border-top:2px solid var(--rule);border-bottom:0;font-size:16px}
+.terms{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--rule)}
+.terms>div{padding:12px 14px}
+.terms>div+div{border-left:1px solid var(--hair)}
+.terms h3{font-size:14px;margin:0 0 6px}
+.terms ul{margin:0;padding-left:18px;font-size:14px}
+textarea{width:100%;min-height:120px;padding:8px;font-size:14px;line-height:1.5;border-color:var(--hair)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.afl{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.areas{display:flex;flex-wrap:wrap;gap:0;margin-top:18px;border:2px solid var(--rule)}
+.areas button{flex:1 1 10em;border:0;border-right:1px solid var(--hair);min-height:56px;font-size:17px;font-weight:500;text-align:left;padding:8px 16px;background:var(--bg)}
+.areas button:last-child{border-right:0}.areas button small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.areas button[aria-current=page]{background:var(--ink);color:var(--bg)}.areas button[aria-current=page] small{color:var(--bg);opacity:.75}
+.due{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr));gap:12px;margin-bottom:22px}
+.due>div{border:1px solid var(--rule);padding:10px 12px}.due>div.hot{background:var(--hi);color:#111;border-color:var(--hi)}
+.due h3{font-size:14px;margin:0 0 6px}.due ul{margin:0;padding-left:18px;font-size:14px}
+.big{font-size:20px!important;min-height:56px!important;flex:1 1 20em}
+.hits td{cursor:default}.link{border:0;background:none;padding:0;min-height:0;text-decoration:underline;font:inherit;color:inherit;cursor:pointer}
+td select,td input.w{min-height:40px;font-size:15px;padding:6px 8px;text-align:left;width:auto}
+.over{color:var(--bad);font-weight:700}
+h2.sec{margin-top:28px}
+details.paste{margin-top:8px;border-top:0;padding-top:0}details.paste summary{font-size:15px;min-height:36px}
+.pd{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 14px;padding:10px 12px;background:var(--soft);border:1px solid var(--hair)}.pd label{font-size:13px;color:var(--mute);display:grid;gap:2px}.pd input{min-height:40px;padding:6px 8px}
+.foot{border-top:2px solid var(--rule);font-size:14px;color:var(--mute)}.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}.foot b{color:var(--ink);font-weight:500}
+details{margin-top:36px;border-top:1px solid var(--rule);padding-top:10px}
+summary{cursor:pointer;font-weight:500;font-size:18px;min-height:44px;display:flex;align-items:center}
+.note{font-size:13px;color:var(--mute);margin-top:24px}
+.empty{padding:28px 0;font-size:17px;color:var(--mute)}
+.log{font-size:14px;margin-top:10px;color:var(--mute)}
+.log b{color:var(--ink)}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:15px;display:none;z-index:10;max-width:90vw}
+#drop{position:fixed;inset:0;background:color-mix(in srgb,var(--hi) 82%,transparent);display:none;place-items:center;font-size:28px;font-weight:500;z-index:9;color:#111}
+#drop.on{display:grid}
+@media(max-width:760px){.tb{grid-template-columns:1fr}.sheet .hd{grid-template-columns:1fr 1fr}.sheet .hd div:first-child{grid-column:1/-1}.terms{grid-template-columns:1fr}.terms>div+div{border-left:0;border-top:1px solid var(--hair)}.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}.pipe button{border-bottom:1px solid var(--hair)}.pair{grid-template-columns:1fr}.dz{grid-template-columns:auto minmax(0,1fr)}.dz .btn{display:none}}
+@media(max-width:600px){.blk{grid-template-columns:1fr 1fr}.blk div:first-child{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--hair)}#proj{width:100%}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left;flex:none}.stack td.spec,.stack td.match{display:block;text-align:left;max-width:none}.stack td.spec::before,.stack td.match::before{display:block}.tabs{flex-wrap:nowrap;overflow-x:auto}.tabs button{padding:12px 12px;flex:none;white-space:nowrap}.pipe{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="tb">
+    <h1>Lighting bid desk</h1>
+    <div class="blk" id="blk"></div>
+  </div>
+  <nav class="areas" id="areas" aria-label="Tools"></nav>
+  <div id="startbox">
+  <label class="dz" for="files">
+    <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="7" y="3" width="30" height="38" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 12h20M12 18h20M12 24h12" stroke="currentColor" stroke-width="2"/><circle cx="31" cy="31" r="8" fill="#ffe600" stroke="#111" stroke-width="2"/><path d="M31 27v8M27 31h8" stroke="#111" stroke-width="2"/></svg>
+    <span><strong>Start a bid: drop a lighting schedule or project file</strong><small id="rdr">PDF, Excel, CSV or Revit text export. Each fixture type is read, checked against the fixture archive, and anything missing gets a swap or a sourcing step.</small></span>
+    <span class="btn solid">Choose files</span>
+    <input id="files" type="file" multiple accept=".pdf,.csv,.tsv,.txt,.xlsx,.xls">
+  </label>
+  <details class="paste" id="pastebox"><summary>Or paste schedule rows</summary>
+    <p class="raw">Copy the fixture schedule table from Excel, a PDF or an email, including the header row (TYPE, DESCRIPTION, MANUFACTURER, CATALOG...), and paste it here.</p>
+    <div class="ctl"><input id="pname" placeholder="Project name" aria-label="Project name for pasted rows"><button type="button" class="solid" id="pgo">Read pasted rows</button></div>
+    <textarea id="ptext" aria-label="Pasted schedule rows" placeholder="TYPE&#9;DESCRIPTION&#9;MANUFACTURER&#9;CATALOG NUMBER&#9;..."></textarea>
+  </details>
+  <div class="log" id="log" aria-live="polite"></div>
+  </div>
+  <div id="bidbox">
+  <div class="ctl">
+    <select id="proj" aria-label="Project"></select>
+    <input id="q" type="search" placeholder="Filter fixture types, such as troffer or 0-10V" aria-label="Filter fixture types">
+  </div>
+  <div class="pipe" id="pipe"></div>
+  </div>
+</div></header>
+<nav class="band steps" id="stepsband" aria-label="Bid steps"><div class="wrap tabs" role="tablist" id="tabs"></div></nav>
+<main class="band"><div class="wrap">
+  <div id="out"></div>
+  <details>
+    <summary>Nomenclature the reader understands</summary>
+    <div class="scroll"><table id="nom"></table></div>
+  </details>
+  <details id="setup">
+    <summary>Reader and sourcing service</summary>
+    <div id="svc"></div>
+  </details>
+  <p class="note" id="note"></p>
+</div></main>
+<footer class="band foot"><div class="wrap"><span><b>Lighting Bid Desk</b> · schedules in, quotes out</span><span id="ver"></span></div></footer>
+<div id="drop">Drop a lighting schedule to read it</div>
+<div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="lib/decode.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const money=n=>isFinite(n)?n.toLocaleString('en-US',{style:'currency',currency:'USD'}):'';
+const NOM=[
+ ['category','exit','Exit sign',/\bexit\b/,'EXIT'],['category','highbay','High bay',/high ?bay|\bhb\b/,'HIGH BAY, HB'],['category','wallpack','Wall pack',/wall ?pack|\bwp\b/,'WALL PACK, WP'],
+ ['category','bollard','Bollard',/bollard/,'BOLLARD'],['category','step','Step light',/step ?light/,'STEP LIGHT'],['category','track','Track head',/\btrack\b/,'TRACK, TRACK HEAD'],['category','area','Area or pole light',/area light|\bpole\b|shoebox/,'AREA, POLE, SHOEBOX'],['category','flood','Flood',/flood/,'FLOOD'],
+ ['category','tape','Tape or cove light',/\btape\b|\bcove\b/,'TAPE, COVE'],['category','troffer','Troffer or flat panel',/troffer|\b[12]x[24]\b|flat panel|lay-?in/,'TROFFER, 2X4, 2X2, 1X4, FLAT PANEL, LAY-IN'],
+ ['category','linear','Linear, slot or grazer',/linear|\bslot\b|direct\s*\/\s*indirect|graz|wall ?wash/,'LINEAR, SLOT, DIRECT/INDIRECT, GRAZER'],['category','cylinder','Cylinder',/cylinder/,'CYLINDER'],['category','downlight','Downlight',/downlight|\bcan\b|\bdl\b/,'DOWNLIGHT, CAN, DL'],
+ ['category','strip','Strip or wrap',/\bstrip\b|wrap/,'STRIP, WRAP, WRAPAROUND'],['category','sconce','Sconce',/sconce/,'SCONCE'],['category','pendant','Decorative pendant',/decorative pendant|\bpendant\b/,'DECORATIVE PENDANT'],
+ ['mount','recessed','Recessed',/\brec\b|recess|\bgrid\b/,'REC, RECESSED, GRID'],['mount','track','Track',/\btrack\b/,'TRACK'],['mount','pendant','Pendant',/pend|suspend|aircraft|\bcable\b|\bhook\b|\bstem\b/,'PEND, SUSPENDED, AIRCRAFT CABLE, HOOK, STEM'],['mount','surface','Surface',/\bsurf/,'SURF, SURFACE'],
+ ['mount','wall','Wall',/\bwall\b|sconce/,'WALL'],['mount','ground','Ground',/ground|bollard/,'GROUND'],['mount','pole','Pole',/\bpole\b/,'POLE'],['mount','cove','Cove',/\bcove\b/,'COVE'],['mount','universal','Universal',/universal/,'UNIVERSAL'],
+ ['dim','0-10V','0-10V dimming',/0-10/,'0-10V, DIM'],['dim','DALI','DALI',/\bdali\b/,'DALI'],['dim','ELV','ELV / reverse phase',/\belv\b|reverse phase/,'ELV, REVERSE PHASE'],['dim','none','Non-dimming',/non-?dim/,'NON-DIM'],
+ ['volt','UNV','Universal 120-277V',/\bunv\b|mvolt|120\s*[-\/]\s*277/,'UNV, MVOLT, 120/277V, 120-277'],['volt','24V','24V DC',/24\s*v/,'24V'],['volt','120','120V',/\b120\s*v?\b/,'120V'],['volt','277','277V',/\b277\s*v?\b/,'277V'],
+ ['flag','em','Emergency battery',/\bem\b|emergency|battery/,'EM, EMERGENCY, BATTERY PACK'],['flag','orEqual','Or approved equal',/or (approved )?equal/,'OR EQUAL, OR APPROVED EQUAL'],['flag','noSub','No substitutions',/no substitution/,'NO SUBSTITUTIONS'],
+ ['flag','byOwner','By owner, not in bid',/by owner|owner furnished|\bofci\b|\bofoi\b/,'BY OWNER, OWNER FURNISHED, OFCI'],['flag','pc','Photocell',/photocell|\bpc\b/,'PHOTOCELL, PC'],['flag','wet','Wet or damp location',/\bwet\b|\bdamp\b/,'WET, DAMP LABEL']
+];
+const NOMX=[['40K, 35K, 4000K','Color temperature in kelvin'],['80 CRI, 90+ CRI','Color rendering index'],['LM, LM/FT','Lumens, lumens per foot'],['AFF','Above finished floor'],['SAME AS TYPE A1','Copies type A1, then applies the differences']];
+const STATE={archive:'In archive',swap:'Swap recommended',source:'Needs sourcing',owner:'By owner',out:'Left out'};
+let LIB=[],S=[],st={},tab='types',area='search',pi=0,meta={},arch={},READER='';
+try{st=JSON.parse(localStorage.getItem('lbd1'))||{}}catch(e){}
+st.k=st.k||{};st.ai=st.ai||{};
+const save=()=>{try{localStorage.setItem('lbd1',JSON.stringify(st))}catch(e){}};
+const UK=['project','file','title','headers','rows','reader','architect','issue','designer','issued','bid','uploaded','at'];
+const saveUp=()=>{try{localStorage.setItem('lbd1u',JSON.stringify(S.filter(x=>x.uploaded).map(x=>Object.fromEntries(UK.map(k=>[k,x[k]])))))}catch(e){toast('This browser would not keep the upload; it stays until you close the tab')}};
+const uniqName=n=>{let m=n,i=2;while(S.some(x=>x.project==m))m=n+' ('+i+++')';return m};
+
+/* ---------- reading files ---------- */
+function parseDelim(text){
+  const l=text.split('\n',3).join('\n'),d=(l.match(/\t/g)||[]).length>(l.match(/,/g)||[]).length?'\t':',';
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c=='"'){if(text[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"'&&f==='')q=true;else if(c==d){row.push(f);f=''}
+    else if(c=='\n'||c=='\r'){if(c=='\r'&&text[i+1]=='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows;
+}
+function toSchedule(grid,info){
+  grid=grid.map(r=>r.map(c=>String(c??'').trim())).filter(r=>r.some(c=>c));
+  if(!grid.length)return null;
+  const cnt=r=>r.filter(c=>c).length,max=Math.max(...grid.map(cnt));
+  let hi=grid.findIndex(r=>cnt(r)>=3&&r.some(c=>/^(type|mark|tag|fixture type|fixture mark|luminaire type)$/i.test(c)));
+  if(hi<0)hi=Math.max(0,grid.findIndex(r=>cnt(r)>=Math.max(2,Math.ceil(max*.6))));
+  const headers=grid[hi].map((h,i)=>h||'Column '+(i+1));
+  const rows=grid.slice(hi+1).filter(r=>!headers.every((h,i)=>norm(h)==norm(r[i])));
+  return {...info,title:info.title||grid.slice(0,hi).map(r=>r.find(c=>c))[0]||'Lighting fixture schedule',headers,rows:rows.map((r,k)=>({cells:headers.map((_,i)=>r[i]||''),line:hi+k+2}))};
+}
+// Equinox-style names: 20261104_Client Location_Bid Set_Lighting Schedule_SEED.pdf
+function nameInfo(fn){
+  const b=fn.replace(/\.[^.]+$/,''),p=b.split('_');
+  const m=b.match(/^(\d{8})_(.+?)_(.+?)_(?:lighting|ltg)[ _-]?schedule(?:_(.+))?$/i);
+  if(m)return {project:m[2].trim(),issue:m[3].trim(),designer:(m[4]||'').trim(),date:m[1].replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3')};
+  const m2=b.match(/^(.+?)_(?:lighting|ltg)_schedule\s*-\s*(.+)$/i);
+  if(m2)return {project:m2[2].trim(),issue:m2[1].replace(/_/g,' ').trim()};
+  return {project:p.join(' ').replace(/[-_]+/g,' ').trim()};
+}
+let pdfP;
+function loadPdf(){
+  if(window.pdfjsLib&&window.pdfjsWorker)return Promise.resolve();
+  const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  return pdfP=pdfP||add(base+'pdf.min.js').then(()=>add(base+'pdf.worker.min.js'));
+}
+async function pdfGrid(buf){
+  await loadPdf();
+  const pdf=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise,grid=[];let cols=null;
+  const HW=/^(type|mark|tag|fixture|luminaire|description|manufacturer|mfr|catalog|model|lamp|lumens|volts?|voltage|mounting|remarks|notes|qty|cct|dimming|watts|input)/i;
+  for(let p=1;p<=pdf.numPages;p++){
+    const tc=await (await pdf.getPage(p)).getTextContent(),its=tc.items.filter(i=>i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width,h:Math.abs(i.transform[3])||8}));
+    its.sort((a,b)=>b.y-a.y||a.x-b.x);
+    const lines=[];for(const it of its){const L=lines.find(l=>Math.abs(l.y-it.y)<=Math.max(2,it.h*.35));L?L.it.push(it):lines.push({y:it.y,it:[it]})}
+    lines.sort((a,b)=>b.y-a.y);
+    for(const L of lines){
+      L.it.sort((a,b)=>a.x-b.x);const cells=[];
+      for(const it of L.it){const c=cells[cells.length-1];if(c&&it.x-(c.x2)<it.h*1.2){c.s+=(it.x-c.x2>it.h*.15?' ':'')+it.s;c.x2=it.x+it.w}else cells.push({s:it.s,x:it.x,x2:it.x+it.w})}
+      L.cells=cells;
+    }
+    for(const L of lines){
+      const c=L.cells;
+      if(c.length>=3&&c.filter(x=>HW.test(x.s.trim())).length>=3){cols=c.map(x=>({x:x.x,h:x.s.trim()}));grid.push(cols.map(x=>x.h));continue}
+      if(!cols){grid.push(c.map(x=>x.s));continue}
+      const row=cols.map(()=>'');
+      for(const x of c){let k=0;cols.forEach((col,i)=>{if(col.x<=x.x+4)k=i});row[k]=(row[k]?row[k]+' ':'')+x.s.trim()}
+      const prev=grid[grid.length-1];
+      if(!row[0]&&prev&&prev.length==cols.length&&grid.length>1&&!cols.every((h,i)=>prev[i]==h.h)){row.forEach((v,i)=>{if(v)prev[i]=(prev[i]?prev[i]+' ':'')+v})}
+      else grid.push(row);
+    }
+  }
+  return grid;
+}
+async function readFile(f){
+  const ni=nameInfo(f.name),info={project:ni.project,file:f.name,issue:ni.issue,designer:ni.designer,architect:ni.designer||'',issued:ni.date,uploaded:true};
+  if(/\.pdf$/i.test(f.name)){
+    const buf=await f.arrayBuffer();
+    if(READER){try{return [await aiRead(f,buf,info)]}catch(e){log(`AI reader failed for ${f.name}, using the built-in reader.`)}}
+    const s=toSchedule(await pdfGrid(buf),{...info,reader:'Built-in PDF reader'});
+    if(s&&s.rows.length&&s.rows.some(r=>/^[a-z]{1,4}[-\d]*[a-z]?\d*$/i.test(r.cells[0])))return [s];
+    return [{...info,title:'Lighting fixture schedule',headers:['Type'],rows:[],reader:'needs-ai'}];
+  }
+  if(/\.xlsx?$/i.test(f.name)){
+    if(!window.XLSX)throw new Error('Excel reader did not load. Save the sheet as CSV.');
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),out=[];
+    for(const sn of wb.SheetNames){const s=toSchedule(XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false}),{...info,project:info.project+(wb.SheetNames.length>1?' · '+sn:''),reader:'Excel'});if(s&&s.rows.length)out.push(s)}
+    return out;
+  }
+  const s=toSchedule(parseDelim(await f.text()),{...info,reader:'Text'});return s&&s.rows.length?[s]:[];
+}
+// AI reader: a small service (Make webhook or worker) holds the API key. The page never does.
+async function aiRead(f,buf,info){
+  let bin='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)bin+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
+  const r=await fetch(READER.replace(/\/$/,'')+'/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:f.name,pdf_base64:btoa(bin)})});
+  if(!r.ok)throw new Error(r.status);
+  const j=await r.json(),H=['Type','Description','Manufacturer','Catalog number','Lumens','CCT','Voltage','Dimming','Mounting','Qty','Remarks'],K=['type','description','manufacturer','catalog','lumens','cct','voltage','dimming','mounting','qty','remarks'];
+  return {...info,project:j.project||info.project,architect:j.architect||info.architect,bid:j.bid_date||'',title:j.title||'Lighting fixture schedule',headers:H,rows:(j.fixtures||[]).map((x,i)=>({cells:K.map(k=>String(x[k]??'')),line:i+1})),reader:'AI reader'};
+}
+
+/* ---------- decoding and matching ---------- */
+function num(s){const m=String(s??'').replace(/,/g,'').match(/\d*\.?\d+/);return m?+m[0]:NaN}
+const ROLE={tag:/^(type|mark|tag|fixture type|id|fixture mark|luminaire type)$/,mfr:/manuf|mfr|make|brand/,cat:/catalog|model|part/,lm:/lumen|^lm$/,cct:/cct|color temp|kelvin/,volt:/volt/,dim:/dimm|control/,mount:/mount/,qty:/qty|quant|count/,desc:/desc|^fixture$|^luminaire$/,notes:/note|remark|comment/};
+function roles(h){const r={};h.forEach((x,i)=>{const n=x.toLowerCase().trim();for(const k in ROLE)if(r[k]==null&&ROLE[k].test(n)){r[k]=i;break}});if(r.tag==null)r.tag=0;return r}
+function parse(s,row,seen){
+  const R=s._r||(s._r=roles(s.headers)),c=k=>R[k]!=null?row.cells[R[k]]:'';
+  const full=row.cells.join(' | ').toLowerCase(),sp={tag:c('tag'),desc:c('desc')||row.cells.filter((_,i)=>i!=R.tag).join(', '),mfr:c('mfr'),cat:c('cat'),notes:c('notes'),flags:{}};
+  const same=full.match(/same as (?:type )?([a-z0-9-]+)/);
+  if(same&&seen[same[1].toUpperCase()]){const b=seen[same[1].toUpperCase()];Object.assign(sp,{category:b.category,mount:b.mount,cct:b.cct,cri:b.cri,lm:b.lm,perFt:b.perFt,volt:b.volt,dim:b.dim,mfr:sp.mfr||b.mfr});sp.flags={...b.flags};sp.base=b.tag}
+  for(const [k,v,,re] of NOM){
+    if(k=='flag'){if(re.test(full))sp.flags[v]=true;continue}
+    const src=k=='mount'&&R.mount!=null?c('mount').toLowerCase()+' '+full:k=='volt'&&R.volt!=null?c('volt').toLowerCase():k=='dim'&&R.dim!=null?c('dim').toLowerCase():k=='category'?(c('desc')||full).toLowerCase():full;
+    if(!sp[k]&&re.test(src))sp[k]=v;
+  }
+  if(sp.category=='exit')sp.flags.em=false;
+  const ct=(R.cct!=null?c('cct'):full).toLowerCase().match(/(\d{4})\s?k\b|\b(\d{2})\s?k\b/);if(ct)sp.cct=ct[1]?+ct[1]:ct[2]*100;
+  const cr=full.match(/(\d{2})\+?\s*cri|cri\s*(\d{2})/);if(cr)sp.cri=+(cr[1]||cr[2]);
+  const lmT=R.lm!=null?c('lm'):(full.match(/[\d,]+\s*(?:lm|lumens?)(?:\s*\/\s*ft)?/)||[''])[0];
+  if(lmT){const v=num(lmT);if(v){sp.lm=v;sp.perFt=/ft/i.test(lmT)}}
+  const sz=(sp.desc||'').match(/\b(\d{1,2})(?:"|''|\s?in\b|-inch)/i);if(sz&&/downlight|cylinder|pendant/.test(sp.category||''))sp.size=+sz[1];
+  const sh=(sp.desc||'').toLowerCase().match(/\b(round|square)\b/);if(sh)sp.shape=sh[1];
+  const fn=(sp.desc+' '+sp.notes).toLowerCase().match(/\b(matte black|matte white|flat black|black|white|dark bronze|bronze|satin aluminum|brushed aluminum|aluminum|silver|brushed nickel|satin nickel|gold|brass|copper|gr[ae]y|custom colou?r|ral ?\d{4})\b/);if(fn)sp.finish=fn[1];
+  const qt=R.qty!=null?c('qty'):'';sp.qty=num(qt);sp.unit=/ft/i.test(qt)||sp.perFt||sp.category=='tape'?'ft':'ea';
+  const m=String(sp.mfr||'').replace(/\s+or\s+(approved\s+)?equal.*/i,'').trim();
+  sp.specMfr=/^(any|by owner|owner|n\/?a|tbd|-+)?$/i.test(m)||sp.flags.byOwner?'':m;
+  return sp;
+}
+const brandIs=(spec,f)=>{const n=norm(spec);return [f.mfr,f.parent].some(b=>{const m=norm(b),c=m.replace(/lighting|architectural|solutions|group|brands/g,'');return m&&(n.startsWith(m)||m.startsWith(n)||c.length>2&&n.startsWith(c))})};
+const volts=v=>v=='UNV'?['120','277','UNV']:[v];
+function rank(sp){
+  if(sp.flags.byOwner)return [];
+  return LIB.map(f=>{
+    const cc=String(sp.cat||'').toUpperCase().replace(/\s+/g,''),pc=String(f.code||'').toUpperCase().replace(/\s+/g,''),bm=sp.specMfr&&brandIs(sp.specMfr,f);
+    let bod=pc&&cc.startsWith(pc)&&!/[A-Z]/.test(cc[pc.length]||'')&&(pc.length>=4||bm),dec=null;
+    if(f.options&&f.options.length&&sp.cat&&window.decodeCatalog){try{dec=decodeCatalog(f,sp.cat);const ser=dec.parts.find(q=>q.key=='series'&&q.code);if(!bod&&ser&&dec.leftover.length<=2&&(bm||!sp.specMfr)&&dec.parts.filter(q=>q.code).length>=2)bod=true;if(!bod)dec=null}catch(e){dec=null}}
+    if(sp.category&&f.cat!=sp.category&&!bod)return null;
+    let sc=sp.category?40:10;const why=[],ok=(t,p)=>{why.push([1,t]);sc+=p},no=(t,p=10)=>{why.push([0,t]);sc-=p},unk=t=>{why.push([2,t]);sc+=0};
+    if(bod){sc+=30+pc.length/10;why.unshift([1,'Architect\'s basis of design'])}
+    else if(bm){ok('Same manufacturer as specified',5);const fw=norm(f.family.replace(/\(.*?\)/g,'')).length>3?f.family.toLowerCase().replace(/\(.*?\)|["”]/g,' ').split(/[^a-z0-9]+/).filter(w=>w.length>1&&!/^(led|series|the|and|with|recessed|surface|pendant|wall|round|square|linear|downlight|light|lighting)$/.test(w)):[];const dsc=(sp.desc+' '+sp.cat).toLowerCase();if(fw.length&&fw.every(w=>new RegExp('\\b'+w+'\\b').test(dsc)))ok('Fixture name in description: '+f.family,20)}
+    if(sp.mount){f.mount.length?(f.mount.includes(sp.mount)?ok('Mounts '+sp.mount,15):no('Not offered '+sp.mount)):unk('Mounting not read yet')}
+    if(sp.cct){f.ccts.length?(f.ccts.includes(sp.cct)?ok(sp.cct+'K available',10):no(sp.cct+'K not offered')):unk('CCT not read from cut sheet yet')}
+    if(sp.lm){if(!f.lmax)unk('Lumens not read from cut sheet yet');else if(!!sp.perFt!=(f.lunit=='lm/ft'))unk('Lumens given per '+(sp.perFt?'foot':'fixture')+', archive lists per '+(f.lunit=='lm/ft'?'foot':'fixture'));else sp.lm>=f.lmin&&sp.lm<=f.lmax?ok(sp.lm.toLocaleString()+(sp.perFt?' lm/ft':' lm')+' in range',15):no('Lumens outside '+f.lmin.toLocaleString()+' to '+f.lmax.toLocaleString())}
+    if(sp.dim&&sp.dim!='none'){f.dim.length?(f.dim.includes(sp.dim)||/ELV|TRIAC/.test(sp.dim)&&f.dim.some(d=>/phase|elv|triac/i.test(d))?ok(sp.dim+' driver',10):no('No '+sp.dim+' driver')):unk('Dimming not read yet')}
+    if(sp.volt&&f.volt.length){const fv=f.volt.flatMap(volts);if(fv.includes(sp.volt)||sp.volt=='UNV'&&fv.includes('120')&&fv.includes('277'))sc+=5;else no(sp.volt+' not offered')}
+    if(sp.cri&&f.cri.length){if(Math.max(...f.cri)>=sp.cri)sc+=5;else no(sp.cri+' CRI not offered')}
+    if(sp.size&&f.size){f.size==sp.size?ok(sp.size+'" size',5):no(f.size+'" not '+sp.size+'"',15)}
+    if(sp.shape&&f.shape&&f.shape!=sp.shape)no(f.shape+' not '+sp.shape);
+    if(sp.flags.em&&f.em===false)no('No emergency option');
+    if(sp.flags.wet&&f.wet=='dry')no('Dry location only');
+    if(f.status=='discontinued'){no('Discontinued'+(f.repl?(LIB.some(g=>g.id==f.repl)?', replaced by ':': ')+f.repl:''),25)}
+    return {f,bod,dec,raw:sc,score:Math.round(Math.max(0,Math.min(100,sc))),why};
+  }).filter(Boolean).sort((a,b)=>(b.bod-a.bod)||b.raw-a.raw).filter((x,i,A)=>!x.bod||A.findIndex(y=>y.bod)==i).slice(0,5);
+}
+function code(f,sp){
+  if(!f)return '';const p=[f.code];
+  if(sp.lm)p.push(sp.perFt?sp.lm+'LF':Math.round(sp.lm/100)+'L');
+  if(sp.cct)p.push(sp.cct/100+'K');if(sp.cri)p.push(sp.cri+'CRI');
+  if(sp.volt)p.push(sp.volt);
+  if(sp.dim&&sp.dim!='none')p.push(sp.dim=='0-10V'?'010V':sp.dim);
+  if(sp.flags.em)p.push('EM');if(sp.flags.pc)p.push('PC');
+  return p.join('-');
+}
+
+/* ---------- nomenclature decoder: manufacturer > fixture > ordering code ---------- */
+const OPTL={cct:'Color temperature',lumens:'Lumens',cri:'CRI',finish:'Finish / color',optic:'Optic / distribution',voltage:'Voltage',driver:'Driver / dimming',mounting:'Mounting',length:'Length',em:'Emergency',control:'Sensor / control',accessory:'Accessory',series:'Series / size',other:'Option'};
+const FIN={WH:'White',WHT:'White',MW:'Matte white',BK:'Black',BLK:'Black',MB:'Matte black',DDB:'Dark bronze',DBZ:'Dark bronze',DBLXD:'Dark bronze textured',BZ:'Bronze',SV:'Silver',SA:'Satin aluminum',AL:'Aluminum',GRY:'Gray',GY:'Gray',BN:'Brushed nickel',CUSTOM:'Custom color',CC:'Custom color'};
+const GEN=[
+ ['cct',/^(\d{2})\/(\d{1,3})$/,m=>[`${m[1]}00K`,`${(+m[2]*100).toLocaleString()} lm`],['cct','lumens']],
+ ['cri',/^([89])(2[7-9]|[3-6]\d)$/,m=>`${m[1]}0 CRI, ${m[2]}00K`,['cri','cct']],
+ ['cct',/^(\d{2})K$/,m=>m[1]+'00K'],['cct',/^(\d{4})K$/,m=>+m[1]>=1800&&+m[1]<=6500?m[1]+'K':null],
+ ['lumens',/^(\d{1,3})L$/,m=>(+m[1]*100).toLocaleString()+' lm'],['lumens',/^(\d{3,5})LM$/,m=>(+m[1]).toLocaleString()+' lm'],
+ ['lumens',/^(\d{2,4})(LMF|LF|LM\/FT|LPF)$/,m=>m[1]+' lm/ft'],
+ ['cri',/^(\d{2})CRI$|^CRI(\d{2})$|^(80|90)$/,m=>(m[1]||m[2]||m[3])+' CRI'],
+ ['voltage',/^(MVOLT|UNV|HVOLT|XVOLT|120V?|277V?|347V?|480V?|24V(DC)?|12V(DC)?)$/,m=>({MVOLT:'120-277V multi-volt',UNV:'120-277V universal',HVOLT:'347-480V',XVOLT:'277-480V'})[m[1]]||m[1].replace(/V?$/,'V')],
+ ['driver',/^(EZ1|EZ10|GZ1|GZ10|D10|D1|DIM|010V?|0-10V?|ELV|TRIAC|DALI|DMX|LD|ECO1|ECO10|WD|NLTAIR\w*|LUT\w*|PH)$/,m=>({EZ1:'0-10V, dims to 1%',EZ10:'0-10V, dims to 10%',GZ1:'0-10V, dims to 1%',GZ10:'0-10V, dims to 10%',D10:'0-10V, dims to 10%',D1:'0-10V, dims to 1%',DIM:'Dimming driver','010':'0-10V','010V':'0-10V','0-10':'0-10V','0-10V':'0-10V',ELV:'ELV reverse phase',TRIAC:'Forward phase',PH:'Phase dimming',DALI:'DALI',DMX:'DMX',LD:'Lutron driver',ECO1:'Lutron EcoSystem 1%',ECO10:'Lutron EcoSystem 10%',WD:'Warm dim'})[m[1]]||m[1]],
+ ['finish',/^([A-Z]{2,6})$/,m=>FIN[m[1]]||null],['finish',/^RAL\d{4}$/,m=>'Custom RAL color'],
+ ['optic',/^(WW|LW|SP|NSP|NFL|FL|WFL|VWFL|OPL|OPAL|FRS|MPL|DIFF|VOL|ASY|\d{1,2}D|\d{1,2}DEG|T[1-5]|T5W|TYPE[1-5])$/,m=>({WW:'Wall wash',LW:'Lensed wall wash',SP:'Spot',NSP:'Narrow spot',NFL:'Narrow flood',FL:'Flood',WFL:'Wide flood',VWFL:'Very wide flood',OPL:'Opal lens',OPAL:'Opal lens',FRS:'Frosted lens',MPL:'Micro-prismatic lens',DIFF:'Diffuser',VOL:'Volumetric',ASY:'Asymmetric'})[m[1]]||(/D(EG)?$/.test(m[1])?parseInt(m[1])+'° beam':'Type '+m[1].replace(/\D/g,'')+' distribution')],
+ ['mounting',/^(SM|PM|RM|WM|CM|STEM|AC|ACM|YK|YM|GRID|TG|FLG|FLANGE|SURF|REC|PEND|CS|SC)$/,m=>({SM:'Surface mount',PM:'Pendant mount',RM:'Recessed mount',WM:'Wall mount',CM:'Ceiling mount',STEM:'Stem mount',AC:'Aircraft cable',ACM:'Aircraft cable',YK:'Yoke',YM:'Yoke mount',GRID:'Grid ceiling',TG:'T-grid',FLG:'Flanged',FLANGE:'Flanged',SURF:'Surface',REC:'Recessed',PEND:'Pendant',CS:'Cord and canopy',SC:'Surface conversion'})[m[1]]],
+ ['length',/^(\d{1,2})(FT|')$|^L(\d{1,2})$/,m=>(m[1]||m[3])+' ft'],
+ ['em',/^(EM|EL\d*\w*|BGE|E10WCP|E7WC?|EMBP|EBP\w*|EMB)$/,m=>'Emergency battery ('+m[1]+')'],
+ ['control',/^(PC|PE\d?|PIR\w*|OCC|MS\w*|SBGR|DCR|NX\w*|WIR\w*)$/,m=>({PC:'Photocell',PE:'Photocell'})[m[1]]||'Sensor / control ('+m[1]+')'],
+ ['accessory',/^(WG|WL|WET|IC|NIC|CP|SF|DF|GLD|RFD|IP\d\d)$/,m=>({WG:'Wire guard',WL:'Wet location',WET:'Wet location',IC:'IC rated',NIC:'Non-IC',CP:'Chicago plenum',SF:'Single fuse',DF:'Double fuse',GLD:'Gold'})[m[1]]||m[1]]
+];
+const ADDER={em:1,control:1,length:1};
+function splitCat(cat,f){
+  let rest=String(cat||'').toUpperCase().trim(),pre='';
+  if(f&&f.code){const pc=f.code.toUpperCase().replace(/\s+/g,'');let n=0,i=0;while(i<rest.length&&n<pc.length){if(!/\s/.test(rest[i]))n++;i++}if(rest.replace(/\s+/g,'').startsWith(pc)){pre=rest.slice(0,i);rest=rest.slice(i)}}
+  return {pre:pre.trim(),toks:rest.split(/[\s\-_,]+/).filter(Boolean)};
+}
+function decode(cat,f){
+  const {pre,toks}=splitCat(cat,f),out=[];
+  for(const t of toks){
+    let hit=null;
+    for(const o of (f&&f.options)||[]){const c=o.codes||{},k=Object.keys(c).find(x=>x.toUpperCase()==t);if(k){hit={t,key:o.key||'other',label:o.label||OPTL[o.key]||'Option',val:c[k],adder:!!o.adder,src:'ordering guide'};break}}
+    if(!hit)for(const [key,re,fn,keys] of GEN){const m=t.match(re);if(!m)continue;const v=fn(m);if(v==null)continue;hit={t,key,label:keys?keys.map(k=>OPTL[k]).join(' + '):OPTL[key],val:Array.isArray(v)?v.join(', '):v,adder:!!ADDER[key]||key=='finish'&&/custom|ral/i.test(v)||key=='driver'&&/1%/.test(v)||key=='cri'&&/^9/.test(v),src:'common code'};break}
+    out.push(hit||{t,key:'unknown',label:'Not decoded',val:'',src:''});
+  }
+  return {pre,segs:out};
+}
+function readOrder(l){
+  const sp=l.sp,x=l.m.find(y=>y.bod),f=x?.f||(l.pick?.x?.f&&l.pick.x.f.mfr&&brandIs(sp.specMfr||'',l.pick.x.f)?l.pick.x.f:null);
+  const brandF=sp.specMfr?LIB.find(g=>brandIs(sp.specMfr,g)):x?.f;
+  const mfr=sp.specMfr||(x?x.f.mfr:'');
+  const s1=sp.flags.byOwner?['','By owner']:!mfr?['no','Not given'+(sp.mfr?' ('+sp.mfr+')':'')]:brandF?['ok',`${mfr}${!sp.specMfr?' (read from catalog number)':''}: carried${brandF.parent&&norm(brandF.parent)!=norm(brandF.mfr)?' ('+brandF.parent+')':''}`]:['no',`${mfr}: not in the archive`];
+  const nameHit=!x&&brandF?l.m.find(y=>brandIs(mfr,y.f)&&y.why.some(w=>/Fixture name/.test(w[1]))):null;
+  const s2=x?['ok',`${x.f.family} (${x.f.code})${x.f.status=='discontinued'?', discontinued':''}`]:nameHit?['ok',`${nameHit.f.family}, named in the description`]:sp.cat?['no',`${sp.cat.split(/[\s-]/)[0]} not in the archive`]:['no','No catalog number given'];
+  let d=sp.cat?decode(sp.cat,x?.f||nameHit?.f):{pre:'',segs:[]};
+  if(x&&x.dec){const D=x.dec,ad=(q,o)=>{const seg=(x.f.options||[]).find(z=>z.label==q.label);return Array.isArray(seg?.adder_codes)&&seg.adder_codes.length?seg.adder_codes.includes(q.code):!!q.adder};
+    d={pre:'',guide:true,segs:D.parts.map(q=>({t:q.code||'(none)',key:q.key,label:q.label,val:q.meaning,adder:q.code?ad(q):false,src:'ordering guide'})).concat(D.leftover?[{t:D.leftover,key:'unknown',label:'Not decoded',val:'',src:''}]:[]),missing:D.missing,items:D.items_not_in_string}}
+  // use the schedule's own columns to read positional codes the dictionary can't
+  for(const g of d.segs){
+    const n=/^\d{1,4}$/.test(g.t)?+g.t:NaN,lt=g.t.match(/^(\d{1,3})L$/);
+    if(lt&&sp.lm&&!sp.perFt&&Math.abs(+lt[1]*1000-sp.lm)<=sp.lm*.1){g.val=(+lt[1]*1000).toLocaleString()+' lm';g.src='read with the schedule lumens'}
+    if(g.key!='unknown'&&g.key!='cri')continue;
+    if(n&&sp.cct&&n*100==sp.cct){Object.assign(g,{key:'cct',label:OPTL.cct,val:sp.cct+'K',src:'matches the schedule CCT'})}
+    else if(n&&sp.lm&&(n*100==sp.lm||n==sp.lm)){Object.assign(g,{key:'lumens',label:OPTL.lumens,val:sp.lm.toLocaleString()+(sp.perFt?' lm/ft':' lm'),adder:false,src:'matches the schedule lumens'})}
+  }
+  // conflicts between the catalog string and the schedule's own columns
+  const conf=[];
+  for(const g of d.segs){
+    if(/cct/.test(g.key)||/K\b/.test(g.val)){const k=(g.val.match(/(\d{4})K/)||[])[1];if(k&&sp.cct&&+k!=sp.cct)conf.push(`Catalog says ${k}K, schedule says ${sp.cct}K`)}
+    if(/lm\b/.test(g.val)&&!/ft/.test(g.val)&&sp.lm&&!sp.perFt){const v=num((g.val.match(/([\d,]+) lm/)||['',''])[1]);if(v&&Math.abs(v-sp.lm)/sp.lm>.15)conf.push(`Catalog says ${v.toLocaleString()} lm, schedule says ${sp.lm.toLocaleString()} lm`)}
+  }
+  for(const m of d.missing||[])conf.push(`Required option not written: ${m}`);
+  for(const it of d.items||[])conf.push(`The ${it} is ordered as a separate catalog number and is not in this one`);
+  if(sp.finish&&!d.segs.some(g=>g.key=='finish'))conf.push(`Finish "${sp.finish}" is in the description but not in the catalog number`);
+  const drivers=d.segs.filter(g=>g.adder).map(g=>g.val).concat(sp.flags.em&&!d.segs.some(g=>g.key=='em')?['Emergency battery']:[],sp.finish&&/custom|ral/i.test(sp.finish)?['Custom finish']:[]);
+  return {s1,s2,d,conf,drivers,unk:d.segs.filter(g=>g.key=='unknown').length};
+}
+function vOrder(l){
+  const o=readOrder(l),ic=c=>c=='ok'?'✓':c=='no'?'✗':'·';
+  return `<ol class="ord"><li class="${o.s1[0]}"><b>Manufacturer</b> ${ic(o.s1[0])} ${esc(o.s1[1])}</li><li class="${o.s2[0]}"><b>Fixture</b> ${ic(o.s2[0])} ${esc(o.s2[1])}</li>
+  <li><b>Nomenclature</b>${o.d.guide?' <span class="raw">decoded with the ordering guide</span>':''}${o.d.segs.length||o.d.pre?`<div class="segs">${o.d.pre?`<span class="sg pre"><code>${esc(o.d.pre)}</code><small>Family</small></span>`:''}${o.d.segs.map(g=>`<span class="sg ${g.key=='unknown'?'unk':''} ${g.adder?'add':''}" title="${esc(g.src)}"><code>${esc(g.t)}</code><small>${esc(g.key=='unknown'?'? check ordering guide':g.label)}</small>${g.val?esc(g.val):''}</span>`).join('')}</div>`:' <span class="raw">No catalog number to decode</span>'}</li></ol>
+  ${o.drivers.length?`<div class="raw"><b>Options that can change price:</b> ${esc(o.drivers.join(', '))}</div>`:''}${o.conf.map(c=>`<div class="cf">Check: ${esc(c)}</div>`).join('')}`;
+}
+// What the desk recommends for a fixture type, before anyone changes it
+function assess(sp,m){
+  if(sp.flags.byOwner)return {state:'owner',rec:''};
+  const bod=m.find(x=>x.bod),alt=m.find(x=>x.f.status!='discontinued'&&!x.bod)||null,good=x=>x&&(x.score>=65||x.score>=55&&!x.why.some(w=>w[0]===0));
+  if(bod&&bod.f.status!='discontinued')return {state:'archive',rec:bod.f.id,bod};
+  if(bod){const r=LIB.find(f=>f.id==bod.f.repl&&f.status!='discontinued'),ra=r&&m.find(x=>x.f.id==r.id);const a=ra||alt;return a?{state:'swap',rec:a.f.id,alt:a,bod,why:'Specified product is discontinued'+(bod.f.repl&&!r?' ('+bod.f.repl+')':'')}:{state:'source',rec:sp.specMfr?'spec':'',bod,why:'Specified product is discontinued and nothing in the archive replaces it'}}
+  if(sp.specMfr){
+    const carried=LIB.some(f=>brandIs(sp.specMfr,f)),miss=carried?'This '+sp.specMfr+' product'+(sp.cat?' ('+sp.cat+')':'')+' is not in the archive yet':sp.specMfr+' is not in the archive';
+    if(sp.flags.noSub)return {state:'source',rec:'spec',alt,why:'No substitutions allowed. '+miss};
+    if(good(alt))return {state:'swap',rec:alt.f.id,alt,why:miss};
+    return {state:'source',rec:'spec',alt,why:miss+(alt?'. The closest product has too many unknowns or differences to recommend':'')};
+  }
+  if(good(m[0]))return {state:'archive',rec:m[0].f.id};
+  return {state:'source',rec:'',alt:m[0]||null,why:'No manufacturer given and nothing in the archive fits'};
+}
+function lines(s){
+  const seen={};
+  return s.rows.map(r=>{
+    const sp=parse(s,r,seen);seen[sp.tag.toUpperCase()]=sp;
+    const k=s.project+':'+sp.tag,u=st.k[k]||{},m=rank(sp),a=assess(sp,m);
+    const sel=u.pick==null?a.rec:u.pick;
+    const hit=sel&&sel!='spec'?(m.find(x=>x.f.id==sel)||(LIB.find(f=>f.id==sel)?{f:LIB.find(f=>f.id==sel),score:0,why:[]}:null)):null;
+    const pick=hit?{mfr:hit.f.mfr,family:hit.f.family,sheet:hit.f.sheet,url:hit.f.url,from:'archive',x:hit}:sel=='spec'&&sp.specMfr?{mfr:sp.specMfr,family:sp.desc.split(',')[0].toLowerCase().replace(/^\w/,c=>c.toUpperCase()),sheet:'Cut sheet requested',from:'spec'}:null;
+    const qty=u.qty!=null&&u.qty!==''?+u.qty:(sp.qty||s.takeoff?.[sp.tag]||0);
+    const sp0=s.prices?.[sp.tag]||[];
+    const price=u.price!=null&&u.price!==''?+u.price:sp0[0]??NaN,lead=u.lead??sp0[1]??'';
+    const state=!pick&&a.state!='owner'&&u.pick===''?'out':a.state;
+    const basis=sp.flags.byOwner?'Excluded, by owner':!pick?'Not in bid':pick.from=='spec'?'As specified, sourcing':pick.x?.bod?'Basis of design':sp.specMfr?'Substitution for '+sp.specMfr:'Selected';
+    const ocode=pick?.from=='spec'?(sp.cat||'Catalog number to confirm'):hit?.bod&&sp.cat?sp.cat:code(hit?.f,sp);
+    return {k,sp,m,a,state,sel,pick,qty,price,lead,basis,ocode,row:r};
+  });
+}
+function tagList(sp){
+  const t=[];if(sp.base)t.push(['','Same as '+sp.base]);
+  for(const n of NOM){if(n[0]=='category'&&sp.category==n[1]||n[0]=='mount'&&sp.mount==n[1])t.push(['',n[2]])}
+  if(sp.lm)t.push(['',sp.lm.toLocaleString()+(sp.perFt?' lm/ft':' lm')]);if(sp.cct)t.push(['',sp.cct+'K']);if(sp.cri)t.push(['',sp.cri+' CRI']);if(sp.finish)t.push(['','Finish: '+sp.finish]);
+  for(const k of ['volt','dim']){const n=NOM.find(x=>x[0]==k&&x[1]==sp[k]);if(n)t.push(['',n[2]])}
+  for(const k in sp.flags)if(sp.flags[k]){const n=NOM.find(x=>x[0]=='flag'&&x[1]==k);t.push([/noSub|byOwner/.test(k)?'flag':'',n[2]])}
+  return t;
+}
+const chips=sp=>'<div class="chips">'+tagList(sp).map(x=>`<span class="${x[0]}">${esc(x[1])}</span>`).join('')+'</div>';
+function filt(L){const w=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);if(!w.length)return L;
+  return L.filter(l=>{const t=(l.row.cells.join(' ')+' '+tagList(l.sp).map(x=>x[1]).join(' ')+' '+STATE[l.state]+' '+(l.pick?l.pick.family+' '+l.pick.mfr:'')).toLowerCase();return w.every(x=>t.includes(x))})}
+function fmtD(d){if(!d)return '';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
+const whyList=x=>`<ul class="why">${x.why.map(w=>`<li class="${['no','','unk'][w[0]]}">${['✗','✓','?'][w[0]]} ${esc(w[1])}</li>`).join('')}</ul>`;
+const srch=q=>'https://www.google.com/search?q='+encodeURIComponent(q);
+
+/* ---------- views ---------- */
+const TABS=[['types','1','Read and match'],['reqs','2','Price requests'],['bid','3','Bid package']];
+const AREAS=[['search','Search','Fixture archive and every schedule'],['bid','Bidding','Read, match, price, quote'],['source','Sourcing','Swaps and items to find'],['follow','Follow-up and clients','Bid status, chases, clients']];
+const crm=n=>{st.crm=st.crm||{};return st.crm[n]=st.crm[n]||{}};
+const go=(a,t)=>{area=a;st.area=a;if(t){tab=t;st.tab=t}save();render()};
+function openSource(){let n=0;for(const x of S)for(const l of lines(x))if((l.a.state=='swap'||l.a.state=='source')&&st.k[l.k]?.ok!==true)n++;return n}
+function render(){
+  const s=S[pi],L=s?lines(s):[];
+  const os=openSource(),fd=followDue().length;
+  $('areas').innerHTML=AREAS.map(a=>`<button type="button" data-area="${a[0]}" ${area==a[0]?'aria-current="page"':''}>${a[1]}${a[0]=='source'&&os?` <span class="n">${os}</span>`:''}${a[0]=='follow'&&fd?` <span class="n">${fd}</span>`:''}<small>${a[2]}</small></button>`).join('');
+  $('startbox').hidden=!(area=='search'||area=='bid');$('bidbox').hidden=area!='bid';$('stepsband').hidden=area!='bid';
+  if(area!='bid'){
+    const open=S.filter(x=>!/won|lost|no bid/i.test(crm(x.project).status||'')).length;
+    $('blk').innerHTML=`<div><span>Projects</span><b>${S.length}</b></div><div><span>Open bids</span><b>${open}</b></div><div><span>Follow-ups due</span><b>${fd}</b></div>`;
+    $('out').innerHTML=area=='search'?vSearch():area=='source'?vSourceAll():vFollow();paintSync();return}
+  if(tab=='archive'||tab=='source')tab='types';
+  $('tabs').innerHTML=TABS.map(t=>`<button role="tab" data-tab="${t[0]}" type="button" aria-selected="${tab==t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('');
+  $('proj').innerHTML=S.map((x,i)=>`<option value="${i}" ${i==pi?'selected':''}>${esc(x.project)}${x.uploaded?' (uploaded)':''}</option>`).join('');
+  if(!s){$('out').innerHTML='<div class="empty">Drop a lighting schedule above to start.</div>';$('blk').innerHTML='';$('pipe').innerHTML='';return}
+  const inBid=L.filter(l=>l.pick);
+  $('blk').innerHTML=`<div><span>${s.designer?'Designer':'Architect'}</span><b>${esc(s.architect||'Not given')}</b></div><div><span>${s.bid?'Bid date':s.issue?'Issue':'Bid date'}</span><b>${esc(fmtD(s.bid)||s.issue||'Not set')}</b></div><div><span>In bid</span><b>${inBid.length} of ${L.length} types</b></div>`;
+  pipe(s,L);
+  if(s.reader=='needs-ai'){$('out').innerHTML=vNeedsAi(s);return}
+  $('out').innerHTML=tab=='types'?vTypes(s,filt(L)):tab=='reqs'?vReqs(s,inBid):vBid(s,L);
+}
+function pipe(s,L){
+  if(!s){$('pipe').innerHTML='';return}
+  const c=x=>L.filter(l=>l.state==x).length,priced=L.filter(l=>l.pick&&isFinite(l.price)).length,inBid=L.filter(l=>l.pick).length,M=new Set(L.filter(l=>l.pick).map(l=>l.pick.mfr)).size;
+  const Ms=[...new Set(L.filter(l=>l.pick).map(l=>l.pick.mfr))],sent=Ms.filter(m=>(st.rq||{})[s.project+':'+m]?.sent).length,recv=Ms.filter(m=>(st.rq||{})[s.project+':'+m]?.recv).length;
+  const T=bidTot(bidRows(L,s),s);const P=[['types','Fixture types read',L.length,''],['types','In archive',c('archive'),''],['source','Swaps and sourcing',c('swap')+c('source'),c('swap')+c('source')?'warn':''],['reqs','Price requests sent / in',sent+' / '+recv+' of '+M,''],['bid','Priced · bid total',priced+' of '+inBid+(T.grand?' · '+money(T.grand).replace(/\.\d\d$/,''):''),'']];
+  $('pipe').innerHTML=P.map(p=>`<button type="button" ${p[0]=='source'?'data-area="source"':`data-tab="${p[0]}"`} class="${p[3]}"><span>${p[1]}</span><b>${p[2]}</b></button>`).join('');
+}
+function vDetails(s){
+  if(!s.uploaded)return '';
+  return `<div class="pd"><label>Architect or designer<input id="pdA" value="${esc(s.architect||'')}"></label><label>Bid date<input id="pdB" type="date" value="${esc(s.bid||'')}"></label><span class="raw">Uploaded ${esc(s.file||'')}${s.at?' on '+esc(new Date(s.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})):''}</span><button type="button" class="small" id="pdX">Remove this upload</button></div>`;
+}
+function vNeedsAi(s){
+  return `${vDetails(s)}<div class="lede"><div><h2>${esc(s.file)}</h2><p>The built-in reader could not find a fixture table in this PDF. Drawing-sheet and scanned schedules need the AI reader, which is not connected yet${READER?'':' (see Reader and sourcing service below)'}. For now, export the schedule from Revit or Excel as CSV, or use "Or paste schedule rows" above.</p></div></div>
+  ${s.issue||s.designer?`<p class="raw">From the file name: project ${esc(s.project)}${s.issue?', '+esc(s.issue):''}${s.designer?', designer '+esc(s.designer):''}${s.issued?', issued '+esc(fmtD(s.issued)):''}.</p>`:''}`;
+}
+function selectFor(l){
+  const sp=l.sp,act=l.m.filter(x=>x.f.status!='discontinued'||x.f.id==l.sel);
+  return `<select data-pick="${esc(l.k)}" aria-label="Choice for type ${esc(sp.tag)}">${act.map(x=>`<option value="${esc(x.f.id)}" ${l.sel==x.f.id?'selected':''}>${x.score} · ${esc(x.f.mfr)} ${esc(x.f.family)}${x.f.sample?' (sample)':''}${x.bod?' (specified)':''}${x.f.status=='discontinued'?' (discontinued)':''}</option>`).join('')}${sp.specMfr?`<option value="spec" ${l.sel=='spec'?'selected':''}>Source as specified: ${esc(sp.specMfr)} ${esc(sp.cat)}</option>`:''}<option value="" ${!l.pick?'selected':''}>Leave out of bid</option></select>`;
+}
+function vTypes(s,L){
+  return `${vDetails(s)}<div class="lede"><div><h2>${esc(s.title)}</h2><p>${esc(s.file)}${s.reader?', read by '+esc(s.reader):''}. Each line is read in order: manufacturer, then fixture, then every point of the catalog nomenclature (lumens, CCT, CRI, finish, optic, voltage, driver, mounting, length, emergency, controls), because each point changes price and sourcing. Types the archive does not carry get a swap or a sourcing step in step 2.</p></div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Architect's spec, read in order</th><th>Archive match and choice</th><th>Draft ordering code</th><th class="num">Qty</th></tr></thead><tbody>${L.map(l=>{const sp=l.sp,x=l.pick?.x;
+  return `<tr><td class="tag" data-l="Type">${esc(sp.tag)}</td>
+  <td class="spec" data-l="Architect's spec">${esc(sp.desc)}${chips(sp)}${vOrder(l)}</td>
+  <td class="match" data-l="Archive match"><span class="st ${l.state}">${STATE[l.state]}</span>${l.a.why&&l.state!='archive'?`<div class="raw">${esc(l.a.why)}</div>`:''}${sp.flags.byOwner?'<div class="raw">Left out of the bid.</div>':selectFor(l)}
+  ${x&&x.why.length?`<ul class="why"><li><span class="score ${x.score<70?'lo':''}">${x.score}</span>${esc(x.f.sheet||x.f.code)}</li></ul>${whyList(x)}`:''}</td>
+  <td data-l="Ordering code">${l.ocode?`<code>${esc(l.ocode)}</code>`:''}</td>
+  <td class="num" data-l="Qty"><input inputmode="decimal" data-qty="${esc(l.k)}" value="${l.qty||''}" aria-label="Quantity for ${esc(sp.tag)}"><span class="unit">${sp.unit}</span></td></tr>`}).join('')}</tbody></table></div>
+  ${L.length?'':'<div class="empty">No fixture types match that filter.</div>'}`;
+}
+function srcItems(){const out=[];S.forEach((x,i)=>{for(const l of lines(x))if(l.a.state=='swap'||l.a.state=='source')out.push({s:x,i,l})});return out}
+function vSourceAll(){
+  const all=srcItems(),f=st.srcP||'',show=st.srcOpen?all.filter(o=>st.k[o.l.k]?.ok!==true):all,sel=f?show.filter(o=>o.s.project==f):show;
+  const ps=[...new Set(all.map(o=>o.s.project))],nq=all.filter(o=>o.l.sp.specMfr).length;
+  return `<div class="lede"><div><h2>${all.length} fixture type${all.length==1?'':'s'} across ${ps.length} project${ps.length==1?'':'s'} the archive does not cover</h2><p>For each one, take the recommended swap from the archive, source the product as specified (it goes into that manufacturer's price request with a cut sheet request), or leave it out. "No substitutions" types default to sourcing. Decisions carry straight into Bidding.</p></div>${nq?'<button type="button" id="cpQ">Copy archive additions</button>':''}</div>
+  <div class="afl"><select id="srcP" aria-label="Project"><option value="">All projects</option>${ps.map(p=>`<option ${f==p?'selected':''}>${esc(p)}</option>`).join('')}</select><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="srcOpen" ${st.srcOpen?'checked':''} style="width:22px;height:22px;min-height:0"> Only undecided</label></div>
+  ${(f?[f]:ps).map(p=>{const X=sel.filter(o=>o.s.project==p);return X.length?`<h2 class="sec">${esc(p)} <button type="button" class="link small" data-openp="${S.findIndex(x=>x.project==p)}">open in Bidding</button></h2>${vSource(X[0].s,X.map(o=>o.l))}`:''}).join('')||'<div class="empty">Nothing to source.</div>'}`;
+}
+function vSource(s,L){
+  const X=L.filter(l=>l.a.state=='swap'||l.a.state=='source');
+  return `<div class="cards">${X.map(l=>{const sp=l.sp,alt=l.a.alt,ai=st.ai[l.k];
+  return `<section class="card"><header><div><span class="tagbig">${esc(sp.tag)}</span><span class="st ${l.a.state}">${STATE[l.a.state]}</span></div>${st.k[l.k]?.ok?'<span class="raw">Decided</span>':''}</header>
+  <div class="raw">${esc(l.a.why)}</div>
+  <div class="pair"><div class="${l.sel=='spec'?'pick':''}"><h3>Specified</h3><b>${esc(sp.specMfr||'No manufacturer')}</b> ${sp.cat?`<code>${esc(sp.cat)}</code>`:''}<div class="raw">${esc(sp.desc)}</div>${chips(sp)}${vOrder(l)}</div>
+  <div class="${alt&&l.sel==alt.f.id?'pick':''}"><h3>${l.a.state=='swap'?'Recommended swap':'Closest in archive'}</h3>${alt?`<b>${esc(alt.f.mfr)} ${esc(alt.f.family)}</b>${alt.f.sample?' <span class="raw">(sample product)</span>':''} <span class="score ${alt.score<70?'lo':''}">${alt.score}</span><div class="raw"><code>${esc(code(alt.f,sp))}</code></div>${whyList(alt)}`:'<div class="raw">Nothing in the archive is in this category.</div>'}</div></div>
+  <div class="opts">${alt?`<button type="button" class="small" data-choose="${esc(l.k)}" data-v="${esc(alt.f.id)}" aria-pressed="${l.sel==alt.f.id}">Use swap</button>`:''}${sp.specMfr?`<button type="button" class="small" data-choose="${esc(l.k)}" data-v="spec" aria-pressed="${l.sel=='spec'}">Source as specified</button>`:''}<button type="button" class="small" data-choose="${esc(l.k)}" data-v="" aria-pressed="${!l.pick}">Leave out</button><button type="button" class="small" data-ai="${esc(l.k)}">Ask AI for alternatives</button></div>
+  <div class="links">${sp.specMfr?`<a href="${srch(sp.specMfr+' '+(sp.cat||sp.desc)+' spec sheet pdf')}" target="_blank" rel="noopener">Find the specified cut sheet</a><a href="${srch(sp.specMfr+' lighting manufacturer rep agency')}" target="_blank" rel="noopener">Find the ${esc(sp.specMfr)} rep</a>`:''}<a href="${srch((sp.desc||'').slice(0,80)+' LED fixture spec sheet')}" target="_blank" rel="noopener">Search for equals</a></div>
+  ${ai?`<div class="ai">${esc(ai)}</div>`:''}
+  </section>`}).join('')||'<div class="empty">Nothing to source. Go on to price requests.</div>'}</div>`;
+}
+function reqText(s,M,ls){
+  const sc=ls.filter(l=>l.pick.from=='spec');
+  return `Subject: Price request, ${s.project}${s.bid?', bid '+fmtD(s.bid):''}\n\nHello ${M} team,\n\nPlease quote the fixtures below for ${s.project}${s.architect?' ('+s.architect+')':''}.${s.bid?' Bid date is '+fmtD(s.bid)+'.':''}\n\n`+
+  ls.map(l=>{const o=readOrder(l),asSpec=l.pick.from=='spec'||l.pick.x?.bod,opt=asSpec?o.d.segs.filter(g=>g.val&&g.key!='series').map(g=>g.val):[],unk=asSpec?o.d.segs.filter(g=>g.key=='unknown').map(g=>g.t):[];
+    return `Type ${l.sp.tag}: ${l.qty||'TBD'} ${l.sp.unit}, ${l.ocode}\n   ${l.pick.family}. ${l.basis}.${l.sp.notes?' Note: '+l.sp.notes+'.':''}`+(opt.length?`\n   As specified: ${opt.join('; ')}.`:'')+(asSpec&&o.drivers.length?`\n   Please show any upcharge for: ${o.drivers.join('; ')}.`:'')+(unk.length?`\n   Please confirm what ${unk.join(', ')} ${unk.length>1?'mean':'means'} in this catalog number.`:'')+o.conf.filter(c=>/separate|Required/.test(c)).map(c=>`\n   ${c}.`).join('')}).join('\n')+
+  `\n\nPlease include unit pricing, lead time and freight terms, and flag any option in the codes above that you would change.`+
+  (sc.length?`\n\nWe do not have current cut sheets for type${sc.length>1?'s':''} ${sc.map(l=>l.sp.tag).join(', ')}. Please send the spec sheet and ordering guide with your quote.`:'')+
+  ((cs=>cs.length?`\n\nCut sheets on file: ${cs.join(', ')}`:'')([...new Set(ls.filter(l=>l.pick.from=='archive').map(l=>l.pick.sheet).filter(Boolean))]))+`\n\nThank you`;
+}
+function vReqs(s,bid){
+  const by={};bid.forEach(l=>(by[l.pick.mfr]=by[l.pick.mfr]||[]).push(l));
+  const M=Object.keys(by);
+  return `<div class="lede"><div><h2>${M.length} price request${M.length==1?'':'s'} for ${esc(s.project)}</h2><p>One email per manufacturer, built from steps 1 and 2. Sourced items ask for the cut sheet too. Copy one into your mail; later the project mailbox sends these after you approve them.</p></div></div>
+  <div class="reqs">${M.map(m=>{const r=(st.rq||{})[s.project+':'+m]||{};return `<section class="req"><header><h2>${esc(m)}</h2><button type="button" data-copyreq="${esc(m)}">Copy email</button></header>
+  <div class="opts" style="margin:0 0 8px"><button type="button" class="small" data-rq="${esc(m)}" data-f="sent" aria-pressed="${!!r.sent}">${r.sent?'Sent '+esc(fmtD(r.sent)):'Mark sent'}</button><button type="button" class="small" data-rq="${esc(m)}" data-f="recv" aria-pressed="${!!r.recv}">${r.recv?'Quote in '+esc(fmtD(r.recv)):'Mark quote received'}</button>${r.sent&&!r.recv?`<span class="raw" style="align-self:center">Waiting ${Math.max(0,Math.round((Date.now()-new Date(r.sent+'T12:00').getTime())/864e5))} days</span>`:''}</div><pre>${esc(reqText(s,m,by[m]))}</pre></section>`}).join('')||'<div class="empty">Nothing is in the bid yet.</div>'}</div>`;
+}
+function bidOpt(s){const b=(st.bid||{})[s.project]||{};return {mk:b.mk===''||b.mk==null?0:+b.mk||0,fr:+b.fr||0,lot:!!b.lot}}
+const r2=n=>Math.round(n*100)/100;
+function bidRows(L,s){const o=bidOpt(s||S[pi]);return L.filter(l=>l.pick&&!l.sp.flags.byOwner).map(l=>{const sell=isFinite(l.price)?r2(l.price*(1+o.mk/100)):NaN;return {...l,cost:l.qty&&isFinite(l.price)?l.price*l.qty:NaN,sell,ext:isFinite(sell)&&l.qty?r2(sell*l.qty):NaN}})}
+function bidTot(B,s){const o=bidOpt(s),cost=B.reduce((a,b)=>a+(isFinite(b.cost)?b.cost:0),0),sell=B.reduce((a,b)=>a+(isFinite(b.ext)?b.ext:0),0);return {cost,sell,fr:o.fr,grand:sell+o.fr,margin:sell-cost,pct:sell?(sell-cost)/sell*100:0,lot:o.lot}}
+function quoteNo(s){const d=new Date();return 'Q-'+s.project.split(/\s+/).map(w=>w[0]).join('').toUpperCase().replace(/[^A-Z0-9]/g,'')+'-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
+const TERMS='Prices valid 30 days from quote date.\nFreight to jobsite included, one drop.\nExcludes installation, lamps for owner-furnished fixtures, controls programming and sales tax.\nLead times start at approved submittals.';
+function vBid(s,L){
+  const B=bidRows(L,s),T=bidTot(B,s),o=bidOpt(s),miss=B.filter(b=>!isFinite(b.ext)).length,ex=L.filter(l=>!l.pick);
+  const today=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  return `<div class="lede"><div><h2>Pricing and bid package</h2><p>Enter the manufacturer's cost per unit and lead time as quotes come in. Markup turns cost into the sell price on the quote; freight is added as one line. Cost and margin stay on this screen and never go on the quote.</p></div></div>
+  <div class="pd"><label>Markup %<input id="mk" inputmode="decimal" value="${o.mk||''}" placeholder="0" style="width:6em"></label><label>Freight $<input id="fr" inputmode="decimal" value="${o.fr||''}" placeholder="0" style="width:8em"></label><label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px"><input type="checkbox" id="lot" ${o.lot?'checked':''} style="width:22px;height:22px;min-height:0"> Quote as one lot price</label>
+  <span class="raw">Cost ${money(T.cost)} · Sell ${money(T.sell)} · Margin ${money(T.margin)}${T.sell?' ('+T.pct.toFixed(1)+'%)':''}</span></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Manufacturer and code</th><th class="num">Qty</th><th class="num">Unit cost</th><th>Lead time</th><th class="num">Unit sell</th><th class="num">Extended sell</th></tr></thead><tbody>${B.map(b=>`<tr><td class="tag" data-l="Type">${esc(b.sp.tag)}</td><td data-l="Product">${esc(b.pick.mfr)}<div class="raw"><code>${esc(b.ocode)}</code></div></td><td class="num" data-l="Qty">${b.qty||'—'}<span class="unit">${b.sp.unit}</span></td>
+  <td class="num" data-l="Unit price"><input inputmode="decimal" data-price="${esc(b.k)}" value="${isFinite(b.price)?b.price:''}" aria-label="Unit cost for ${esc(b.sp.tag)}"></td><td data-l="Lead time"><input class="lead" data-lead="${esc(b.k)}" value="${esc(b.lead)}" aria-label="Lead time for ${esc(b.sp.tag)}"></td><td class="num" data-l="Unit sell">${money(b.sell)||'—'}</td><td class="num" data-l="Extended sell">${money(b.ext)||'—'}</td></tr>`).join('')}</tbody></table></div>
+  <div class="sheet">
+    <div class="hd"><div><span>Lighting fixture quotation</span><strong>${esc(s.project)}</strong></div><div><span>Architect</span>${esc(s.architect||'Not given')}</div><div><span>Bid date</span>${esc(fmtD(s.bid)||'Not set')}</div><div><span>Quote</span>${esc(quoteNo(s))}<br>${esc(today)}</div></div>
+    <div class="scroll"><table><thead><tr><th>Type</th><th>Description</th><th>Manufacturer</th><th>Catalog number</th><th class="num">Qty</th>${T.lot?'':'<th class="num">Unit</th><th class="num">Extended</th>'}<th>Lead</th><th>Basis</th></tr></thead><tbody>
+    ${B.map(b=>`<tr><td><b>${esc(b.sp.tag)}</b></td><td>${esc(b.pick.family)}</td><td>${esc(b.pick.mfr)}</td><td><code>${esc(b.ocode)}</code></td><td class="num">${b.qty||'—'} ${b.sp.unit}</td>${T.lot?'':`<td class="num">${money(b.sell)||'—'}</td><td class="num">${money(b.ext)||'—'}</td>`}<td style="white-space:nowrap">${esc(b.lead)}</td><td>${esc(b.basis)}</td></tr>`).join('')}
+    ${T.fr&&!T.lot?`<tr><td></td><td colspan="${T.lot?4:6}">Freight</td><td class="num">${money(T.fr)}</td><td colspan="2"></td></tr>`:''}
+    <tr class="tot"><td colspan="${T.lot?4:6}">${T.lot?'Lot price, all types above'+(T.fr?', freight included':''):'Total'}${miss?` (${miss} line${miss==1?'':'s'} not priced yet)`:''}</td><td class="num">${money(T.grand)}</td><td colspan="2"></td></tr></tbody></table></div>
+    <div class="terms"><div><h3>Not included</h3><ul>${ex.map(l=>`<li>Type ${esc(l.sp.tag)}: ${esc(l.sp.flags.byOwner?'by owner':'not in this bid')}</li>`).join('')||'<li>Nothing excluded</li>'}</ul></div>
+    <div><h3>Terms and notes</h3><textarea id="terms" aria-label="Terms and notes">${esc(st.terms??TERMS)}</textarea></div></div>
+  </div>
+  <div class="acts"><button class="solid" type="button" id="cpX">Copy for Excel</button><button type="button" id="cpT">Copy as email text</button></div>`;
+}
+let AF={q:'',cat:'',brand:'',src:''};
+function archParts(){
+  const w=AF.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const R=LIB.filter(f=>(!AF.src||(AF.src=='sample')==!!f.sample)&&(!AF.cat||f.cat==AF.cat)&&(!AF.brand||f.mfr==AF.brand)&&w.every(x=>f.text.includes(x)));
+  const cats=[...new Set(LIB.map(f=>f.cat))].sort(),brands=[...new Set(LIB.map(f=>f.mfr))].sort();
+  const sh=R.slice(0,300);
+  return {lede:`<div class="lede"><div><h2>Fixture archive: ${arch.n??LIB.length} catalog products${arch.ns?' and '+arch.ns+' sample products':''} from ${brands.length} brands</h2><p>${esc(arch.src||'')}${arch.updated?', updated '+esc(fmtD(arch.updated)):''}. ${esc(arch.note||'')} Uploaded schedules are matched against this list.</p></div></div>`,afl:`<div class="afl"><input id="aq" class="big" type="search" value="${esc(AF.q)}" placeholder="Search fixtures and schedules: brand, catalog number, family, project, spec" aria-label="Search fixtures and schedules">
+  <select id="acat" aria-label="Category"><option value="">All categories</option>${cats.map(c=>`<option ${AF.cat==c?'selected':''}>${esc(c)}</option>`).join('')}</select><select id="asrc" aria-label="Source"><option value="">Catalog and sample</option><option value="real" ${AF.src=='real'?'selected':''}>Catalog only</option><option value="sample" ${AF.src=='sample'?'selected':''}>Samples only</option></select>
+  <select id="abr" aria-label="Brand"><option value="">All brands</option>${brands.map(c=>`<option ${AF.brand==c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>`,tbl:`<div class="scroll"><table class="stack"><thead><tr><th>Code</th><th>Manufacturer</th><th>Family</th><th>Category</th><th>Mounting</th><th class="num">Lumens</th><th>CCT</th><th>Dimming</th><th>Status</th><th>Cut sheet</th></tr></thead><tbody>${sh.map(f=>`<tr><td data-l="Code"><b>${esc(f.code)}</b></td><td data-l="Manufacturer">${esc(f.mfr)}</td><td data-l="Family">${esc(f.family)}${f.sample?' <span class="raw">(sample)</span>':''}</td><td data-l="Category">${esc(f.cat)}</td><td data-l="Mounting">${esc(f.mount.join(', '))}</td><td class="num" data-l="Lumens">${f.lmax?f.lmin.toLocaleString()+' to '+f.lmax.toLocaleString()+(f.lunit=='lm/ft'?' /ft':''):'<span class="raw">not read</span>'}</td><td data-l="CCT">${esc(f.ccts.join(', '))}</td><td data-l="Dimming">${esc(f.dim.join(', '))}</td><td data-l="Status">${f.status=='discontinued'?`<span class="st swap">Discontinued</span>${f.repl?`<div class="raw">Use ${esc(f.repl)}</div>`:''}`:'Active'}</td><td data-l="Cut sheet">${/^https?:/.test(f.url)?`<a href="${esc(f.url)}" target="_blank" rel="noopener">Open</a>`:esc(f.sheet||'')}</td></tr>`).join('')}</tbody></table></div>
+  ${R.length>sh.length?`<p class="raw">Showing 300 of ${R.length}. Narrow the search to see the rest.</p>`:''}${R.length?'':'<div class="empty">Nothing in the archive matches.</div>'}`};
+}
+function vArchive(){const a=archParts();return a.lede+a.afl+a.tbl}
+function vSearch(){
+  const w=AF.q.toLowerCase().split(/\s+/).filter(Boolean),hits=[];
+  if(w.length)S.forEach((x,i)=>{for(const l of lines(x)){const t=(x.project+' '+l.row.cells.join(' ')+' '+tagList(l.sp).map(y=>y[1]).join(' ')+' '+(l.pick?l.pick.mfr+' '+l.pick.family:'')).toLowerCase();if(w.every(y=>t.includes(y)))hits.push({x,i,l})}});
+  const a=archParts();
+  return `${a.afl}${w.length?`<h2>${hits.length} line${hits.length==1?'':'s'} in your schedules</h2>${hits.length?`<div class="scroll"><table class="stack hits"><thead><tr><th>Project</th><th>Type</th><th>Architect's spec</th><th>Specified</th><th>In the bid as</th></tr></thead><tbody>${hits.slice(0,60).map(h=>`<tr><td data-l="Project"><button type="button" class="link" data-open="${h.i}|${esc(h.l.sp.tag)}">${esc(h.x.project)}</button></td><td class="tag" data-l="Type">${esc(h.l.sp.tag)}</td><td data-l="Spec">${esc(h.l.sp.desc)}</td><td data-l="Specified">${esc([h.l.sp.mfr,h.l.sp.cat].filter(Boolean).join(' '))}</td><td data-l="In bid as"><span class="st ${h.l.state}">${STATE[h.l.state]}</span> ${h.l.pick?esc(h.l.pick.mfr+' '+h.l.pick.family):''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="raw">No schedule lines match.</p>'}`:''}${a.lede}${a.tbl}`;
+}
+const dDiff=d=>{if(!d)return NaN;const [y,m,dd]=d.split('-').map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,dd)-t)/864e5)};
+function followDue(){
+  const out=[];
+  for(const x of S){const c=crm(x.project),stt=c.status||'Bidding',L=lines(x);if(/won|lost|no bid/i.test(stt))continue;
+    const bd=dDiff(x.bid);if(stt=='Bidding'&&isFinite(bd)&&bd<=7)out.push({x,kind:'bid',txt:`${x.project}: bid ${bd<0?'was due '+(-bd)+' days ago':bd==0?'due today':'due in '+bd+' day'+(bd==1?'':'s')}`,hot:bd<=2});
+    const fd=dDiff(c.follow);if(isFinite(fd)&&fd<=0)out.push({x,kind:'fup',txt:`${x.project}: follow-up ${fd==0?'today':(-fd)+' days overdue'}`,hot:true});
+    if(stt=='Bidding'){const Ms=[...new Set(L.filter(l=>l.pick).map(l=>l.pick.mfr))];for(const m of Ms){const r=(st.rq||{})[x.project+':'+m]||{};const sd=dDiff(r.sent);if(r.sent&&!r.recv&&sd<=-3)out.push({x,kind:'chase',m,txt:`${x.project}: ${m} quote outstanding ${-sd} days`,hot:-sd>=5})}}
+  }
+  return out;
+}
+function chaseText(s,m){const r=(st.rq||{})[s.project+':'+m]||{};return `Subject: Following up: price request, ${s.project}\n\nHello ${m} team,\n\nFollowing up on the price request we sent${r.sent?' on '+fmtD(r.sent):''} for ${s.project}.${s.bid?' The bid is due '+fmtD(s.bid)+', so we need pricing and lead times a day or two before that.':''} Could you let us know when to expect it?\n\nThank you`}
+function fupText(s){const c=crm(s.project),T=bidTot(bidRows(lines(s),s),s);return `Subject: ${s.project}: lighting quotation ${quoteNo(s)}\n\nHello${c.contact?' '+c.contact.split(' ')[0]:''},\n\nFollowing up on our lighting fixture quotation for ${s.project}${c.subm?', sent '+fmtD(c.subm):''}${T.grand?' ('+money(T.grand)+')':''}. Do you have any questions, or anything we can sharpen? We're glad to review substitutions or lead times with you.\n\nThank you`}
+const STAT=['Bidding','Submitted','Won','Lost','No bid'];
+function vFollow(){
+  const due=followDue(),groups=[['Bid dates',due.filter(d=>d.kind=='bid')],['Follow-ups due',due.filter(d=>d.kind=='fup')],['Manufacturer quotes to chase',due.filter(d=>d.kind=='chase')]];
+  const rows=S.map((x,i)=>{const c=crm(x.project),L=lines(x),T=bidTot(bidRows(L,x),x),Ms=[...new Set(L.filter(l=>l.pick).map(l=>l.pick.mfr))],rq=m=>(st.rq||{})[x.project+':'+m]||{},inn=Ms.filter(m=>rq(m).recv).length,wait=Ms.filter(m=>rq(m).sent&&!rq(m).recv),bd=dDiff(x.bid);return {x,i,c,T,Ms,inn,wait,bd,stt:c.status||'Bidding'}});
+  const cl={};for(const r of rows){const k=r.c.gc||r.x.architect||'Not given';const g=cl[k]=cl[k]||{n:0,open:0,won:0,lost:0,wonv:0,bidv:0};g.n++;if(r.stt=='Won'){g.won++;g.wonv+=r.T.grand}else if(r.stt=='Lost')g.lost++;else if(r.stt!='No bid')g.open++;g.bidv+=r.T.grand}
+  return `<div class="lede"><div><h2>Follow-up and clients</h2><p>What needs attention, every bid's status, and how each client has gone. Statuses, dates, notes and price-request dates are kept in this browser and, once connected, in the team register sheet.</p></div></div>
+  ${vSync()}<div class="due">${groups.map(([h,G])=>`<div class="${G.some(g=>g.hot)?'hot':''}"><h3>${h}</h3>${G.length?`<ul>${G.map(g=>`<li>${esc(g.txt)}${g.kind=='chase'?` <button type="button" class="link" data-chase="${esc(g.m)}" data-p="${esc(g.x.project)}">copy chase</button>`:g.kind=='fup'?` <button type="button" class="link" data-fup="${esc(g.x.project)}">copy follow-up</button>`:''}</li>`).join('')}</ul>`:'<p class="raw" style="margin:0">Nothing due.</p>'}</div>`).join('')}</div>
+  <h2>Bids</h2><div class="scroll"><table class="stack"><thead><tr><th>Project</th><th>Bidding to</th><th>Bid date</th><th>Status</th><th>Manufacturer quotes</th><th class="num">Bid total</th><th>Next follow-up</th><th>Notes</th></tr></thead><tbody>${rows.map(r=>`<tr>
+  <td data-l="Project" style="min-width:11em"><button type="button" class="link" data-openp="${r.i}">${esc(r.x.project)}</button><div class="raw">${esc(r.x.architect||'Architect not given')}</div></td>
+  <td data-l="Bidding to"><input class="w" data-crm="${esc(r.x.project)}" data-f="gc" value="${esc(r.c.gc||'')}" placeholder="Contractor or client" aria-label="Bidding to"><input class="w" data-crm="${esc(r.x.project)}" data-f="contact" value="${esc(r.c.contact||'')}" placeholder="Contact name" aria-label="Contact" style="margin-top:4px"></td>
+  <td data-l="Bid date">${esc(fmtD(r.x.bid)||'Not set')}${isFinite(r.bd)&&r.stt=='Bidding'?`<div class="${r.bd<0?'over':'raw'}">${r.bd<0?(-r.bd)+' days ago':r.bd==0?'today':'in '+r.bd+' days'}</div>`:''}</td>
+  <td data-l="Status"><select data-crm="${esc(r.x.project)}" data-f="status" aria-label="Status">${STAT.map(o=>`<option ${r.stt==o?'selected':''}>${o}</option>`).join('')}</select>${r.c.subm?`<div class="raw">Sent ${esc(fmtD(r.c.subm))}</div>`:''}</td>
+  <td data-l="Quotes">${r.inn} of ${r.Ms.length} in${r.wait.length?`<div class="raw">Waiting: ${r.wait.map(m=>`${esc(m)} <button type="button" class="link" data-chase="${esc(m)}" data-p="${esc(r.x.project)}">chase</button>`).join(', ')}</div>`:''}</td>
+  <td class="num" data-l="Bid total">${r.T.grand?money(r.T.grand):'—'}</td>
+  <td data-l="Next follow-up"><input class="w" type="date" data-crm="${esc(r.x.project)}" data-f="follow" value="${esc(r.c.follow||'')}" aria-label="Next follow-up"></td>
+  <td data-l="Notes"><input class="w" data-crm="${esc(r.x.project)}" data-f="notes" value="${esc(r.c.notes||'')}" placeholder="Notes" aria-label="Notes" style="min-width:12em">${/submitted/i.test(r.stt)?` <button type="button" class="link" data-fup="${esc(r.x.project)}">copy follow-up</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+  <h2 class="sec">Clients</h2><div class="scroll"><table class="stack"><thead><tr><th>Client</th><th class="num">Bids</th><th class="num">Open</th><th class="num">Won</th><th class="num">Lost</th><th class="num">Hit rate</th><th class="num">Value bid</th><th class="num">Value won</th></tr></thead><tbody>${Object.entries(cl).sort((a,b)=>b[1].n-a[1].n).map(([k,g])=>`<tr><td data-l="Client"><b>${esc(k)}</b></td><td class="num" data-l="Bids">${g.n}</td><td class="num" data-l="Open">${g.open}</td><td class="num" data-l="Won">${g.won}</td><td class="num" data-l="Lost">${g.lost}</td><td class="num" data-l="Hit rate">${g.won+g.lost?Math.round(g.won/(g.won+g.lost)*100)+'%':'—'}</td><td class="num" data-l="Value bid">${g.bidv?money(g.bidv):'—'}</td><td class="num" data-l="Value won">${g.wonv?money(g.wonv):'—'}</td></tr>`).join('')}</tbody></table></div>
+  <p class="raw">A client is the "Bidding to" contractor when filled in, otherwise the architect.</p>`;
+}
+function vSvc(){
+  return `<p>Spreadsheets and CSV files are read in this page. Text PDFs are read by a built-in table reader. Drawing-sheet or scanned PDFs, and the "Ask AI" buttons, need a small reader service that holds the Claude API key, because a key can never sit in a public web page.</p>
+  <p><b>Status:</b> ${READER?'Connected to '+esc(READER):'Not connected. The app runs on its built-in reader and the archive.'}</p>
+  <p class="raw">The service has two endpoints: POST /read takes a PDF and returns the fixture rows, POST /source takes one fixture type and returns alternatives. It runs as a small webhook or worker; its address goes in schedules/index.json as reader.url.</p>`;
+}
+
+/* ---------- actions ---------- */
+function bidCopy(asText){
+  const s=S[pi],B=bidRows(lines(s),s),T=bidTot(B,s),terms=st.terms??TERMS;
+  if(!asText){const r=[['Type','Description','Manufacturer','Catalog number','Qty','Unit',...(T.lot?[]:['Unit price','Extended']),'Lead time','Basis'],...B.map(b=>[b.sp.tag,b.pick.family,b.pick.mfr,b.ocode,b.qty,b.sp.unit,...(T.lot?[]:[isFinite(b.sell)?b.sell:'',isFinite(b.ext)?b.ext:'']),b.lead,b.basis]),...(T.fr&&!T.lot?[['','Freight','','','','','',T.fr]]:[]),T.lot?['','','','','','Lot price',T.grand]:['','','','','','','Total',T.grand]];
+    return `${s.project} lighting quotation ${quoteNo(s)}\n`+r.map(x=>x.join('\t')).join('\n')+'\n\n'+terms}
+  return `${s.project}: lighting fixture quotation ${quoteNo(s)}\nArchitect: ${s.architect||'Not given'}. Bid date: ${fmtD(s.bid)||'Not set'}.\n\n`+B.map(b=>`Type ${b.sp.tag}: ${b.qty} ${b.sp.unit}, ${b.pick.mfr} ${b.ocode}`+(T.lot?'':`, ${money(b.sell)||'TBD'} each, ${money(b.ext)||'TBD'}`)+`, lead ${b.lead||'TBD'}`).join('\n')+(T.fr&&!T.lot?`\n\nFreight: ${money(T.fr)}`:'')+`\n\n${T.lot?'Lot price':'Total'}: ${money(T.grand)}\n\n${terms}`;
+}
+async function askAi(k){
+  let s=null,l=null;for(const x of S){const y=lines(x).find(z=>z.k==k);if(y){s=x;l=y;break}}if(!l)return;
+  if(!READER){st.ai[k]='AI alternatives need the reader service, which is not connected yet. Until then, use the archive swap, the search links, or source it as specified.';save();render();return}
+  st.ai[k]='Asking…';render();
+  try{const r=await fetch(READER.replace(/\/$/,'')+'/source',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project:s.project,type:l.sp.tag,specified:{manufacturer:l.sp.specMfr,catalog:l.sp.cat,description:l.sp.desc,remarks:l.sp.notes},decoded:{category:l.sp.category,mounting:l.sp.mount,lumens:l.sp.lm,per_ft:!!l.sp.perFt,cct:l.sp.cct,cri:l.sp.cri,voltage:l.sp.volt,dimming:l.sp.dim,flags:l.sp.flags},archive_candidates:l.m.map(x=>x.f.id)})});
+    const j=await r.json();st.ai[k]=(j.summary||'')+(j.candidates||[]).map(c=>`\n• ${c.manufacturer} ${c.family} ${c.catalog||''}: ${c.reason||''}`).join('')||'No suggestion came back.'}
+  catch(e){st.ai[k]='The reader service did not answer.'}
+  save();render();
+}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
+function log(m){$('log').innerHTML=m}
+async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('Copy was blocked by the browser')}}
+function setK(k,f,v){(st.k[k]=st.k[k]||{})[f]=v;save();touch(k.slice(0,k.lastIndexOf(':')))}
+/* ---------- team register sync ---------- */
+let REG='',KEY='';try{KEY=localStorage.getItem('lbd1key')||''}catch(e){}
+const now=()=>new Date().toISOString();
+let ptm;function touch(p){if(!p)return;crm(p).u=now();save();if(REG&&KEY){clearTimeout(ptm);ptm=setTimeout(()=>sync('push'),3000)}}
+function payload(){
+  const bids=[],requests=[];
+  for(const x of S){const c=crm(x.project),L=lines(x),T=bidTot(bidRows(L,x),x),inb=L.filter(l=>l.pick);
+    bids.push({project:x.project,architect:x.architect||'',bidding_to:c.gc||'',contact:c.contact||'',bid_date:x.bid||'',status:c.status||'Bidding',submitted:c.subm||'',next_follow_up:c.follow||'',notes:c.notes||'',bid_total:T.grand?T.grand.toFixed(2):'',cost_total:T.cost?T.cost.toFixed(2):'',types:L.length,in_bid:inb.length,to_source:L.filter(l=>l.state=='source').length,quote_no:quoteNo(x),updated_at:c.u||''});
+    const by={};inb.forEach(l=>(by[l.pick.mfr]=by[l.pick.mfr]||[]).push(l));
+    for(const m in by){const r=(st.rq||{})[x.project+':'+m]||{};requests.push({request_id:x.project+'|'+m,project:x.project,manufacturer:m,types:by[m].map(l=>l.sp.tag).join(' '),sent:r.sent||'',received:r.recv||'',bid_date:x.bid||'',request_text:reqText(x,m,by[m]),chase_text:chaseText(x,m),updated_at:r.u||''})}}
+  return {bids,requests};
+}
+async function sync(action){
+  if(!REG||!KEY){st.sync={msg:REG?'Enter the sync key to connect.':'No Register address set.'};return}
+  st.sync={...(st.sync||{}),msg:action=='push'?'Saving to the Register…':'Reading the Register…'};paintSync();
+  try{
+    const body={key:KEY,action,...(action=='push'?payload():{})};
+    const r=await fetch(REG,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+    const j=await r.json();if(!j.ok)throw new Error(j.error=='bad key'?'The Register did not accept the sync key.':j.error||'error');
+    if(action=='pull'){let n=0;
+      for(const b of j.bids||[]){if(!b.project)continue;const c=crm(b.project);if(b.updated_at&&b.updated_at>(c.u||'')){Object.assign(c,{status:b.status||c.status,gc:b.bidding_to,contact:b.contact,follow:b.next_follow_up,notes:b.notes,subm:b.submitted,u:b.updated_at});n++}}
+      st.rq=st.rq||{};for(const q of j.requests||[]){if(!q.project||!q.manufacturer)continue;const k=q.project+':'+q.manufacturer,r=st.rq[k]||{};if(q.updated_at&&q.updated_at>(r.u||'')){st.rq[k]={...r,sent:q.sent,recv:q.received,u:q.updated_at};n++}}
+      st.sync={at:now(),msg:`Read the Register: ${n} change${n==1?'':'s'} brought in.`};save();render();sync('push');return}
+    st.sync={at:now(),msg:`Saved to the Register: ${j.bids} bid row${j.bids==1?'':'s'} and ${j.requests} request row${j.requests==1?'':'s'} updated.`};
+  }catch(e){st.sync={...(st.sync||{}),msg:/Failed to fetch|NetworkError|Load failed/i.test(e.message)?'Could not reach the Register from here. Sync works on the GitHub Pages site; this preview blocks outside connections.':e.message}}
+  save();paintSync();
+}
+function paintSync(){const el=$('syncmsg');if(el)el.textContent=(st.sync?.msg||'')+(st.sync?.at?' Last synced '+new Date(st.sync.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.':'')}
+function vSync(){
+  return `<div class="pd" id="syncbox"><div style="flex:1 1 22em"><b>Sync with the team register</b><div class="raw">${REG?KEY?'Connected. Statuses, follow-ups and price-request dates save to the Register sheet a few seconds after each change, so chase emails can be drafted from it.':'Type the sync key once to connect this browser. It stays in this browser only.':'No Register address is set in schedules/index.json.'}</div><div class="raw" id="syncmsg"></div></div>
+  ${REG?`<label>Sync key<input id="skey" type="password" value="${esc(KEY)}" autocomplete="off" style="width:12em"></label><button type="button" class="small" id="sgo">Sync now</button>`:''}</div>`;
+}
+
+$('areas').addEventListener('click',e=>{const b=e.target.closest('[data-area]');if(b)go(b.dataset.area)});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;st.tab=tab;save();render()}});
+$('pipe').addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-area]');if(!b)return;if(b.dataset.area)go(b.dataset.area);else go('bid',b.dataset.tab)});
+$('proj').addEventListener('change',e=>{pi=+e.target.value;st.pi=pi;save();render()});
+let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{tab='types';render()},150)});
+$('out').addEventListener('change',e=>{const t=e.target,d=t.dataset;
+  if(d.pick!=null){setK(d.pick,'pick',t.value);setK(d.pick,'ok',true);render()}
+  else if(d.qty!=null){setK(d.qty,'qty',t.value);render()}
+  else if(d.price!=null){setK(d.price,'price',t.value);render()}
+  else if(d.lead!=null){setK(d.lead,'lead',t.value);render()}
+  else if(t.id=='pdA'||t.id=='pdB'){const s=S[pi];s[t.id=='pdA'?'architect':'bid']=t.value;saveUp();touch(s.project);render()}
+  else if(t.id=='mk'||t.id=='fr'){const s=S[pi];(st.bid=st.bid||{})[s.project]={...(st.bid[s.project]||{}),[t.id]:t.value};touch(s.project);render()}
+  else if(t.id=='lot'){const s=S[pi];(st.bid=st.bid||{})[s.project]={...(st.bid[s.project]||{}),lot:t.checked};touch(s.project);render()}
+  else if(t.id=='srcP'){st.srcP=t.value;save();render()}
+  else if(t.id=='srcOpen'){st.srcOpen=t.checked;save();render()}
+  else if(d.crm){const c=crm(d.crm);c[d.f]=t.value;if(d.f=='status'&&/submitted/i.test(t.value)&&!c.subm)c.subm=new Date().toLocaleDateString('en-CA');touch(d.crm);render()}
+  else if(t.id=='skey'){KEY=t.value.trim();try{localStorage.setItem('lbd1key',KEY)}catch(x){}render();if(KEY)sync('pull')}
+  else if(t.id=='acat'){AF.cat=t.value;render()}else if(t.id=='abr'){AF.brand=t.value;render()}else if(t.id=='asrc'){AF.src=t.value;render()}});
+let atm;
+$('out').addEventListener('input',e=>{const t=e.target;if(t.id=='terms'){st.terms=t.value;save()}
+  if(t.id=='aq'){AF.q=t.value;clearTimeout(atm);atm=setTimeout(()=>{const p=t.selectionStart;render();const n=$('aq');n.focus();n.setSelectionRange(p,p)},150)}});
+$('out').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.choose!=null){setK(d.choose,'pick',d.v);setK(d.choose,'ok',true);render()}
+  if(d.ai)askAi(d.ai);
+  if(t.id=='pdX'){const s=S[pi];S.splice(pi,1);saveUp();pi=Math.max(0,pi-1);toast('Removed '+s.project);render()}
+  if(d.rq){const s=S[pi],k=s.project+':'+d.rq;st.rq=st.rq||{};const r=st.rq[k]=st.rq[k]||{};const today=new Date().toLocaleDateString('en-CA');if(d.f=='undo')delete st.rq[k];else{r[d.f]=r[d.f]?'':today;r.u=now()}save();touch(s.project);render()}
+  if(d.copyreq){const s=S[pi],ls=lines(s).filter(l=>l.pick&&l.pick.mfr==d.copyreq);copy(reqText(s,d.copyreq,ls),'Email copied')}
+  if(t.id=='cpQ'){const q=srcItems().filter(o=>o.l.sp.specMfr&&(!st.srcP||o.s.project==st.srcP));copy('Archive additions requested\nManufacturer\tCatalog\tDescription\tProject\n'+q.map(o=>`${o.l.sp.specMfr}\t${o.l.sp.cat||''}\t${o.l.sp.desc}\t${o.s.project}`).join('\n'),'Copied the list for the archive')}
+  if(d.openp!=null){pi=+d.openp;st.pi=pi;go('bid','types')}
+  if(d.open){const [i,tag]=d.open.split('|');pi=+i;st.pi=pi;$('q').value=tag;go('bid','types')}
+  if(d.chase){const s=S.find(x=>x.project==d.p);copy(chaseText(s,d.chase),'Chase email copied')}
+  if(t.id=='sgo')sync('pull');
+  if(d.fup){const s=S.find(x=>x.project==d.fup);copy(fupText(s),'Follow-up email copied')}
+  if(t.id=='cpX')copy(bidCopy(false),'Copied. Paste into Excel.');
+  if(t.id=='cpT')copy(bidCopy(true),'Quote text copied')});
+
+async function addFiles(files){
+  let n=0;const msgs=[];
+  for(const f of files){
+    log(`Reading <b>${esc(f.name)}</b>…`);
+    try{const got=await readFile(f);
+      for(const s of got){s.project=uniqName(s.project);s.at=new Date().toISOString();S.push(s);n++;const L=lines(s),c=x=>L.filter(l=>l.state==x).length;
+        msgs.push(s.reader=='needs-ai'?`<b>${esc(f.name)}</b>: no table found, needs the AI reader.`:`<b>${esc(s.project)}</b>: ${L.length} types, ${c('archive')} in archive, ${c('swap')} swaps, ${c('source')} to source.`)}
+      if(!got.length)msgs.push(`<b>${esc(f.name)}</b>: no fixture rows found.`);
+    }catch(e){msgs.push(`<b>${esc(f.name)}</b>: ${esc(e.message||'could not be read')}`)}
+  }
+  if(n)saveUp();
+  log(msgs.join('<br>')+(n?'<br>Uploads are kept in this browser until you remove them.':''));
+  if(n){pi=S.length-1;st.pi=pi;tab='types';area='bid';st.area='bid';save()}
+  render();
+}
+$('pgo').addEventListener('click',()=>{
+  const t=$('ptext').value;if(!t.trim()){toast('Paste the schedule rows first');return}
+  const s=toSchedule(parseDelim(t),{project:uniqName($('pname').value.trim()||'Pasted schedule'),file:'pasted rows',reader:'Pasted',uploaded:true,at:new Date().toISOString()});
+  if(!s||!s.rows.length){toast('No rows found. Include the header row.');return}
+  S.push(s);saveUp();pi=S.length-1;$('ptext').value='';$('pastebox').open=false;const L=lines(s),c=x=>L.filter(l=>l.state==x).length;
+  log(`<b>${esc(s.project)}</b>: ${L.length} types, ${c('archive')} in archive, ${c('swap')} swaps, ${c('source')} to source.`);st.pi=pi;go('bid','types')});
+$('files').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
+let dc=0;
+addEventListener('dragenter',e=>{if(e.dataTransfer?.types?.includes('Files')){dc++;$('drop').classList.add('on')}});
+addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('drop').classList.remove('on')}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dc=0;$('drop').classList.remove('on');if(e.dataTransfer.files.length)addFiles([...e.dataTransfer.files])});
+
+const arr=v=>Array.isArray(v)?v:String(v??'').split(/[\s,;]+/).filter(Boolean);
+function fromArchive(a){
+  return {id:a.id||a.model_prefix,code:a.model_prefix||a.id,mfr:a.brand||a.manufacturer,parent:a.manufacturer,family:a.family||'',cat:String(a.category||'other').toLowerCase(),mount:arr(a.mounting).map(x=>x.toLowerCase()),lmin:+a.lumens_min||0,lmax:+a.lumens_max||0,lunit:a.lumens_unit||'lm',ccts:arr(a.cct).map(Number).filter(Boolean),cri:arr(a.cri).map(Number).filter(Boolean),volt:arr(a.voltage),dim:arr(a.dimming),em:a.emergency===true||a.emergency==='true'?true:a.emergency===false||a.emergency==='false'?false:null,wet:a.wet_location||'',url:a.cutsheet_url||a.drive_url||a.product_url||'',sheet:(a.cutsheet_url||'').split('/').pop()||'',status:a.status||'active',repl:a.replaced_by||'',options:Array.isArray(a.options)?a.options:[],sample_code:a.ordering_sample||''};
+}
+async function boot(){
+  try{
+    meta=await (await fetch('schedules/index.json')).json();
+    READER=(meta.reader&&meta.reader.url)||'';REG=meta.register_url||'';
+    const parts=[],files=[].concat(meta.archive||[]);
+    const get=async(u,src)=>{try{const r=await fetch(u,{credentials:'omit'});if(r.ok){const A=await r.json(),F=(Array.isArray(A)?A:A.fixtures||[]).map(fromArchive).filter(f=>f.id);if(A.sample)F.forEach(f=>f.sample=true);parts.push({src,A,F})}}catch(x){}};
+    await Promise.all([meta.archive_live?get(meta.archive_live,'live'):0,...files.map(f=>get('schedules/'+f,f))]);
+    if(parts.length){
+      // seed first (keeps ordering options and specs); the live feed updates links and status and adds new products
+      const key=f=>norm(f.mfr)+':'+norm(f.code),by=new Map(),live=parts.find(p=>p.src=='live');
+      for(const p of parts.filter(p=>p.src!='live'))for(const f of p.F)if(!by.has(key(f)))by.set(key(f),f);
+      let added=0,upd=0;
+      if(live)for(const f of live.F){const o=by.get(key(f));if(o){if(f.url)o.url=f.url;if(f.sheet)o.sheet=f.sheet;if(f.status)o.status=f.status;if(f.repl)o.repl=f.repl;upd++}else{by.set(key(f),f);added++}}
+      LIB=[...by.values()];const seed=parts.find(p=>p.src!='live'&&!p.A.sample)||parts[0];
+      arch={src:live?`Seed archive plus live feed (${live.F.length} crawled, ${added} new, ${upd} refreshed)`:meta.archive_live?'Seed archive (live feed not reachable from here)':'Archive file',updated:String((live&&live.F.length?live.A.updated:seed.A.updated)||'').slice(0,10),note:seed.A.note||'',n:LIB.filter(f=>!f.sample).length,ns:LIB.filter(f=>f.sample).length}}
+    else{const lg=parseDelim(await (await fetch('schedules/'+meta.library)).text()),H=lg[0].map(h=>h.toLowerCase().trim()),g=(r,n)=>r[H.indexOf(n)]||'';
+      LIB=lg.slice(1).filter(r=>r[0]).map(r=>fromArchive({id:g(r,'code'),model_prefix:g(r,'code'),brand:g(r,'manufacturer'),family:g(r,'family'),category:g(r,'category'),mounting:g(r,'mounting'),lumens_min:g(r,'lumens min'),lumens_max:g(r,'lumens max'),cct:g(r,'cct options'),cri:g(r,'cri'),voltage:g(r,'voltage'),dimming:g(r,'dimming'),emergency:g(r,'emergency option')=='Yes',cutsheet_url:g(r,'cut sheet')}));arch={src:'Cut sheet library'}}
+    LIB.forEach(f=>{const z=f.family.match(/\b(\d{1,2})\b(?!\s*v)/i);if(z&&/downlight|cylinder|pendant/.test(f.cat))f.size=+z[1];const h=f.family.toLowerCase().match(/\b(round|square)\b/);if(h)f.shape=h[1]});
+    LIB.forEach(f=>f.text=[f.code,f.mfr,f.parent,f.family,f.cat,f.mount.join(' '),f.ccts.join(' '),f.dim.join(' '),f.status].join(' ').toLowerCase());
+    for(const e of meta.schedules||[]){try{const s=toSchedule(parseDelim(await (await fetch('schedules/'+e.file)).text()),e);if(s)S.push(s)}catch(x){}}
+    try{for(const u of JSON.parse(localStorage.getItem('lbd1u'))||[])if(u&&u.project&&Array.isArray(u.rows))S.push(u)}catch(x){}
+    $('note').textContent=meta.note||'';
+  }catch(e){$('note').textContent='No shared schedules or fixture archive found. Add a schedule to read it.'}
+  $('nom').innerHTML='<thead><tr><th>Architect writes</th><th>Read as</th></tr></thead><tbody>'+NOM.map(n=>`<tr><td><code>${esc(n[4])}</code></td><td>${esc(n[2])}</td></tr>`).join('')+NOMX.map(x=>`<tr><td><code>${esc(x[0])}</code></td><td>${esc(x[1])}</td></tr>`).join('')+'</tbody>';
+  $('svc').innerHTML=vSvc();$('ver').textContent=LIB.length?`${arch.n??LIB.length} catalog products in the archive${arch.updated?', updated '+fmtD(arch.updated):''}`:'';
+  pi=Math.min(st.pi||0,Math.max(0,S.length-1));tab=TABS.some(t=>t[0]==st.tab)?st.tab:'types';
+  area=AREAS.some(a=>a[0]==st.area)?st.area:st.tab=='source'?'source':st.tab=='archive'?'search':'search';
+  render();
+  if(REG&&KEY)sync('pull');
+}
+boot();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+Code,Manufacturer,Family,Category,Mounting,Lumens min,Lumens max,CCT options,CRI,Voltage,Dimming,Emergency option,Cut sheet
+AF-VT24,Arcform,Vela volumetric troffer 2x4,troffer,recessed,3000,6000,3500 4000 5000,80,UNV,0-10V,Yes,AF-VT24_spec.pdf
+NL-TR24,Northlight,Grid 24 troffer,troffer,recessed,3500,6500,3000 3500 4000 5000,80 90,UNV,0-10V,Yes,NL-TR24_spec.pdf
+NL-FP22,Northlight,Flat panel 2x2,troffer,recessed,2000,4000,3000 3500 4000,80,UNV,0-10V,Yes,NL-FP22_spec.pdf
+HD6R,Halden,Aperture 6 round downlight,downlight,recessed,1000,3000,2700 3000 3500 4000,90,120/277,0-10V ELV,Yes,HD6R_spec.pdf
+HD4S,Halden,Aperture 4 square downlight,downlight,recessed,600,1500,2700 3000 3500,90,120,ELV 0-10V,No,HD4S_spec.pdf
+NL-DL6,Northlight,Value 6 downlight,downlight,recessed,1000,2500,3000 3500 4000,80,UNV,0-10V,Yes,NL-DL6_spec.pdf
+AF-LDI4,Arcform,Strata linear direct/indirect,linear,pendant,600,1200,3000 3500 4000,80 90,UNV,0-10V DALI,Yes,AF-LDI4_spec.pdf
+NL-SL2,Northlight,Slot 2 recessed linear,linear,recessed,300,800,2700 3000 3500 4000,90,UNV,0-10V,No,NL-SL2_spec.pdf
+AF-CYL6,Arcform,Tube 6 cylinder,cylinder,pendant surface,1000,4000,2700 3000 3500 4000,90,UNV,0-10V ELV,No,AF-CYL6_spec.pdf
+NL-WR4,Northlight,Wrap 4 surface,strip,surface,3000,6000,3500 4000 5000,80,UNV,0-10V,Yes,NL-WR4_spec.pdf
+HD-HBR,Halden,Orbit round high bay,highbay,pendant,12000,36000,4000 5000,80,UNV,0-10V,No,HD-HBR_spec.pdf
+NL-WP,Northlight,Shield wall pack,wallpack,wall,2000,9000,3000 4000 5000,70,UNV,none 0-10V,Yes,NL-WP_spec.pdf
+NL-TP3,Northlight,Flex 24V tape light,tape,cove,100,500,2700 3000 3500,90,24V,0-10V,No,NL-TP3_spec.pdf
+AF-BOL42,Arcform,Post 42 bollard,bollard,ground,600,2000,3000 4000,80,UNV,none,No,AF-BOL42_spec.pdf
+HD-EX,Halden,Signal LED exit,exit,universal,0,0,,,120/277,none,Yes,HD-EX_spec.pdf
+AF-SC2,Arcform,Duo up/down sconce,sconce,wall,500,1500,2700 3000,90,120,ELV 0-10V,No,AF-SC2_spec.pdf

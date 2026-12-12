@@ -1,0 +1,97 @@
+{
+ "note": "Sample data: the projects and schedules here are made up. The archive is the real Acuity and Cooper seed (5 families with full ordering guides) plus the live crawl feed, with made-up sample products marked as samples.",
+ "library": "cutsheets.csv",
+ "schedules": [
+  {
+   "project": "Cedar Ridge Middle School",
+   "architect": "Fenwick Hale Architects",
+   "bid": "2027-01-14",
+   "type": "lighting",
+   "title": "Lighting fixture schedule",
+   "file": "cedar-ridge-lighting.csv",
+   "takeoff": {
+    "A1": 64,
+    "A1E": 12,
+    "A2": 38,
+    "B1": 14,
+    "C1": 96,
+    "D1": 22,
+    "E1": 20,
+    "F1": 10,
+    "X1": 18
+   },
+   "prices": {
+    "A1": [
+     118,
+     "4-6 wks"
+    ],
+    "A1E": [
+     262,
+     "4-6 wks"
+    ],
+    "A2": [
+     96,
+     "3-4 wks"
+    ],
+    "B1": [
+     214,
+     "6-8 wks"
+    ],
+    "C1": [
+     61,
+     "8-10 wks"
+    ],
+    "D1": [
+     74,
+     "2-3 wks"
+    ],
+    "E1": [
+     289,
+     "4 wks"
+    ],
+    "F1": [
+     168,
+     "3 wks"
+    ],
+    "X1": [
+     48,
+     "stock"
+    ]
+   }
+  },
+  {
+   "project": "Harbor Lofts",
+   "architect": "Studio Marlo",
+   "bid": "2027-01-22",
+   "type": "lighting",
+   "title": "Lighting fixture schedule",
+   "file": "harbor-lofts-lighting.csv"
+  },
+  {
+   "project": "Westgate Fitness Club",
+   "architect": "Orlo Studio",
+   "bid": "2027-02-03",
+   "type": "lighting",
+   "title": "Luminaire schedule",
+   "file": "westgate-fitness-lighting.csv"
+  },
+  {
+   "project": "Northside Medical Office",
+   "architect": "Pell + Arden",
+   "bid": "2027-02-10",
+   "type": "lighting",
+   "title": "Lighting fixture schedule",
+   "file": "northside-medical-lighting.csv"
+  }
+ ],
+ "archive": [
+  "archive.json",
+  "fixtures-sample.json"
+ ],
+ "archive_live": "https://script.google.com/macros/s/AKfycbwOEnZFyjfibFcIQ7wKfqBPQE1cL6Y30HAWLBPplurJ3Cj2fD3r3B5BiBhFnC5jqdM/exec",
+ "reader": {
+  "url": "",
+  "note": "Set url to the reader service (Make webhook or worker) once it exists. Never put an API key in this file."
+ },
+ "register_url": "https://script.google.com/macros/s/AKfycbwOEnZFyjfibFcIQ7wKfqBPQE1cL6Y30HAWLBPplurJ3Cj2fD3r3B5BiBhFnC5jqdM/exec"
+}

@@ -1,0 +1,1053 @@
+{
+"version": 1,
+"updated": "2026-12-11",
+"note": "Placeholder archive in the agreed format. Brands and products are made up.",
+"fixtures": [
+{
+"id": "AF-VT24",
+"manufacturer": "Arcform Lighting",
+"brand": "Arcform",
+"family": "Vela volumetric troffer 2x4",
+"model_prefix": "AF-VT24",
+"category": "troffer",
+"mounting": [
+"recessed"
+],
+"lumens_min": 3000,
+"lumens_max": 6000,
+"lumens_unit": "lm",
+"cct": [
+3500,
+4000,
+5000
+],
+"cri": [
+80
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"0-10V"
+],
+"emergency": true,
+"wet_location": "dry",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "NL-TR24",
+"manufacturer": "Northlight Group",
+"brand": "Northlight",
+"family": "Grid 24 troffer",
+"model_prefix": "NL-TR24",
+"category": "troffer",
+"mounting": [
+"recessed"
+],
+"lumens_min": 3500,
+"lumens_max": 6500,
+"lumens_unit": "lm",
+"cct": [
+3000,
+3500,
+4000,
+5000
+],
+"cri": [
+80,
+90
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"0-10V"
+],
+"emergency": true,
+"wet_location": "dry",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "NL-FP22",
+"manufacturer": "Northlight Group",
+"brand": "Northlight",
+"family": "Flat panel 2x2",
+"model_prefix": "NL-FP22",
+"category": "troffer",
+"mounting": [
+"recessed"
+],
+"lumens_min": 2000,
+"lumens_max": 4000,
+"lumens_unit": "lm",
+"cct": [
+3000,
+3500,
+4000
+],
+"cri": [
+80
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"0-10V"
+],
+"emergency": true,
+"wet_location": "dry",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "HD6R",
+"manufacturer": "Halden Lighting",
+"brand": "Halden",
+"family": "Aperture 6 round downlight",
+"model_prefix": "HD6R",
+"category": "downlight",
+"mounting": [
+"recessed"
+],
+"lumens_min": 1000,
+"lumens_max": 3000,
+"lumens_unit": "lm",
+"cct": [
+2700,
+3000,
+3500,
+4000
+],
+"cri": [
+90
+],
+"voltage": [
+"120",
+"277"
+],
+"dimming": [
+"0-10V",
+"ELV"
+],
+"emergency": true,
+"wet_location": "dry",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "HD4S",
+"manufacturer": "Halden Lighting",
+"brand": "Halden",
+"family": "Aperture 4 square downlight",
+"model_prefix": "HD4S",
+"category": "downlight",
+"mounting": [
+"recessed"
+],
+"lumens_min": 600,
+"lumens_max": 1500,
+"lumens_unit": "lm",
+"cct": [
+2700,
+3000,
+3500
+],
+"cri": [
+90
+],
+"voltage": [
+"120"
+],
+"dimming": [
+"ELV",
+"0-10V"
+],
+"emergency": false,
+"wet_location": "dry",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "NL-DL6",
+"manufacturer": "Northlight Group",
+"brand": "Northlight",
+"family": "Value 6 downlight",
+"model_prefix": "NL-DL6",
+"category": "downlight",
+"mounting": [
+"recessed"
+],
+"lumens_min": 1000,
+"lumens_max": 2500,
+"lumens_unit": "lm",
+"cct": [
+3000,
+3500,
+4000
+],
+"cri": [
+80
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"0-10V"
+],
+"emergency": true,
+"wet_location": "dry",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "AF-LDI4",
+"manufacturer": "Arcform Lighting",
+"brand": "Arcform",
+"family": "Strata linear direct/indirect",
+"model_prefix": "AF-LDI4",
+"category": "linear",
+"mounting": [
+"pendant"
+],
+"lumens_min": 600,
+"lumens_max": 1200,
+"lumens_unit": "lm/ft",
+"cct": [
+3000,
+3500,
+4000
+],
+"cri": [
+80,
+90
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"0-10V",
+"DALI"
+],
+"emergency": true,
+"wet_location": "dry",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "NL-SL2",
+"manufacturer": "Northlight Group",
+"brand": "Northlight",
+"family": "Slot 2 recessed linear",
+"model_prefix": "NL-SL2",
+"category": "linear",
+"mounting": [
+"recessed"
+],
+"lumens_min": 300,
+"lumens_max": 800,
+"lumens_unit": "lm/ft",
+"cct": [
+2700,
+3000,
+3500,
+4000
+],
+"cri": [
+90
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"0-10V"
+],
+"emergency": false,
+"wet_location": "dry",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "AF-CYL6",
+"manufacturer": "Arcform Lighting",
+"brand": "Arcform",
+"family": "Tube 6 cylinder",
+"model_prefix": "AF-CYL6",
+"category": "cylinder",
+"mounting": [
+"pendant",
+"surface"
+],
+"lumens_min": 1000,
+"lumens_max": 4000,
+"lumens_unit": "lm",
+"cct": [
+2700,
+3000,
+3500,
+4000
+],
+"cri": [
+90
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"0-10V",
+"ELV"
+],
+"emergency": false,
+"wet_location": "dry",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "NL-WR4",
+"manufacturer": "Northlight Group",
+"brand": "Northlight",
+"family": "Wrap 4 surface",
+"model_prefix": "NL-WR4",
+"category": "strip",
+"mounting": [
+"surface"
+],
+"lumens_min": 3000,
+"lumens_max": 6000,
+"lumens_unit": "lm",
+"cct": [
+3500,
+4000,
+5000
+],
+"cri": [
+80
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"0-10V"
+],
+"emergency": true,
+"wet_location": "damp",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "HD-HBR",
+"manufacturer": "Halden Lighting",
+"brand": "Halden",
+"family": "Orbit round high bay",
+"model_prefix": "HD-HBR",
+"category": "highbay",
+"mounting": [
+"pendant"
+],
+"lumens_min": 12000,
+"lumens_max": 36000,
+"lumens_unit": "lm",
+"cct": [
+4000,
+5000
+],
+"cri": [
+80
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"0-10V"
+],
+"emergency": false,
+"wet_location": "dry",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "NL-WP",
+"manufacturer": "Northlight Group",
+"brand": "Northlight",
+"family": "Shield wall pack",
+"model_prefix": "NL-WP",
+"category": "wallpack",
+"mounting": [
+"wall"
+],
+"lumens_min": 2000,
+"lumens_max": 9000,
+"lumens_unit": "lm",
+"cct": [
+3000,
+4000,
+5000
+],
+"cri": [
+70
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"none",
+"0-10V"
+],
+"emergency": true,
+"wet_location": "wet",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "NL-TP3",
+"manufacturer": "Northlight Group",
+"brand": "Northlight",
+"family": "Flex 24V tape light",
+"model_prefix": "NL-TP3",
+"category": "tape",
+"mounting": [
+"cove"
+],
+"lumens_min": 100,
+"lumens_max": 500,
+"lumens_unit": "lm/ft",
+"cct": [
+2700,
+3000,
+3500
+],
+"cri": [
+90
+],
+"voltage": [
+"24V"
+],
+"dimming": [
+"0-10V"
+],
+"emergency": false,
+"wet_location": "dry",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "AF-BOL42",
+"manufacturer": "Arcform Lighting",
+"brand": "Arcform",
+"family": "Post 42 bollard",
+"model_prefix": "AF-BOL42",
+"category": "bollard",
+"mounting": [
+"ground"
+],
+"lumens_min": 600,
+"lumens_max": 2000,
+"lumens_unit": "lm",
+"cct": [
+3000,
+4000
+],
+"cri": [
+80
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"none"
+],
+"emergency": false,
+"wet_location": "wet",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "HD-EX",
+"manufacturer": "Halden Lighting",
+"brand": "Halden",
+"family": "Signal LED exit",
+"model_prefix": "HD-EX",
+"category": "exit",
+"mounting": [
+"universal"
+],
+"lumens_min": null,
+"lumens_max": null,
+"lumens_unit": "lm",
+"cct": [],
+"cri": [],
+"voltage": [
+"120",
+"277"
+],
+"dimming": [
+"none"
+],
+"emergency": true,
+"wet_location": "dry",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "AF-SC2",
+"manufacturer": "Arcform Lighting",
+"brand": "Arcform",
+"family": "Duo up/down sconce",
+"model_prefix": "AF-SC2",
+"category": "sconce",
+"mounting": [
+"wall"
+],
+"lumens_min": 500,
+"lumens_max": 1500,
+"lumens_unit": "lm",
+"cct": [
+2700,
+3000
+],
+"cri": [
+90
+],
+"voltage": [
+"120"
+],
+"dimming": [
+"ELV",
+"0-10V"
+],
+"emergency": false,
+"wet_location": "dry",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "CV-DL4R",
+"manufacturer": "Corvel Architectural",
+"brand": "Corvel",
+"family": "Pin 4 round downlight",
+"model_prefix": "CV-DL4R",
+"category": "downlight",
+"mounting": [
+"recessed"
+],
+"lumens_min": 500,
+"lumens_max": 1500,
+"lumens_unit": "lm",
+"cct": [
+2700,
+3000,
+3500,
+4000
+],
+"cri": [
+90
+],
+"voltage": [
+"120",
+"277"
+],
+"dimming": [
+"0-10V",
+"ELV"
+],
+"emergency": false,
+"wet_location": "damp",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "CV-DL6R",
+"manufacturer": "Corvel Architectural",
+"brand": "Corvel",
+"family": "Pin 6 round downlight",
+"model_prefix": "CV-DL6R",
+"category": "downlight",
+"mounting": [
+"recessed"
+],
+"lumens_min": 1000,
+"lumens_max": 3500,
+"lumens_unit": "lm",
+"cct": [
+2700,
+3000,
+3500,
+4000
+],
+"cri": [
+90
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"0-10V",
+"ELV"
+],
+"emergency": true,
+"wet_location": "damp",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "CV-PD18",
+"manufacturer": "Corvel Architectural",
+"brand": "Corvel",
+"family": "Halo 18 decorative pendant",
+"model_prefix": "CV-PD18",
+"category": "pendant",
+"mounting": [
+"pendant"
+],
+"lumens_min": 1500,
+"lumens_max": 4000,
+"lumens_unit": "lm",
+"cct": [
+2700,
+3000,
+3500
+],
+"cri": [
+90
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"0-10V"
+],
+"emergency": false,
+"wet_location": "dry",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "CV-TRK",
+"manufacturer": "Corvel Architectural",
+"brand": "Corvel",
+"family": "Track spot, 2-circuit",
+"model_prefix": "CV-TRK",
+"category": "track",
+"mounting": [
+"track"
+],
+"lumens_min": 800,
+"lumens_max": 2500,
+"lumens_unit": "lm",
+"cct": [
+2700,
+3000,
+3500,
+4000
+],
+"cri": [
+90
+],
+"voltage": [
+"120"
+],
+"dimming": [
+"ELV",
+"0-10V"
+],
+"emergency": false,
+"wet_location": "dry",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "CV-STP",
+"manufacturer": "Corvel Architectural",
+"brand": "Corvel",
+"family": "Step light, louvered",
+"model_prefix": "CV-STP",
+"category": "step",
+"mounting": [
+"wall"
+],
+"lumens_min": 50,
+"lumens_max": 250,
+"lumens_unit": "lm",
+"cct": [
+2700,
+3000,
+4000
+],
+"cri": [
+80
+],
+"voltage": [
+"120",
+"277"
+],
+"dimming": [
+"none",
+"ELV"
+],
+"emergency": false,
+"wet_location": "wet",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "AF-LP4",
+"manufacturer": "Arcform Lighting",
+"brand": "Arcform",
+"family": "Strata 4 linear pendant direct",
+"model_prefix": "AF-LP4",
+"category": "linear",
+"mounting": [
+"pendant"
+],
+"lumens_min": 400,
+"lumens_max": 1500,
+"lumens_unit": "lm/ft",
+"cct": [
+3000,
+3500,
+4000
+],
+"cri": [
+80,
+90
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"0-10V",
+"DALI"
+],
+"emergency": true,
+"wet_location": "dry",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "NL-AR2",
+"manufacturer": "Northlight Group",
+"brand": "Northlight",
+"family": "Area 2 pole light",
+"model_prefix": "NL-AR2",
+"category": "area",
+"mounting": [
+"pole"
+],
+"lumens_min": 6000,
+"lumens_max": 30000,
+"lumens_unit": "lm",
+"cct": [
+3000,
+4000,
+5000
+],
+"cri": [
+70
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"0-10V"
+],
+"emergency": false,
+"wet_location": "wet",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "NL-FL1",
+"manufacturer": "Northlight Group",
+"brand": "Northlight",
+"family": "Flood 1 adjustable",
+"model_prefix": "NL-FL1",
+"category": "flood",
+"mounting": [
+"surface",
+"pole"
+],
+"lumens_min": 1500,
+"lumens_max": 12000,
+"lumens_unit": "lm",
+"cct": [
+3000,
+4000,
+5000
+],
+"cri": [
+70
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"none",
+"0-10V"
+],
+"emergency": false,
+"wet_location": "wet",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "HD-LS1",
+"manufacturer": "Halden Lighting",
+"brand": "Halden",
+"family": "Lens linear surface, gym rated",
+"model_prefix": "HD-LS1",
+"category": "linear",
+"mounting": [
+"surface",
+"pendant"
+],
+"lumens_min": 600,
+"lumens_max": 1600,
+"lumens_unit": "lm/ft",
+"cct": [
+3500,
+4000,
+5000
+],
+"cri": [
+80
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"0-10V"
+],
+"emergency": true,
+"wet_location": "damp",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "HD4R",
+"manufacturer": "Halden Lighting",
+"brand": "Halden",
+"family": "Aperture 4 round downlight",
+"model_prefix": "HD4R",
+"category": "downlight",
+"mounting": [
+"recessed"
+],
+"lumens_min": 600,
+"lumens_max": 1500,
+"lumens_unit": "lm",
+"cct": [
+2700,
+3000,
+3500
+],
+"cri": [
+90
+],
+"voltage": [
+"120"
+],
+"dimming": [
+"ELV"
+],
+"emergency": false,
+"wet_location": "dry",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+},
+{
+"id": "HD-HB1",
+"manufacturer": "Halden Lighting",
+"brand": "Halden",
+"family": "Orbit 1 high bay (old)",
+"model_prefix": "HD-HB1",
+"category": "highbay",
+"mounting": [
+"pendant"
+],
+"lumens_min": 10000,
+"lumens_max": 30000,
+"lumens_unit": "lm",
+"cct": [
+4000,
+5000
+],
+"cri": [
+70
+],
+"voltage": [
+"UNV"
+],
+"dimming": [
+"0-10V"
+],
+"emergency": false,
+"wet_location": "damp",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "discontinued",
+"replaced_by": "HD-HBR",
+"last_checked": "2026-12-11"
+},
+{
+"id": "CV-WW2",
+"manufacturer": "Corvel Architectural",
+"brand": "Corvel",
+"family": "Graze 2 linear wall washer",
+"model_prefix": "CV-WW2",
+"category": "linear",
+"mounting": [
+"recessed"
+],
+"lumens_min": null,
+"lumens_max": null,
+"lumens_unit": "lm/ft",
+"cct": [],
+"cri": [],
+"voltage": [],
+"dimming": [],
+"emergency": null,
+"wet_location": "",
+"cutsheet_url": "",
+"product_url": "",
+"drive_url": "",
+"ordering_code_pattern": "",
+"status": "active",
+"replaced_by": "",
+"last_checked": "2026-12-11"
+}
+],
+"sample": true
+}

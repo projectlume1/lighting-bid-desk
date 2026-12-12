@@ -1,0 +1,9 @@
+Mark,Fixture,Mfr,Model,Lumens,CCT,Input W,Voltage,Dimming,Mounting,Qty,Notes
+L1,"4"" square downlight, wall wash trim",Halden,HD4S-WW,900,2700K,10,120,ELV,Recessed,24,Corridors; match L2 trim
+L2,"4"" square downlight, open reflector",Halden,HD4S-OR,1000,2700K,11,120,ELV,Recessed,62,"Units, typ."
+L3,"Cylinder pendant, 6"" dia., matte black",Arcform,AF-CYL6,2000,30K,18,120,0-10V,Pendant,12,Lobby; 8' cable
+L4,"Linear slot, 2"" aperture, continuous",Northlight,NL-SL2,600 lm/ft,3000K,5 W/ft,120-277,0-10V,Recessed,180 ft,Amenity room
+L5,"LED tape, cove, 3000K, 90+ CRI",Northlight,NL-TP3,400 lm/ft,3000K,4 W/ft,24V DC,0-10V via driver,Cove,220 ft,Remote drivers in closet
+L6,"Decorative wall sconce, up/down",by owner,,800,2700K,9,120,ELV,Wall,16,"Owner furnished, contractor installed"
+L7,"Bollard, 42"" tall, 3000K, Type V",Arcform,AF-BOL42,1200,3000K,14,UNV,non-dim,Ground,9,Site path
+L8,"Surface wrap, 4 ft, 4000 lumens",Northlight,NL-WR4,4000,4000K,32,UNV,0-10V,Surface,18,"Parking garage, wet location"
