@@ -852,6 +852,10 @@ const arr=v=>Array.isArray(v)?v:String(v??'').split(/[\s,;]+/).filter(Boolean);
 function fromArchive(a){
   return {id:a.id||a.model_prefix,code:a.model_prefix||a.id,mfr:a.brand||a.manufacturer,parent:a.manufacturer,family:a.family||'',cat:String(a.category||'other').toLowerCase(),mount:arr(a.mounting).map(x=>x.toLowerCase()),lmin:+a.lumens_min||0,lmax:+a.lumens_max||0,lunit:a.lumens_unit||'lm',ccts:arr(a.cct).map(Number).filter(Boolean),cri:arr(a.cri).map(Number).filter(Boolean),volt:arr(a.voltage),dim:arr(a.dimming),em:a.emergency===true||a.emergency==='true'?true:a.emergency===false||a.emergency==='false'?false:null,wet:a.wet_location||'',url:a.cutsheet_url||a.drive_url||a.product_url||'',sheet:(a.cutsheet_url||'').split('/').pop()||'',status:a.status||'active',repl:a.replaced_by||'',options:Array.isArray(a.options)?a.options:[],sample_code:a.ordering_sample||''};
 }
+/* browser cache for the live archive feed (IndexedDB: too big for localStorage) */
+function feedCache(op,val){return new Promise(res=>{try{const q=indexedDB.open('lbd-cache',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>res(null);
+  q.onsuccess=()=>{try{const tx=q.result.transaction('kv',op=='put'?'readwrite':'readonly'),os=tx.objectStore('kv'),r=op=='put'?os.put({at:Date.now(),A:val},'feed'):os.get('feed');
+    r.onsuccess=()=>res(op=='put'?true:(r.result&&Date.now()-r.result.at<30*864e5?r.result.A:null));r.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}})}
 async function boot(){
   try{
     meta=await (await fetch('schedules/index.json')).json();
@@ -860,7 +864,13 @@ async function boot(){
     const get=async(u,src)=>{try{const r=await fetch(u,{credentials:'omit'});if(r.ok){const A=await r.json(),F=(Array.isArray(A)?A:A.fixtures||[]).map(fromArchive).filter(f=>f.id);if(A.sample)F.forEach(f=>f.sample=true);parts.push({src,A,F})}}catch(x){}};
     await Promise.all(files.map(f=>get('schedules/'+f,f)));
     // live feed loads after first paint so a slow feed never holds the page
-    if(meta.archive_live)setTimeout(async()=>{await get(meta.archive_live,'live');if(parts.some(q=>q.src=='live')){buildLib(parts);finishLib();const fo=document.activeElement?.id,pos=document.activeElement?.selectionStart;render();if(fo&&$(fo)){$(fo).focus();try{$(fo).setSelectionRange(pos,pos)}catch(x){}}}},0);
+    if(meta.archive_live)setTimeout(async()=>{
+      // the live feed is several MB: show the last copy kept in this browser at once, then refresh it from the network
+      const redraw=()=>{buildLib(parts);finishLib();const fo=document.activeElement?.id,pos=document.activeElement?.selectionStart;render();if(fo&&$(fo)){$(fo).focus();try{$(fo).setSelectionRange(pos,pos)}catch(x){}}};
+      const useFeed=(A,cached)=>{const F=(Array.isArray(A)?A:A.fixtures||[]).map(fromArchive).filter(f=>f.id);if(!F.length)return false;const i=parts.findIndex(q=>q.src=='live');if(i>=0)parts.splice(i,1);parts.push({src:'live',A,F,cached});return true};
+      const old=await feedCache('get');if(old&&useFeed(old,true))redraw();
+      try{const r=await fetch(meta.archive_live,{credentials:'omit'});if(r.ok){const A=await r.json();if(useFeed(A,false)){redraw();feedCache('put',A)}}}catch(x){}
+    },0);
     buildLib(parts);
     finishLib();
     for(const e of meta.schedules||[]){try{const s=toSchedule(parseDelim(await (await fetch('schedules/'+e.file)).text()),e);if(s)S.push(s)}catch(x){}}
@@ -877,7 +887,7 @@ function buildLib(parts){
       let added=0,upd=0;
       if(live)for(const f of live.F){const o=by.get(key(f));if(o){if(f.url)o.url=f.url;if(f.sheet)o.sheet=f.sheet;if(f.status)o.status=f.status;if(f.repl)o.repl=f.repl;upd++}else{by.set(key(f),f);added++}}
       LIB=[...by.values()];const seed=parts.find(p=>p.src!='live'&&!p.A.sample)||parts[0];
-      arch={src:live?`Seed archive plus live feed (${live.F.length} crawled, ${added} new, ${upd} refreshed)`:meta.archive_live?'Seed archive (live feed not reachable from here)':'Archive file',updated:String((live&&live.F.length?live.A.updated:seed.A.updated)||'').slice(0,10),note:seed.A.note||'',n:LIB.filter(f=>!f.sample).length,ns:LIB.filter(f=>f.sample).length}}
+      arch={src:live?`Seed archive plus live feed${live.cached?' (copy kept in this browser, refreshing)':''} (${live.F.length} crawled, ${added} new, ${upd} refreshed)`:meta.archive_live?'Seed archive (live feed not reachable from here)':'Archive file',updated:String((live&&live.F.length?live.A.updated:seed.A.updated)||'').slice(0,10),note:seed.A.note||'',n:LIB.filter(f=>!f.sample).length,ns:LIB.filter(f=>f.sample).length}}
     else{LIB=[];arch={src:'No archive file found'}}
 }
 function finishLib(){
