@@ -23,7 +23,6 @@ const il=R.post({key:K,action:'client_intake_list'});const row=il.intake[0];ok(r
 ok(R.post({key:K,action:'client_intake_status',id:row.id,status:'Contacted'}).ok&&R.post({key:K,action:'client_intake_list'}).intake[0].status=='Contacted','intake status saved');
 ok(R.post({key:K,action:'client_code_revoke',code:c.code}).ok&&R.post({action:'client_view',code:c.code}).error=='bad code','revoked code stops working');
 const views=R.post({key:K,action:'client_codes_list'}).codes[0];ok(views.views=='2'&&views.last_seen,'last seen and opens counted');
-// setup makes one test link for the sample client, once
-{const S=makeRegister(K);S.run('setupClientPortal');S.run('setupClientPortal');const codes=S.post({key:K,action:'client_codes_list'}).codes;
- S.post({key:K,action:'push',bids:[bid('Cedar Ridge')],requests:[]});
- ok(codes.length==1&&codes[0].client=='Fenwick Hale Architects'&&S.post({action:'client_view',code:codes[0].code}).bids.length==1,'setup creates one working test link for the sample client');}
+// the built-in test code opens the sample client; a near miss does not
+{const S=makeRegister(K);S.post({key:K,action:'push',bids:[bid('Cedar Ridge')],requests:[]});
+ const code=process.env.LUME_TEST_CODE;if(code){ok(S.post({action:'client_view',code}).bids.length==1,'test code opens the sample client');ok(S.post({action:'client_view',code:code.slice(0,-1)+'x'}).error=='bad code','near-miss code refused')}}

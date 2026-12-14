@@ -37,14 +37,6 @@ var CP_TEST_CLIENT = 'Fenwick Hale Architects';   // the sample client, so the t
 function setupClientPortal() {
   cpSheet_(CP_ACCESS, CP_ACCESS_COLS);
   cpSheet_(CP_INTAKE, CP_INTAKE_COLS);
-  // one test link the first time, for the sample client; revoke it from the Bid Desk when done testing
-  if (!cpRead_(CP_ACCESS, CP_ACCESS_COLS).length) {
-    var code = cpNewCode_();
-    cpSheet_(CP_ACCESS, CP_ACCESS_COLS).appendRow(cpRow_(CP_ACCESS_COLS, {
-      code: code, client: CP_TEST_CLIENT, projects: '', active: 'yes',
-      created: new Date().toISOString(), last_seen: '', views: '0' }));
-    Logger.log('Test client link (' + CP_TEST_CLIENT + '): ' + CP_PORTAL_URL + '#c=' + code + '   code: ' + code);
-  }
   Logger.log('Client portal tabs ready.');
 }
 
@@ -136,8 +128,18 @@ function cpIntake_(body) {
 
 /* ---------- helpers ---------- */
 
+// Test code for the sample client. Only its SHA-256 is stored here, so the code itself is not in the
+// repository. Set CP_TEST_HASH to '' to switch it off.
+var CP_TEST_HASH = 'e170fa58f1fe8d29cc38530f4d513634a8f3ef263721e3b7819ffe34970883b9';
+
+function cpHash_(s) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s).map(function (b) {
+    return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
+}
+
 function cpFindCode_(code) {
   if (!/^[A-Za-z0-9]{12,40}$/.test(code)) return null;
+  if (CP_TEST_HASH && cpHash_(code) === CP_TEST_HASH) return { code: code, client: CP_TEST_CLIENT, projects: '', views: '0', active: 'yes' };
   var rows = cpRead_(CP_ACCESS, CP_ACCESS_COLS);
   for (var i = 0; i < rows.length; i++) {
     if (rows[i].code === code && String(rows[i].active).toLowerCase() !== 'no') return rows[i];
