@@ -750,7 +750,7 @@ function payload(){
   return {bids,requests};
 }
 async function sync(action){
-  if(!REG||!KEY){st.sync={msg:REG?'Enter the sync key to connect.':'No Register address set.'};return}
+  if(!REG||!KEY){st.sync={msg:REG?'Enter the sync key to connect.':'No Register address set.'};paintSync();if(action=='pull')toast(st.sync.msg);return}
   st.sync={...(st.sync||{}),msg:action=='push'?'Saving to the Register…':'Reading the Register…'};paintSync();
   try{
     const body={key:KEY,action,...(action=='push'?payload():{})};
