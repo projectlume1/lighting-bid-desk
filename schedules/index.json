@@ -86,7 +86,8 @@
  ],
  "archive": [
   "archive.json",
-  "fixtures-sample.json"
+  "fixtures-sample.json",
+  "archive-specs.json"
  ],
  "archive_live": "https://script.google.com/macros/s/AKfycbwOEnZFyjfibFcIQ7wKfqBPQE1cL6Y30HAWLBPplurJ3Cj2fD3r3B5BiBhFnC5jqdM/exec",
  "reader": {

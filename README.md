@@ -14,6 +14,7 @@ The bid desk is published encrypted behind a team password; the client portal is
 | **Search** | One search box across the fixture archive and every line of every schedule: brand, catalog number, family, project or spec. |
 | **Bidding** | For one project: read and match each fixture type, draft one price request per manufacturer, then price it out and build the quote. |
 | **Sourcing** | Every fixture type the archive does not cover, across all projects: take the recommended swap, source the product as specified, or leave it out. |
+| **Compare** | Every uploaded schedule side by side, type mark by type mark. Products the client specifies again and again (their standard package) are listed with how many projects use them, and cells that differ from the usual product for that type are highlighted. Each type in Bidding also says whether it matches the usual product on the client's other projects. Copy the comparison as CSV. |
 | **Follow-up and clients** | Bid status, next follow-up dates, manufacturer quotes to chase, and a client roll-up with hit rate and value won. |
 
 ## How a schedule line is read
@@ -25,13 +26,14 @@ The bid desk is published encrypted behind a team password; the client portal is
 ## Inputs
 
 - CSV, Excel and Revit text exports are read in the browser.
-- PDF schedules with a text layer are read by a built-in table reader.
+- PDF schedules with a text layer are read by a built-in table reader. It handles rotated sheets, centred headings and cells that run over many lines (fixture rows are grouped around their type mark), and manufacturer cells that carry the series and ordering codes (`MAKER` / `"Series"` / `COMPONENT: CODE` lines), which are split into maker, series and each ordering component. Rows marked not used or omitted are left out; owner-furnished rows are kept out of the bid.
 - Rows can also be pasted straight from Excel, a PDF or an email.
 - Scanned or drawing-sheet PDFs need the optional AI reader service (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
 
 ## Data
 
 - `schedules/archive.json`: fixture archive seed (manufacturer catalog data, ordering guides for some families).
+- `schedules/archive-specs.json`: product families that recur on architects' schedules (maker, series, catalog prefixes, components, and the lumens/CCT seen on schedules). Catalog facts only, no project or client data.
 - `schedules/index.json`: sample projects, plus the addresses of the live archive feed and the sync service.
 - `schedules/*.csv`: sample schedules. **Projects, schedules and the products marked "sample" are made up for demonstration.**
 - Prices, statuses and notes are never stored in this repository. They stay in each user's browser and, when connected with a key, in the team's private register.

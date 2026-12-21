@@ -1,0 +1,1810 @@
+{
+ "version": 1,
+ "updated": "2026-12-21",
+ "note": "Catalog ranges (lumens_min/max, cct, cri) stay empty until read from the cut sheet; *_seen fields are what schedules asked for. Products that recur on architect lighting schedules, learned from bid sets: maker, series, catalog prefixes, components and the ranges seen on schedules (not the full catalog range). Catalog facts only; no project, client, price or note data lives here.",
+ "fixtures": [
+  {
+   "id": "elco-lighting-the-koto-system",
+   "manufacturer": "Elco Lighting",
+   "brand": "Elco Lighting",
+   "family": "The Koto System",
+   "series": "The Koto System",
+   "model_prefix": "ELK",
+   "code_prefixes": [
+    "E2LK",
+    "L49",
+    "ELK2818",
+    "ELK2863",
+    "ELK2829",
+    "ELK2",
+    "E3LK"
+   ],
+   "category": "downlight",
+   "mounting": [
+    "recessed"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    1000,
+    1720
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700,
+    3000
+   ],
+   "cri_seen": [
+    90,
+    95
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Ceiling recessed, 2\" lens, 3\" trim, round, LED downlight",
+   "options": [],
+   "ordering_sample": "RECESSED HOUSING: E2LK-35-ICAD + LED MODULE: ELK-21-30D + TWIST ON TRIM: ELK2863-W-MXM + FROSTED DIFUSSER: L49",
+   "ordering_separator": "-",
+   "components": [
+    "Twist On Trim",
+    "Led Module",
+    "Recessed Housing",
+    "Frosted Difusser",
+    "Frosted Diffuser",
+    "Architectural Recessed Housing"
+   ],
+   "spec_count": 25,
+   "source": "spec-standard"
+  },
+  {
+   "id": "scout-lighting-straight-fixture",
+   "manufacturer": "Scout Lighting",
+   "brand": "Scout Lighting",
+   "family": "Straight Fixture",
+   "series": "Straight Fixture",
+   "model_prefix": "SS",
+   "code_prefixes": [],
+   "category": "tape",
+   "mounting": [
+    "pendant",
+    "surface"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    115,
+    644
+   ],
+   "lumens_unit": "lm/ft",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700,
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [
+    "0-10V"
+   ],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Surface mounted, LED, linear tape light",
+   "options": [],
+   "ordering_sample": "SS-S-FM-L-27-M-FEED-1-E-Y-WIRE LENGTH-S-LENGTH",
+   "ordering_separator": "-",
+   "components": [
+    "Equifit",
+    "Pos"
+   ],
+   "spec_count": 31,
+   "source": "spec-standard"
+  },
+  {
+   "id": "acolyte-ac2-channel-2-2-ribbonlyte",
+   "manufacturer": "Acolyte",
+   "brand": "Acolyte",
+   "family": "AC2 Channel + 2.2 Ribbonlyte",
+   "series": "AC2 Channel + 2.2 Ribbonlyte",
+   "model_prefix": "CHAC2",
+   "code_prefixes": [
+    "RB",
+    "DRVW2"
+   ],
+   "category": "tape",
+   "mounting": [
+    "surface"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    185,
+    188
+   ],
+   "lumens_unit": "lm/ft",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700,
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Surface mounted, LED linear tape light in angled channel,\nconcealed by millwork lip at front of millwork",
+   "options": [],
+   "ordering_sample": "CHAC2-M-SV + RB-90-SWS220-2.2-30-FEED-LENGTH-FA-ACCESSORIES + REMOTE DRIVER: DRVW2430",
+   "ordering_separator": "-",
+   "components": [
+    "Remote Driver"
+   ],
+   "spec_count": 12,
+   "source": "spec-standard"
+  },
+  {
+   "id": "oracle-lighting-oc1-led",
+   "manufacturer": "Oracle Lighting",
+   "brand": "Oracle Lighting",
+   "family": "OC1-LED",
+   "series": "OC1-LED",
+   "model_prefix": "OC1",
+   "code_prefixes": [],
+   "category": "linear",
+   "mounting": [
+    "pendant",
+    "surface"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    2112,
+    3140
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    3000,
+    3500
+   ],
+   "cri_seen": [
+    85
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Ceiling, pendant mounted with field cuttable aircraft cable, LED, linear\ndownlight",
+   "options": [],
+   "ordering_sample": "4ft lengths: 4-OC1-LED-3000L-DIM10-VOLTAGE-30K-85-EMERGENCY-CRM-WIRING OPTIONS-OTHER OPTIONS + 2ft lengths: 2-OC1-LED-2000L-DIM10-VOLTAGE-30K-85-EMERGENCY-CRM-WIRING OPTIONS-OTHER OPTIONS-CONTROLS",
+   "ordering_separator": "-",
+   "components": [
+    "4Ft Lengths",
+    "2Ft Lengths"
+   ],
+   "spec_count": 9,
+   "source": "spec-standard"
+  },
+  {
+   "id": "acolyte-at4-channel-6-0-ribbonlyte",
+   "manufacturer": "Acolyte",
+   "brand": "Acolyte",
+   "family": "AT4 Channel + 6.0 Ribbonlyte",
+   "series": "AT4 Channel + 6.0 Ribbonlyte",
+   "model_prefix": "CHAT4",
+   "code_prefixes": [
+    "RB"
+   ],
+   "category": "tape",
+   "mounting": [
+    "pendant"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    713,
+    713
+   ],
+   "lumens_unit": "lm/ft",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700,
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [
+    "0-10V"
+   ],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Surface mounted, 0",
+   "options": [],
+   "ordering_sample": "CHAT4-C-SV + RB-90-SWS268-6.0-27-FEED-LENGTH-FA-ACCESSORIES + REMOTE DRIVER: 0-10V DIMMABLE DRIVER",
+   "ordering_separator": "-",
+   "components": [
+    "Remote Driver"
+   ],
+   "spec_count": 7,
+   "source": "spec-standard"
+  },
+  {
+   "id": "kelvix-kelvix",
+   "manufacturer": "Kelvix",
+   "brand": "Kelvix",
+   "family": "UNICAB",
+   "series": "UNICAB",
+   "model_prefix": "",
+   "code_prefixes": [],
+   "category": "linear",
+   "mounting": [
+    "surface"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    267,
+    490
+   ],
+   "lumens_unit": "lm/ft",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Surface mounted, linear LED undercabinet task light",
+   "options": [],
+   "ordering_sample": "ITEM LENGTH-3040-010V-120277-WH",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 7,
+   "source": "spec-standard"
+  },
+  {
+   "id": "cosine-lighting-composition-system-channel-profile",
+   "manufacturer": "Cosine Lighting",
+   "brand": "Cosine Lighting",
+   "family": "Composition System - Channel Profile",
+   "series": "Composition System - Channel Profile",
+   "model_prefix": "COCO",
+   "code_prefixes": [],
+   "category": "track",
+   "mounting": [
+    "recessed",
+    "track"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [],
+   "cri_seen": [],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Ceiling recessed, single circuit, 1",
+   "options": [],
+   "ordering_sample": "COCO-AT-600R",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 8,
+   "source": "spec-standard"
+  },
+  {
+   "id": "cosine-lighting-composition-system-cylinder",
+   "manufacturer": "Cosine Lighting",
+   "brand": "Cosine Lighting",
+   "family": "Composition System - Cylinder",
+   "series": "Composition System - Cylinder",
+   "model_prefix": "COCO",
+   "code_prefixes": [],
+   "category": "track",
+   "mounting": [
+    "track"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    1121,
+    1121
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Track mounted adjustable LED spotlight",
+   "options": [],
+   "ordering_sample": "COCO-HTE-9311-30-B-90-13-20-48-D-ACCESSORY",
+   "ordering_separator": "-",
+   "components": [
+    "Remote Drivers"
+   ],
+   "spec_count": 6,
+   "source": "spec-standard"
+  },
+  {
+   "id": "rab-ezpan",
+   "manufacturer": "RAB",
+   "brand": "RAB",
+   "family": "ACT ceiling recessed 2x2 LED Troffer",
+   "series": "",
+   "model_prefix": "EZPAN",
+   "code_prefixes": [],
+   "category": "troffer",
+   "mounting": [
+    "recessed"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    1850,
+    3695
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    3000
+   ],
+   "cri_seen": [
+    80
+   ],
+   "voltage": [],
+   "dimming": [
+    "0-10V"
+   ],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "ACT ceiling recessed 2x2 LED Troffer",
+   "options": [],
+   "ordering_sample": "EZPAN-2X2-30-Y/D10",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 6,
+   "source": "spec-standard"
+  },
+  {
+   "id": "kkdc-momo-sauna",
+   "manufacturer": "KKDC",
+   "brand": "KKDC",
+   "family": "MOMO SAUNA",
+   "series": "MOMO SAUNA",
+   "model_prefix": "MS",
+   "code_prefixes": [
+    "KKCP"
+   ],
+   "category": "tape",
+   "mounting": [
+    "pendant",
+    "surface"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    85,
+    85
+   ],
+   "lumens_unit": "lm/ft",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Surface mounted linear LED light, concealed in indirect perimeter\ncove detail uplighting curved ceiling at sauna",
+   "options": [],
+   "ordering_sample": "MS-SA-C-A-008-27-LENGTH PER DWG-IP67-0300-POWER FEED-G + MOUNTING ACCESSORIES: KKCP-03",
+   "ordering_separator": "-",
+   "components": [
+    "Mounting Accessories"
+   ],
+   "spec_count": 6,
+   "source": "spec-standard"
+  },
+  {
+   "id": "elco-lighting-the-oak-system",
+   "manufacturer": "Elco Lighting",
+   "brand": "Elco Lighting",
+   "family": "The Oak System",
+   "series": "The Oak System",
+   "model_prefix": "E1L02F30",
+   "code_prefixes": [
+    "E1LF1ICAJ",
+    "E1L02F27",
+    "E1LDRV60",
+    "E1",
+    "E1AK",
+    "EL0"
+   ],
+   "category": "downlight",
+   "mounting": [
+    "recessed"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    600,
+    900
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700,
+    3000
+   ],
+   "cri_seen": [
+    93
+   ],
+   "voltage": [],
+   "dimming": [
+    "0-10V",
+    "ELV"
+   ],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Ceiling recessed, 1\" lens, 2\" lens, round, LED downlight",
+   "options": [],
+   "ordering_sample": "LED MODULE: E1L02F30-FINISH + RECESSED HOUSING: E1LF1ICAJ-DX-MXM",
+   "ordering_separator": "-",
+   "components": [
+    "Led Module",
+    "Recessed Housing",
+    "Driver",
+    "Led Module (3000K)",
+    "Led Module (2700K)",
+    "Trimless Spackle Flange"
+   ],
+   "spec_count": 11,
+   "source": "spec-standard"
+  },
+  {
+   "id": "axis-lighting-beam-3-perimeter-linear-recessed",
+   "manufacturer": "Axis Lighting",
+   "brand": "Axis Lighting",
+   "family": "Beam 3 Perimeter Linear Recessed",
+   "series": "Beam 3 Perimeter Linear Recessed",
+   "model_prefix": "BMPRLED",
+   "code_prefixes": [
+    "SP2"
+   ],
+   "category": "linear",
+   "mounting": [
+    "recessed"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    200,
+    500
+   ],
+   "lumens_unit": "lm/ft",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700,
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Ceiling, perimeter recessed, 3\" wide aperture, trimless, linear LED",
+   "options": [],
+   "ordering_sample": "BMPRLED-500-90-30-SO-RG3-LENGTH PER DWG-FINISH-UNV-DP-CIRCUITS-DS-ECRG3-TS-BATTERY",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 9,
+   "source": "spec-standard"
+  },
+  {
+   "id": "i2-systems-compose-cove-system",
+   "manufacturer": "i2 SYSTEMS",
+   "brand": "i2 SYSTEMS",
+   "family": "Compose Cove System",
+   "series": "Compose Cove System",
+   "model_prefix": "CP",
+   "code_prefixes": [],
+   "category": "tape",
+   "mounting": [
+    "surface"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    385,
+    1277
+   ],
+   "lumens_unit": "lm/ft",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700,
+    3000
+   ],
+   "cri_seen": [
+    92
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Ceiling surface mounted in prefabricated knife edge cove, linear\nLED cove light",
+   "options": [],
+   "ordering_sample": "C-10W-30K-H-V-LENGTH PER PLAN-I-K1",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 7,
+   "source": "spec-standard"
+  },
+  {
+   "id": "axis-lighting-beam-square-2-recessed-mount",
+   "manufacturer": "Axis Lighting",
+   "brand": "Axis Lighting",
+   "family": "BEAM SQUARE 2 Recessed Mount",
+   "series": "BEAM SQUARE 2 Recessed Mount",
+   "model_prefix": "B2SQRLED",
+   "code_prefixes": [],
+   "category": "linear",
+   "mounting": [
+    "recessed"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    500,
+    600
+   ],
+   "lumens_unit": "lm/ft",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Ceiling recessed, 2\" aperture, flangeless, continuous linear LED\nslot light in gyp ceiling",
+   "options": [],
+   "ordering_sample": "B2SQRLED-500-90-30-SO-4-BLK-UNV-DP-1-MOUNTING-BATTERY-OTHER-IC CONTROLS",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 11,
+   "source": "spec-standard"
+  },
+  {
+   "id": "acolyte-neon-silhouette",
+   "manufacturer": "Acolyte",
+   "brand": "Acolyte",
+   "family": "Neon Silhouette",
+   "series": "Neon Silhouette",
+   "model_prefix": "NLS",
+   "code_prefixes": [],
+   "category": "tape",
+   "mounting": [
+    "surface"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    134,
+    134
+   ],
+   "lumens_unit": "lm/ft",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Surface mounted, side bending LED tapelight, concealed in\narchitectural detail",
+   "options": [],
+   "ordering_sample": "NLS-3.030-Power Feed Direction-1",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 6,
+   "source": "spec-standard"
+  },
+  {
+   "id": "rich-brilliant-willing-rich-brilliant-willing",
+   "manufacturer": "Rich Brilliant Willing",
+   "brand": "Rich Brilliant Willing",
+   "family": "Dimple Sconce",
+   "series": "Dimple Sconce",
+   "model_prefix": "",
+   "code_prefixes": [],
+   "category": "sconce",
+   "mounting": [
+    "recessed"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    120,
+    120
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700,
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Wall, surface mounted over recessed jbox, decorative LED sconce",
+   "options": [],
+   "ordering_sample": "DP-WS-S2-AA04-27-1_10V_UNV-IP20",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 5,
+   "source": "spec-standard"
+  },
+  {
+   "id": "axis-lighting-beam-3-recessed-mount",
+   "manufacturer": "Axis Lighting",
+   "brand": "Axis Lighting",
+   "family": "BEAM 3 Recessed Mount",
+   "series": "BEAM 3 Recessed Mount",
+   "model_prefix": "SP2",
+   "code_prefixes": [],
+   "category": "linear",
+   "mounting": [
+    "recessed"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    250,
+    500
+   ],
+   "lumens_unit": "lm/ft",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Ceiling recessed, 3\" aperture, flangeless, continuous linear LED\nslot light in gyp ceiling",
+   "options": [],
+   "ordering_sample": "PER DWG-W-UNV-DP-1-D-BATTERY-OTHER-IC CONTROLS",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 5,
+   "source": "spec-standard"
+  },
+  {
+   "id": "prudential-lighting-stream2-2-veiled-ambient-light",
+   "manufacturer": "Prudential Lighting",
+   "brand": "Prudential Lighting",
+   "family": "Stream2 - 2 Veiled Ambient Light",
+   "series": "Stream2 - 2 Veiled Ambient Light",
+   "model_prefix": "STR2",
+   "code_prefixes": [],
+   "category": "linear",
+   "mounting": [
+    "recessed"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    475,
+    925
+   ],
+   "lumens_unit": "lm/ft",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700,
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Ceiling recessed, 2",
+   "options": [],
+   "ordering_sample": "STR2-LED3-90-SO-LENGTH-TMW-D1-SC-UNV-X7-DM01-C2",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 5,
+   "source": "spec-standard"
+  },
+  {
+   "id": "coronet-crd3-indirect-direct",
+   "manufacturer": "Coronet",
+   "brand": "Coronet",
+   "family": "CRD3 Indirect/Direct",
+   "series": "CRD3 Indirect/Direct",
+   "model_prefix": "CRD3",
+   "code_prefixes": [],
+   "category": "linear",
+   "mounting": [
+    "pendant",
+    "recessed"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    505,
+    505
+   ],
+   "lumens_unit": "lm/ft",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Ceiling suspended, 3",
+   "options": [],
+   "ordering_sample": "CRD3 UPDN-LENGTH-30-LOW-MED-UNV-DB-FINISH-AC-AVI-BAT-SD-SENSORS-DC-STD",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 3,
+   "source": "spec-standard"
+  },
+  {
+   "id": "ecosense-oxygen-3-1",
+   "manufacturer": "Ecosense",
+   "brand": "Ecosense",
+   "family": "Oxygen 3.1",
+   "series": "Oxygen 3.1",
+   "model_prefix": "O3",
+   "code_prefixes": [],
+   "category": "linear",
+   "mounting": [
+    "pendant"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    495,
+    495
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Ceiling suspended, 3",
+   "options": [],
+   "ordering_sample": "O3.1-CS-LENGTH-930-L-F-300LM/FT-B-1D-FINISH-FINISH-40-SW-W-4-OPTIONS-",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 3,
+   "source": "spec-standard"
+  },
+  {
+   "id": "kuzco-lighting-brunswick",
+   "manufacturer": "Kuzco Lighting",
+   "brand": "Kuzco Lighting",
+   "family": "BRUNSWICK",
+   "series": "BRUNSWICK",
+   "model_prefix": "FM43522",
+   "code_prefixes": [],
+   "category": "other",
+   "mounting": [
+    "recessed"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    2295,
+    3765
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [
+    "ELV"
+   ],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Ceiling surface mounted round LED flush mount, with diffuse lens",
+   "options": [],
+   "ordering_sample": "FM43522-5CCT-WHITE",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 3,
+   "source": "spec-standard"
+  },
+  {
+   "id": "acolyte-as9-channel-ribbonlyte-3-0",
+   "manufacturer": "Acolyte",
+   "brand": "Acolyte",
+   "family": "AS9 Channel + Ribbonlyte 3.0",
+   "series": "AS9 Channel + Ribbonlyte 3.0",
+   "model_prefix": "CHAS9",
+   "code_prefixes": [
+    "CHMAG0"
+   ],
+   "category": "tape",
+   "mounting": [
+    "surface"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    170,
+    178
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700,
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Surface mounted linear LED tape light, concealed in blocking detail\nat mirror perimeter for backlit effect",
+   "options": [],
+   "ordering_sample": "CHAS9-M-SV-RB-90-SWMC65-3.0-30-CONNECTION OPTIONS-FA-LENGTH PER DWG + Magnetic Mount: CHMAG0.5",
+   "ordering_separator": "-",
+   "components": [
+    "Magnetic Mount"
+   ],
+   "spec_count": 5,
+   "source": "spec-standard"
+  },
+  {
+   "id": "acolyte-neon-apex",
+   "manufacturer": "Acolyte",
+   "brand": "Acolyte",
+   "family": "Neon Apex",
+   "series": "Neon Apex",
+   "model_prefix": "NLA",
+   "code_prefixes": [],
+   "category": "tape",
+   "mounting": [
+    "surface"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    293,
+    293
+   ],
+   "lumens_unit": "lm/ft",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700,
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Surface mounted, bendable LED, concealed in architectural\ncurved cove",
+   "options": [],
+   "ordering_sample": "NLA-4.527-E",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 3,
+   "source": "spec-standard"
+  },
+  {
+   "id": "rich-brilliant-willing-ripple-sconce",
+   "manufacturer": "Rich Brilliant Willing",
+   "brand": "Rich Brilliant Willing",
+   "family": "Ripple Sconce",
+   "series": "Ripple Sconce",
+   "model_prefix": "RP",
+   "code_prefixes": [],
+   "category": "sconce",
+   "mounting": [
+    "recessed"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    390,
+    390
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700,
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Wall, surface mounted over recessed jbox, decorative LED sconce",
+   "options": [],
+   "ordering_sample": "RP-WS-S20-AA04-30-1_10V_UNV-IP65",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 3,
+   "source": "spec-standard"
+  },
+  {
+   "id": "cooledge-tile-interior",
+   "manufacturer": "Cooledge",
+   "brand": "Cooledge",
+   "family": "Tile Interior",
+   "series": "Tile Interior",
+   "model_prefix": "TACC",
+   "code_prefixes": [
+    "EPSS",
+    "TCBL"
+   ],
+   "category": "other",
+   "mounting": [
+    "pendant"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    300,
+    300
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700
+   ],
+   "cri_seen": [
+    95
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Wall surface mounted, LED backlight tiles acrylic diffuser by others\n(contractor) mounted behind custom, patterned, diffuse glass\npanels",
+   "options": [],
+   "ordering_sample": "TILE: TILE-INT-300-27-R3 + TILE CUT-OUT KIT: TACC-INT-CUT-300-27-K-R3 + TILE T-CABLE: TCBL-SCT-T4/T10 + TILE STARTER KIT: TACC-SCT-STR-K + POWER AND CONROL: EPSS-092/200/400-54V-UL",
+   "ordering_separator": "-",
+   "components": [
+    "Tile T-Cable",
+    "Tile Starter Kit",
+    "Power And Conrol",
+    "Tile",
+    "Tile Cut-Out Kit",
+    "(222) Tile"
+   ],
+   "spec_count": 2,
+   "source": "spec-standard"
+  },
+  {
+   "id": "minimis-speck",
+   "manufacturer": "Minimis",
+   "brand": "Minimis",
+   "family": "Speck",
+   "series": "Speck",
+   "model_prefix": "CK",
+   "code_prefixes": [],
+   "category": "step",
+   "mounting": [
+    "recessed"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    52,
+    52
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700
+   ],
+   "cri_seen": [],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Wall recessed, 0",
+   "options": [],
+   "ordering_sample": "CK-MP-27-RD-BK-NOKIT-PKMP-0015-10V",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 2,
+   "source": "spec-standard"
+  },
+  {
+   "id": "lumenwerx-mp5169-via-3-seal-perimeter",
+   "manufacturer": "Lumenwerx",
+   "brand": "Lumenwerx",
+   "family": "MP5169-Via 3 Seal Perimeter",
+   "series": "MP5169-Via 3 Seal Perimeter",
+   "model_prefix": "MP5169",
+   "code_prefixes": [],
+   "category": "linear",
+   "mounting": [
+    "recessed"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    500,
+    500
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Ceiling, perimeter recessed, linear LED light",
+   "options": [],
+   "ordering_sample": "MP5169-V3SEALPERS-D-WETL-ARFO-SW-90-500-27-LUMINAIRE + LENGTH-120-D1-ELECTRICAL-ELECTRICAL SECTIONS-DTR-W-FINISH-POWERFEED-NATA",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 2,
+   "source": "spec-standard"
+  },
+  {
+   "id": "axis-lighting-beam-square-2",
+   "manufacturer": "Axis Lighting",
+   "brand": "Axis Lighting",
+   "family": "Beam SQUARE 2",
+   "series": "Beam SQUARE 2",
+   "model_prefix": "B2SQPRLED",
+   "code_prefixes": [
+    "RG2"
+   ],
+   "category": "linear",
+   "mounting": [
+    "recessed"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    500,
+    500
+   ],
+   "lumens_unit": "lm/ft",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700,
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Ceiling perimeter recessed, 2\" wide aperture, trimless, linear\nLED downlight",
+   "options": [],
+   "ordering_sample": "RG2-LENGTH PER DWG-FINISH-UNV-DP-CIRCUITS-DS-ECRG2-TS-BATTERY",
+   "ordering_separator": "-",
+   "components": [
+    "2700K",
+    "3000K"
+   ],
+   "spec_count": 2,
+   "source": "spec-standard"
+  },
+  {
+   "id": "sonneman-sonneman",
+   "manufacturer": "Sonneman",
+   "brand": "Sonneman",
+   "family": "Keel LED Bath Bar",
+   "series": "Keel LED Bath Bar",
+   "model_prefix": "",
+   "code_prefixes": [],
+   "category": "sconce",
+   "mounting": [
+    "recessed"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    1450,
+    1450
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Surface mounted at dry vanity mirrors, LED, wall sconce",
+   "options": [],
+   "ordering_sample": "",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 2,
+   "source": "spec-standard"
+  },
+  {
+   "id": "cool-edge-specialty-illumination-solutions-flush-mount",
+   "manufacturer": "Cool Edge",
+   "brand": "Cool Edge",
+   "family": "Specialty Illumination Solutions - Flush Mount",
+   "series": "Specialty Illumination Solutions - Flush Mount",
+   "model_prefix": "SIS",
+   "code_prefixes": [],
+   "category": "other",
+   "mounting": [],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    175,
+    175
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Ceiling flush mounted, diffuse LED Panel integrated above wood\nparasol ceiling structure",
+   "options": [],
+   "ordering_sample": "SIS-FM-SHAPE PER DWG-MF-30-MOUNTING-DAL-U",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 2,
+   "source": "spec-standard"
+  },
+  {
+   "id": "minimus-mint",
+   "manufacturer": "Minimus",
+   "brand": "Minimus",
+   "family": "Mint",
+   "series": "Mint",
+   "model_prefix": "M1",
+   "code_prefixes": [],
+   "category": "step",
+   "mounting": [
+    "recessed"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    30,
+    30
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700,
+    3000
+   ],
+   "cri_seen": [],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Wall, recessed, round, step light",
+   "options": [],
+   "ordering_sample": "M1-30-BK-TRIM KIT-PKMP-0015-10V",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 2,
+   "source": "spec-standard"
+  },
+  {
+   "id": "cosine-lighting-composition-system-continuous-linear-insert",
+   "manufacturer": "Cosine Lighting",
+   "brand": "Cosine Lighting",
+   "family": "Composition System - Continuous Linear Insert",
+   "series": "Composition System - Continuous Linear Insert",
+   "model_prefix": "COCO",
+   "code_prefixes": [],
+   "category": "track",
+   "mounting": [
+    "track"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    1267,
+    1607
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700,
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Track mounted LED linear strip module",
+   "options": [],
+   "ordering_sample": "COCO-LBE-9414-30-B-90-18-110-48-D-31.5",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 5,
+   "source": "spec-standard"
+  },
+  {
+   "id": "acolyte-neon-silhouette-plus",
+   "manufacturer": "Acolyte",
+   "brand": "Acolyte",
+   "family": "Neon Silhouette Plus",
+   "series": "Neon Silhouette Plus",
+   "model_prefix": "NLSPCHV2",
+   "code_prefixes": [
+    "NLSP"
+   ],
+   "category": "tape",
+   "mounting": [
+    "surface"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    300,
+    300
+   ],
+   "lumens_unit": "lm/ft",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Surface mounted, side bending LED tapelight, concealed in indirect\ncove detail",
+   "options": [],
+   "ordering_sample": "NLSP-4.527-Power Feed Direction-1 + Mounting Channel (at straight segments): NLSPCHV2",
+   "ordering_separator": "-",
+   "components": [
+    "Mounting Channel (At Straight Segments)"
+   ],
+   "spec_count": 2,
+   "source": "spec-standard"
+  },
+  {
+   "id": "minimis-pillbox",
+   "manufacturer": "Minimis",
+   "brand": "Minimis",
+   "family": "Pillbox",
+   "series": "Pillbox",
+   "model_prefix": "PX",
+   "code_prefixes": [],
+   "category": "step",
+   "mounting": [
+    "recessed"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    19,
+    19
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Wall, recessed, round, step light",
+   "options": [],
+   "ordering_sample": "PX-MP-27-BEZEL COLOR-TRIM KIT-PKMP-0115-10V",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 2,
+   "source": "spec-standard"
+  },
+  {
+   "id": "ecosense-trov-exterior-l50-cove",
+   "manufacturer": "Ecosense",
+   "brand": "Ecosense",
+   "family": "Trov - Exterior L50 Cove",
+   "series": "Trov - Exterior L50 Cove",
+   "model_prefix": "L50",
+   "code_prefixes": [],
+   "category": "tape",
+   "mounting": [
+    "surface"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    432,
+    432
+   ],
+   "lumens_unit": "lm/ft",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700,
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [
+    "0-10V"
+   ],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Surface mounted, linear LED indirect cove light, concealed in indirect,\narchitectural cove detail",
+   "options": [],
+   "ordering_sample": "L50-E-LENGTH-06-30-90-MULT-ASYM",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 2,
+   "source": "spec-standard"
+  },
+  {
+   "id": "fotons-lighting-linear-ip66-direct",
+   "manufacturer": "Fotons Lighting",
+   "brand": "Fotons Lighting",
+   "family": "Linear IP66 Direct",
+   "series": "Linear IP66 Direct",
+   "model_prefix": "FS",
+   "code_prefixes": [
+    "LL8989"
+   ],
+   "category": "linear",
+   "mounting": [
+    "pendant",
+    "surface"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    2712,
+    2712
+   ],
+   "lumens_unit": "lm",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Wall/Ceiling surface mounted linear LED downlight",
+   "options": [],
+   "ordering_sample": "FS-LL8989-37-24-D-4",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 2,
+   "source": "spec-standard"
+  },
+  {
+   "id": "kkdc-kurvxa-aqua",
+   "manufacturer": "KKDC",
+   "brand": "KKDC",
+   "family": "KURVXA AQUA",
+   "series": "KURVXA AQUA",
+   "model_prefix": "KURVXA",
+   "code_prefixes": [],
+   "category": "linear",
+   "mounting": [
+    "pendant"
+   ],
+   "lumens_min": null,
+   "lumens_max": null,
+   "lumens_seen": [
+    168,
+    168
+   ],
+   "lumens_unit": "lm/ft",
+   "cct": [],
+   "cri": [],
+   "cct_seen": [
+    2700
+   ],
+   "cri_seen": [
+    90
+   ],
+   "voltage": [],
+   "dimming": [],
+   "emergency": null,
+   "wet_location": "",
+   "cutsheet_url": "",
+   "product_url": "",
+   "ordering_code_pattern": "",
+   "status": "active",
+   "replaced_by": "",
+   "last_checked": "2026-12-21",
+   "drive_url": "",
+   "description": "Surface mounted, encapsulated, linear LED, concealed in millwork\ndetail at towel drop",
+   "options": [],
+   "ordering_sample": "KURVXA-27-LENGTH PER DWG-CABLE-PP",
+   "ordering_separator": "-",
+   "components": [],
+   "spec_count": 3,
+   "source": "spec-standard"
+  }
+ ]
+}
