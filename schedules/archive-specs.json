@@ -45,11 +45,11 @@
    "emergency": null,
    "wet_location": "",
    "cutsheet_url": "",
-   "product_url": "",
+   "product_url": "https://www.elcolighting.com/products/koto-architectural-led-light-engine",
    "ordering_code_pattern": "",
    "status": "active",
    "replaced_by": "",
-   "last_checked": "2026-12-21",
+   "last_checked": "2026-12-22",
    "drive_url": "",
    "description": "Ceiling recessed, 2\" lens, 3\" trim, round, LED downlight",
    "options": [],
@@ -64,7 +64,54 @@
     "Architectural Recessed Housing"
    ],
    "spec_count": 25,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "part_guide": [
+    {
+     "match": "^(ELK)-?(19|21|24)-?(27D|30D|35D|40D)",
+     "name": "Koto architectural LED module",
+     "codes": {
+      "19": [
+       "lumens",
+       "Up to 1,050 lm (14.7W max)",
+       14.7
+      ],
+      "21": [
+       "lumens",
+       "Up to 1,690 lm (18.9W max)",
+       18.9
+      ],
+      "24": [
+       "lumens",
+       "Up to 1,950 lm (18.9W max)",
+       18.9
+      ],
+      "27D": [
+       "cct",
+       "2700K"
+      ],
+      "30D": [
+       "cct",
+       "3000K"
+      ],
+      "35D": [
+       "cct",
+       "3500K"
+      ],
+      "40D": [
+       "cct",
+       "4000K"
+      ]
+     }
+    },
+    {
+     "match": "^(ELK2818)",
+     "name": "Round reflector trim"
+    },
+    {
+     "match": "^(E2LK)",
+     "name": "Koto recessed housing"
+    }
+   ]
   },
   {
    "id": "scout-lighting-straight-fixture",

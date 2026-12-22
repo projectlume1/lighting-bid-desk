@@ -27,7 +27,8 @@ The bid desk is published encrypted behind a team password; the client portal is
 
 - CSV, Excel and Revit text exports are read in the browser.
 - PDF schedules with a text layer are read by a built-in table reader. It handles rotated sheets, centred headings and cells that run over many lines (fixture rows are grouped around their type mark), and manufacturer cells that carry the series and ordering codes (`MAKER` / `"Series"` / `COMPONENT: CODE` lines), which are split into maker, series and each ordering component. Rows marked not used or omitted are left out; owner-furnished rows are kept out of the bid.
-- Rows can also be pasted straight from Excel, a PDF or an email.
+- Rows can also be pasted straight from Excel, a PDF or an email. Text copied out of a PDF without tabs is put back into its columns.
+- Every part number in a manufacturer or catalog cell is kept, decoded and carried into the price request and quote, and every schedule column is kept as written. The capture check on each upload counts types and part numbers and lists anything that did not land in a column.
 - Scanned or drawing-sheet PDFs need the optional AI reader service (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
 
 ## Data
