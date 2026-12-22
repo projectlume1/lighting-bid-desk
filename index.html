@@ -69,7 +69,7 @@ th{text-align:left;font-weight:700;font-size:13px;padding:7px 10px;border-bottom
 td{padding:10px;border-bottom:1px solid var(--hair);vertical-align:top}
 td.tag{font-weight:700;font-size:18px;white-space:nowrap}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.spec{min-width:16em;max-width:30em}
+.spec{min-width:24em;max-width:34em}
 .raw{color:var(--mute);font-size:13px;margin-top:4px}
 .usual{font-size:13px;margin-top:6px;color:var(--ok)}.usual.dif{color:#111;background:var(--hi);padding:2px 6px;display:inline-block}
 table.cmp td{min-width:11em;font-size:13px}table.cmp td.dif{background:var(--hi);color:#111}h3{margin:22px 0 8px;font-size:17px}
@@ -89,7 +89,7 @@ table.cmp td{min-width:11em;font-size:13px}table.cmp td.dif{background:var(--hi)
 .sg{display:inline-flex;flex-direction:column;border:1px solid var(--hair);padding:2px 6px;font-size:12px;line-height:1.3;background:var(--bg)}
 .sg code{background:none;padding:0;font-weight:700;font-size:13px}.sg small{color:var(--mute);font-size:11px}
 .sg.unk{border-style:dashed}.sg.add{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--hi)}.sg.pre{background:var(--soft)}
-.parts{font-size:13px;margin-top:4px}.parts th{padding:4px 6px;font-size:12px}.parts td{padding:6px}.parts td:nth-child(2){white-space:nowrap;font-weight:700}.parts small{display:block;color:var(--mute);font-size:11px}.parts code{white-space:nowrap}.parts .segs{margin-top:0}
+.part{border-top:1px solid var(--hair);padding:6px 0;font-size:13px}.part .ph{display:flex;flex-wrap:wrap;gap:4px 16px}.part small{display:block;color:var(--mute);font-size:11px}
 .audit{margin:12px 0 0;padding:8px 12px;border:1px solid var(--rule);font-size:14px}.audit.look{box-shadow:inset 4px 0 0 var(--hi)}.audit ul{margin:4px 0 0;padding-left:18px}.audit ul:empty{display:none}
 details.cols{margin-top:8px;border-top:0;padding-top:0}details.cols summary{font-size:13px;min-height:32px;cursor:pointer}
 .cols dl{margin:4px 0 0;display:grid;grid-template-columns:minmax(6em,auto) 1fr;gap:4px 10px;font-size:13px}.cols dt{color:var(--mute)}.cols dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
@@ -574,7 +574,7 @@ const lmText=sp=>sp.lm?sp.lm.toLocaleString()+(sp.perFt?' lm/ft':' lm'):'';
 // the component that makes the light carries the schedule's lumens
 function lightPart(P){if(P.length<2)return 0;const i=P.findIndex(q=>/module|engine|lamp|light source|\bled\b|tape/i.test(q.part)&&!/housing|trim|driver|supply/i.test(q.part));return i<0?P.findIndex(q=>/fixture|luminaire/i.test(q.part)):i}
 function vParts(sp,o){const li=lightPart(o.comp);
-  return `<div class="scroll"><table class="parts"><thead><tr><th>Part number</th><th>Lumens</th><th>Nomenclature</th></tr></thead><tbody>${o.comp.map((q,i)=>`<tr><td>${q.part?`<small>${esc(q.part)}</small>`:''}<code>${esc(q.code)}</code></td><td>${i==li||li<0&&!i?esc(lmText(sp)||'Not given'):''}</td><td><div class="segs">${segHtml(q)}</div></td></tr>`).join('')}</tbody></table></div>`}
+  return `<div class="parts">${o.comp.map((q,i)=>`<div class="part"><div class="ph"><span>${q.part?`<small>${esc(q.part)}</small>`:''}<code>${esc(q.code)}</code></span>${i==li||li<0&&!i?`<span><small>Lumens</small><b>${esc(lmText(sp)||'Not given')}</b></span>`:''}</div><div class="segs">${segHtml(q)}</div></div>`).join('')}</div>`}
 function vCols(sp){return sp.cols&&sp.cols.length?`<details class="cols"><summary>All ${sp.cols.length} schedule columns, as written</summary><dl>${sp.cols.map(([h,v])=>`<dt>${esc(h)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>`:''}
 function vOrder(l){
   const o=readOrder(l),ic=c=>c=='ok'?'✓':c=='no'?'✗':'·';
