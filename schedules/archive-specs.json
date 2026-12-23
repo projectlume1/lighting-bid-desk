@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "note": "Catalog ranges (lumens_min/max, cct, cri) stay empty until read from the cut sheet; *_seen fields are what schedules asked for. Products that recur on architect lighting schedules, learned from bid sets: maker, series, catalog prefixes, components and the ranges seen on schedules (not the full catalog range). Catalog facts only; no project, client, price or note data lives here.",
  "fixtures": [
   {
@@ -27,7 +27,7 @@
    "lumens_max": null,
    "lumens_seen": [
     1000,
-    1720
+    2850
    ],
    "lumens_unit": "lm",
    "cct": [],
@@ -94,13 +94,55 @@
          10,
          4000,
          810
+        ],
+        [
+         14.7,
+         2700,
+         970
+        ],
+        [
+         14.7,
+         3000,
+         1000
+        ],
+        [
+         14.7,
+         3500,
+         1030
+        ],
+        [
+         14.7,
+         4000,
+         1050
         ]
        ]
       ],
       "21": [
        "lumens",
        "Up to 1,690 lm (18.9W max)",
-       18.9
+       18.9,
+       [
+        [
+         14.7,
+         2700,
+         1140
+        ],
+        [
+         14.7,
+         3000,
+         1200
+        ],
+        [
+         14.7,
+         3500,
+         1270
+        ],
+        [
+         14.7,
+         4000,
+         1390
+        ]
+       ]
       ],
       "24": [
        "lumens",
@@ -192,6 +234,10 @@
       ]
      }
     }
+   ],
+   "dimming_seen": [
+    "0-10V/Triac/ELV (per part number), integral driver",
+    "Dimming, type per E.E., integral driver"
    ]
   },
   {
@@ -245,7 +291,11 @@
     "Pos"
    ],
    "spec_count": 31,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "0-10V dimming, remote driver",
+    "Dimming, type per E.E., remote driver"
+   ]
   },
   {
    "id": "acolyte-ac2-channel-2-2-ribbonlyte",
@@ -265,8 +315,8 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    185,
-    188
+    156.8,
+    792
    ],
    "lumens_unit": "lm/ft",
    "cct": [],
@@ -276,7 +326,8 @@
     3000
    ],
    "cri_seen": [
-    90
+    90,
+    95
    ],
    "voltage": [],
    "dimming": [],
@@ -297,7 +348,13 @@
     "Remote Driver"
    ],
    "spec_count": 12,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "0-10V dimming, remote driver",
+    "DMX, remote driver",
+    "Dimming, type per E.E., remote driver",
+    "Non-dimming, remote driver"
+   ]
   },
   {
    "id": "oracle-lighting-oc1-led",
@@ -348,7 +405,10 @@
     "2Ft Lengths"
    ],
    "spec_count": 9,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "0-10V dimming, integral driver"
+   ]
   },
   {
    "id": "acolyte-at4-channel-6-0-ribbonlyte",
@@ -367,7 +427,7 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    713,
+    313,
     713
    ],
    "lumens_unit": "lm/ft",
@@ -401,7 +461,11 @@
     "Remote Driver"
    ],
    "spec_count": 7,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "0-10V dimming, remote driver",
+    "Dimming, type per E.E., remote driver"
+   ]
   },
   {
    "id": "kelvix-kelvix",
@@ -447,7 +511,10 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 7,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "0-10V dimming, integral driver"
+   ]
   },
   {
    "id": "cosine-lighting-composition-system-channel-profile",
@@ -464,12 +531,20 @@
    ],
    "lumens_min": null,
    "lumens_max": null,
-   "lumens_seen": [],
+   "lumens_seen": [
+    1121,
+    1607
+   ],
    "lumens_unit": "lm",
    "cct": [],
    "cri": [],
-   "cct_seen": [],
-   "cri_seen": [],
+   "cct_seen": [
+    2700,
+    3000
+   ],
+   "cri_seen": [
+    90
+   ],
    "voltage": [],
    "dimming": [],
    "emergency": null,
@@ -487,7 +562,10 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 8,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "Dimming, type per E.E., remote driver"
+   ]
   },
   {
    "id": "cosine-lighting-composition-system-cylinder",
@@ -553,7 +631,7 @@
    "lumens_max": null,
    "lumens_seen": [
     1850,
-    3695
+    3728
    ],
    "lumens_unit": "lm",
    "cct": [],
@@ -583,7 +661,10 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 6,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "0-10V dimming, integral driver"
+   ]
   },
   {
    "id": "kkdc-momo-sauna",
@@ -603,7 +684,6 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    85,
     85
    ],
    "lumens_unit": "lm/ft",
@@ -634,7 +714,10 @@
     "Mounting Accessories"
    ],
    "spec_count": 6,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "Dimming, type per E.E., remote driver"
+   ]
   },
   {
    "id": "elco-lighting-the-oak-system",
@@ -698,7 +781,13 @@
     "Trimless Spackle Flange"
    ],
    "spec_count": 11,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "0-10V dimming, integral driver",
+    "Dimming, type per E.E., integral driver",
+    "Dimming, type per E.E., remote driver",
+    "ELV / reverse phase, remote driver"
+   ]
   },
   {
    "id": "axis-lighting-beam-3-perimeter-linear-recessed",
@@ -747,7 +836,11 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 9,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "0-10V dimming, integral driver",
+    "Dimming, type per E.E., integral driver"
+   ]
   },
   {
    "id": "i2-systems-compose-cove-system",
@@ -794,7 +887,10 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 7,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "Dimming, type per E.E., integral driver"
+   ]
   },
   {
    "id": "axis-lighting-beam-square-2-recessed-mount",
@@ -811,8 +907,8 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    500,
-    600
+    300,
+    1100
    ],
    "lumens_unit": "lm/ft",
    "cct": [],
@@ -840,7 +936,12 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 11,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "0-10V dimming, integral driver",
+    "DMX, integral driver",
+    "Dimming, type per E.E., integral driver"
+   ]
   },
   {
    "id": "acolyte-neon-silhouette",
@@ -857,7 +958,6 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    134,
     134
    ],
    "lumens_unit": "lm/ft",
@@ -886,7 +986,10 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 6,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "Dimming, type per E.E., remote driver"
+   ]
   },
   {
    "id": "rich-brilliant-willing-rich-brilliant-willing",
@@ -903,7 +1006,6 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    120,
     120
    ],
    "lumens_unit": "lm",
@@ -933,7 +1035,12 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 5,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "0-10V dimming, integral driver",
+    "0-10V dimming, remote driver",
+    "Non-dimming, integral driver"
+   ]
   },
   {
    "id": "axis-lighting-beam-3-recessed-mount",
@@ -950,7 +1057,7 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    250,
+    300,
     500
    ],
    "lumens_unit": "lm/ft",
@@ -979,7 +1086,10 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 5,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "Dimming, type per E.E., integral driver"
+   ]
   },
   {
    "id": "prudential-lighting-stream2-2-veiled-ambient-light",
@@ -1026,7 +1136,10 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 5,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "Dimming, type per E.E., integral driver"
+   ]
   },
   {
    "id": "coronet-crd3-indirect-direct",
@@ -1045,7 +1158,7 @@
    "lumens_max": null,
    "lumens_seen": [
     505,
-    505
+    945
    ],
    "lumens_unit": "lm/ft",
    "cct": [],
@@ -1073,7 +1186,11 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 3,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "Dimming, type per E.E., integral driver",
+    "ELV / reverse phase, integral driver"
+   ]
   },
   {
    "id": "ecosense-oxygen-3-1",
@@ -1090,10 +1207,10 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    495,
-    495
+    500,
+    720
    ],
-   "lumens_unit": "lm",
+   "lumens_unit": "lm/ft",
    "cct": [],
    "cri": [],
    "cct_seen": [
@@ -1119,7 +1236,10 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 3,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "Dimming, type per E.E., integral driver"
+   ]
   },
   {
    "id": "kuzco-lighting-brunswick",
@@ -1167,7 +1287,11 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 3,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "Dimming, type per E.E., integral driver",
+    "ELV / reverse phase, integral driver"
+   ]
   },
   {
    "id": "acolyte-as9-channel-ribbonlyte-3-0",
@@ -1189,7 +1313,7 @@
     170,
     178
    ],
-   "lumens_unit": "lm",
+   "lumens_unit": "lm/ft",
    "cct": [],
    "cri": [],
    "cct_seen": [
@@ -1218,7 +1342,10 @@
     "Magnetic Mount"
    ],
    "spec_count": 5,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "Dimming, type per E.E., remote driver"
+   ]
   },
   {
    "id": "acolyte-neon-apex",
@@ -1235,7 +1362,6 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    293,
     293
    ],
    "lumens_unit": "lm/ft",
@@ -1265,7 +1391,10 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 3,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "Dimming, type per E.E., remote driver"
+   ]
   },
   {
    "id": "rich-brilliant-willing-ripple-sconce",
@@ -1282,7 +1411,7 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    390,
+    293,
     390
    ],
    "lumens_unit": "lm",
@@ -1312,7 +1441,11 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 3,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "0-10V dimming, remote driver",
+    "Non-dimming, integral driver"
+   ]
   },
   {
    "id": "cooledge-tile-interior",
@@ -1332,7 +1465,7 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    300,
+    270,
     300
    ],
    "lumens_unit": "lm",
@@ -1368,7 +1501,11 @@
     "(222) Tile"
    ],
    "spec_count": 2,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "DALI, remote driver",
+    "Dimming, type per E.E., remote driver"
+   ]
   },
   {
    "id": "minimis-speck",
@@ -1385,7 +1522,6 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    52,
     52
    ],
    "lumens_unit": "lm",
@@ -1412,7 +1548,10 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 2,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "0-10V dimming, remote driver"
+   ]
   },
   {
    "id": "lumenwerx-mp5169-via-3-seal-perimeter",
@@ -1429,10 +1568,9 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    500,
     500
    ],
-   "lumens_unit": "lm",
+   "lumens_unit": "lm/ft",
    "cct": [],
    "cri": [],
    "cct_seen": [
@@ -1458,7 +1596,10 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 2,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "Dimming, type per E.E., integral driver"
+   ]
   },
   {
    "id": "axis-lighting-beam-square-2",
@@ -1477,7 +1618,6 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    500,
     500
    ],
    "lumens_unit": "lm/ft",
@@ -1510,7 +1650,10 @@
     "3000K"
    ],
    "spec_count": 2,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "Dimming, type per E.E., integral driver"
+   ]
   },
   {
    "id": "sonneman-sonneman",
@@ -1527,7 +1670,6 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    1450,
     1450
    ],
    "lumens_unit": "lm",
@@ -1556,7 +1698,10 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 2,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "Dimming, type per E.E., remote driver"
+   ]
   },
   {
    "id": "cool-edge-specialty-illumination-solutions-flush-mount",
@@ -1571,7 +1716,6 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    175,
     175
    ],
    "lumens_unit": "lm",
@@ -1600,7 +1744,10 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 2,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "DALI, remote driver"
+   ]
   },
   {
    "id": "minimus-mint",
@@ -1617,7 +1764,6 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    30,
     30
    ],
    "lumens_unit": "lm",
@@ -1645,7 +1791,10 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 2,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "0-10V dimming, remote driver"
+   ]
   },
   {
    "id": "cosine-lighting-composition-system-continuous-linear-insert",
@@ -1711,7 +1860,6 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    300,
     300
    ],
    "lumens_unit": "lm/ft",
@@ -1742,7 +1890,10 @@
     "Mounting Channel (At Straight Segments)"
    ],
    "spec_count": 2,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "Dimming, type per E.E., remote driver"
+   ]
   },
   {
    "id": "minimis-pillbox",
@@ -1759,7 +1910,6 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    19,
     19
    ],
    "lumens_unit": "lm",
@@ -1788,7 +1938,10 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 2,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "0-10V dimming, remote driver"
+   ]
   },
   {
    "id": "ecosense-trov-exterior-l50-cove",
@@ -1805,7 +1958,6 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    432,
     432
    ],
    "lumens_unit": "lm/ft",
@@ -1837,7 +1989,11 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 2,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "0-10V dimming, integral driver",
+    "Dimming, type per E.E., integral driver"
+   ]
   },
   {
    "id": "fotons-lighting-linear-ip66-direct",
@@ -1857,7 +2013,6 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    2712,
     2712
    ],
    "lumens_unit": "lm",
@@ -1886,7 +2041,10 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 2,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "Dimming, type per E.E., integral driver"
+   ]
   },
   {
    "id": "kkdc-kurvxa-aqua",
@@ -1903,7 +2061,6 @@
    "lumens_min": null,
    "lumens_max": null,
    "lumens_seen": [
-    168,
     168
    ],
    "lumens_unit": "lm/ft",
@@ -1932,7 +2089,10 @@
    "ordering_separator": "-",
    "components": [],
    "spec_count": 3,
-   "source": "spec-standard"
+   "source": "spec-standard",
+   "dimming_seen": [
+    "Dimming, type per E.E., remote driver"
+   ]
   }
  ]
 }

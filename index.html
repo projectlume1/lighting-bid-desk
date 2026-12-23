@@ -93,6 +93,7 @@ table.cmp td{min-width:11em;font-size:13px}table.cmp td.dif{background:var(--hi)
 .audit{margin:12px 0 0;padding:8px 12px;border:1px solid var(--rule);font-size:14px}.audit.look{box-shadow:inset 4px 0 0 var(--hi)}.audit ul{margin:4px 0 0;padding-left:18px}.audit ul:empty{display:none}
 details.cols{margin-top:8px;border-top:0;padding-top:0}details.cols summary{font-size:13px;min-height:32px;cursor:pointer}
 .cols dl{margin:4px 0 0;display:grid;grid-template-columns:minmax(6em,auto) 1fr;gap:4px 10px;font-size:13px}.cols dt{color:var(--mute)}.cols dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.flds{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr));gap:1px;margin:8px 0;background:var(--hair);border:1px solid var(--hair);font-size:13px}.flds div{background:var(--bg);padding:4px 7px}.flds dt{color:var(--mute);font-size:11px}.flds dd{margin:0;font-weight:700;overflow-wrap:anywhere}.flds .na dd{font-weight:400;color:var(--mute)}
 .cf{font-size:13px;margin-top:4px;background:var(--hi);color:#111;padding:2px 6px;display:inline-block}
 .why{list-style:none;margin:6px 0 0;padding:0;font-size:13px}
 .why .no{color:var(--bad)}
@@ -220,13 +221,14 @@ const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const money=n=>isFinite(n)?n.toLocaleString('en-US',{style:'currency',currency:'USD'}):'';
 const NOM=[
  ['category','exit','Exit sign',/\bexit\b/,'EXIT'],['category','highbay','High bay',/high ?bay|\bhb\b/,'HIGH BAY, HB'],['category','wallpack','Wall pack',/wall ?pack|\bwp\b/,'WALL PACK, WP'],
- ['category','bollard','Bollard',/bollard/,'BOLLARD'],['category','step','Step light',/step ?light/,'STEP LIGHT'],['category','track','Track head',/\btrack\b/,'TRACK, TRACK HEAD'],['category','area','Area or pole light',/area light|\bpole\b|shoebox/,'AREA, POLE, SHOEBOX'],['category','flood','Flood',/flood/,'FLOOD'],
+ ['category','bollard','Bollard',/bollard/,'BOLLARD'],['category','step','Step light',/step ?light/,'STEP LIGHT'],['category','track','Track or track head',/\btrack\b/,'TRACK, TRACK HEAD'],['category','area','Area or pole light',/area light|\bpole\b|shoebox/,'AREA, POLE, SHOEBOX'],['category','flood','Flood',/flood/,'FLOOD'],
  ['category','tape','Tape or cove light',/\btape\b|\bcove\b/,'TAPE, COVE'],['category','troffer','Troffer or flat panel',/troffer|\b[12]x[24]\b|flat panel|lay-?in/,'TROFFER, 2X4, 2X2, 1X4, FLAT PANEL, LAY-IN'],
  ['category','linear','Linear, slot or grazer',/linear|\bslot\b|direct\s*\/\s*indirect|graz|wall ?wash/,'LINEAR, SLOT, DIRECT/INDIRECT, GRAZER'],['category','cylinder','Cylinder',/cylinder/,'CYLINDER'],['category','downlight','Downlight',/downlight|\bcan\b|\bdl\b/,'DOWNLIGHT, CAN, DL'],
  ['category','strip','Strip or wrap',/\bstrip\b|wrap/,'STRIP, WRAP, WRAPAROUND'],['category','sconce','Sconce',/sconce/,'SCONCE'],['category','pendant','Decorative pendant',/decorative pendant|\bpendant\b/,'DECORATIVE PENDANT'],
- ['mount','recessed','Recessed',/\brec\b|recess|\bgrid\b/,'REC, RECESSED, GRID'],['mount','track','Track',/\btrack\b/,'TRACK'],['mount','pendant','Pendant',/pend|suspend|aircraft|\bcable\b|\bhook\b|\bstem\b/,'PEND, SUSPENDED, AIRCRAFT CABLE, HOOK, STEM'],['mount','surface','Surface',/\bsurf/,'SURF, SURFACE'],
- ['mount','wall','Wall',/\bwall\b|sconce/,'WALL'],['mount','ground','Ground',/ground|bollard/,'GROUND'],['mount','pole','Pole',/\bpole\b/,'POLE'],['mount','cove','Cove',/\bcove\b/,'COVE'],['mount','universal','Universal',/universal/,'UNIVERSAL'],
- ['dim','0-10V','0-10V dimming',/0-10/,'0-10V, DIM'],['dim','DALI','DALI',/\bdali\b/,'DALI'],['dim','ELV','ELV / reverse phase',/\belv\b|reverse phase/,'ELV, REVERSE PHASE'],['dim','none','Non-dimming',/non-?dim/,'NON-DIM'],
+ ['category','tape','Tape or cove light',/tape ?light|ribbonlyte|\bneon\b|side[- ]bend|flexible .*led/,'TAPELIGHT, NEON, SIDE BENDING'],['category','handrail','Illuminated handrail',/handrail/,'HANDRAIL'],['category','uplight','In-grade uplight',/uplight|in[- ]?grade/,'UPLIGHT, IN GRADE'],['category','sconce','Sconce',/\bscone\b|decorative wall|wall mounted.*(globe|decorative)/,'WALL DECORATIVE'],['category','lamp','Table or floor lamp',/table lamp|floor lamp|table or floor/,'TABLE LAMP'],['category','backlight','Backlight tile or panel',/backlight|led tiles?|led panel/,'LED TILE, BACKLIGHT'],['category','flush','Ceiling or flush mount',/flush ?mount|ceiling (surface )?mount|surface mounted (glass|led ceiling|circular)|ceiling light/,'FLUSH MOUNT'],['category','shelf','Lit shelving or millwork',/shelving|channel profile|extrusion/,'SHELVING'],
+ ['mount','recessed','Recessed',/\brec\b|recess|\bgrid\b/,'REC, RECESSED, GRID'],['mount','track','Track',/\btrack\b/,'TRACK'],['mount','pendant','Pendant',/\bpend(ant|ent)?s?\b|suspend|aircraft|\bcable mount|\bcable\b(?! (?:tie|length))|\bhook\b|\bstem\b/,'PEND, SUSPENDED, AIRCRAFT CABLE, HOOK, STEM'],['mount','surface','Surface',/\bsurf/,'SURF, SURFACE'],
+ ['mount','wall','Wall',/\bwall\b|sconce/,'WALL'],['mount','ground','Ground',/ground|bollard/,'GROUND'],['mount','pole','Pole',/\bpole\b/,'POLE'],['mount','cove','Cove',/\bcove\b/,'COVE'],['mount','surface','Surface',/flush ?mount/,'FLUSH MOUNT'],['mount','freestanding','Freestanding',/table lamp|floor lamp|banquette mounted|cord and plug/,'TABLE, FLOOR'],['mount','universal','Universal',/universal/,'UNIVERSAL'],
+ ['dim','0-10V','0-10V dimming',/0-10/,'0-10V, DIM'],['dim','DALI','DALI',/\bdali\b/,'DALI'],['dim','ELV','ELV / reverse phase',/\belv\b|reverse phase/,'ELV, REVERSE PHASE'],['dim','none','Non-dimming',/non\s?-?\s?dim/,'NON-DIM'],
  ['volt','UNV','Universal 120-277V',/\bunv\b|mvolt|120\s*[-\/]\s*277/,'UNV, MVOLT, 120/277V, 120-277'],['volt','24V','24V DC',/24\s*v/,'24V'],['volt','120','120V',/\b120\s*v?\b/,'120V'],['volt','277','277V',/\b277\s*v?\b/,'277V'],
  ['flag','em','Emergency battery',/\bem\b|emergency|battery/,'EM, EMERGENCY, BATTERY PACK'],['flag','orEqual','Or approved equal',/or (approved )?equal/,'OR EQUAL, OR APPROVED EQUAL'],['flag','noSub','No substitutions',/no substitution/,'NO SUBSTITUTIONS'],
  ['flag','omit','Not used on this project',/omitted from project|^\s*not used|\|\s*not used\b/,'NOT USED, OMITTED FROM PROJECT'],['flag','byOwner','By owner, not in bid',/by owner|owner furnished|\bofci\b|\bofoi\b/,'BY OWNER, OWNER FURNISHED, OFCI'],['flag','pc','Photocell',/photocell|\bpc\b/,'PHOTOCELL, PC'],['flag','wet','Wet or damp location',/\bwet\b|\bdamp\b/,'WET, DAMP LABEL']
@@ -285,7 +287,7 @@ async function pdfGrid(buf){
   await loadPdf();
   const pdf=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise,grid=[];let head=null;const missed=grid.missed=[],miss=(p,a)=>{const t=a.map(x=>x.s).join(' ').trim();if(t)missed.push('Page '+p+': '+t)};
   const HW=/^(type|mark|tag|fixture|luminaire|description|manufacturer|mfr|catalog|model|lamps?|source|lumens|volts?|voltage|mounting|remarks|notes|qty|quantity|cct|dimming|watts|input|power|driver|location|detail|shop|finish)/i;
-  const TAG=/^[A-Z]{1,4}\d{0,3}[A-Z]{0,2}\d{0,2}(?:(?:[-.]|\s)(?:[A-Z0-9]{1,4}|ALT|OPT(?:ION)? ?\d)){0,3}$/;
+  const TAG=/^[A-Z]{1,4}\d{0,3}[A-Z]{0,2}\d{0,2}(?:(?:[-.]|\s)(?:[A-Z0-9]{1,4}|ALT|Alt|(?:OPT(?:ION)?|Opt(?:ion)?)\.? ?\d)){0,3}$/;
   const SECT=/\b(fixtures?|luminaires?|exterior|interior|decorative|emergency|signage|controls)\b/i;
   for(let p=1;p<=pdf.numPages;p++){
     const pg=await pdf.getPage(p),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
@@ -305,15 +307,16 @@ async function pdfGrid(buf){
       for(let j=hi+1;j<lines.length&&lines[j].y-hy<hh*2.6;j++)if(!SECT.test(lines[j].it.map(x=>x.s).join(' '))&&lines[j].it.every(x=>/^[\/(A-Z#][A-Z0-9 \/()#.&-]*$/.test(x.s)&&x.s.length<26))hs.push(...lines[j].it);else break;
       for(let j=hi-1;j>=0&&hy-lines[j].y<hh*2.6;j--)if(lines[j].it.some(x=>HW.test(x.s))&&lines[j].it.every(x=>x.s.length<26))hs.push(...lines[j].it);else break;
       hs.sort((a,b)=>a.x-b.x);const hc=[];
-      for(const x of hs){const c=hc.find(c=>x.x<c.x2+x.h*.9&&x.x+x.w>c.x1-x.h*.9);if(c){c.parts.push(x);c.x1=Math.min(c.x1,x.x);c.x2=Math.max(c.x2,x.x+x.w)}else hc.push({x1:x.x,x2:x.x+x.w,parts:[x]})}
+      for(const x of hs){const c=hc.find(c=>x.x<c.x2+x.h*.45&&x.x+x.w>c.x1-x.h*.45);if(c){c.parts.push(x);c.x1=Math.min(c.x1,x.x);c.x2=Math.max(c.x2,x.x+x.w)}else hc.push({x1:x.x,x2:x.x+x.w,parts:[x]})}
       hc.sort((a,b)=>a.x1-b.x1);
       cols=hc.map(c=>({c:(c.x1+c.x2)/2,h:c.parts.sort((a,b)=>a.y-b.y||a.x-b.x).map(x=>x.s).join(' ').replace(/\s+/g,' ')}));
       const hb=Math.max(...hs.map(x=>x.y));
-      if(!head||head.join('|')!=cols.map(c=>c.h).join('|')){head=cols.map(c=>c.h);grid.push(head.slice())}
+      if(!head||head.join('|')!=cols.map(c=>c.h).join('|')){head=cols.map(c=>c.h);grid.push(head.concat('TYPE MARK NOTE'))}
       lines.splice(0,lines.findIndex(L=>L.y>hb+1)<0?lines.length:lines.findIndex(L=>L.y>hb+1));
     }
     if(!cols){ // no table header on this page: keep the old line-by-line text so nothing is lost
-      for(const L of lines)grid.push(L.it.map(x=>x.s));continue}
+      missed.push('Page '+p+' (no table): '+lines.map(L=>L.it.map(x=>x.s).join(' ')).join(' '));
+      if(head)missed.push('Page '+p+' (no table): '+lines.map(L=>L.it.map(x=>x.s).join(' ')).join(' '));for(const L of lines)grid.push(L.it.map(x=>x.s));continue}
     // column edges: the emptiest strip of body text between two headings (headings are often centred, text is not)
     const body=lines.flatMap(L=>L.it).filter(x=>x.w<(cols[cols.length-1].c-cols[0].c)*.5),edge=[];
     for(let i=1;i<cols.length;i++){const a=cols[i-1].c,b=cols[i].c;let best=(a+b)/2,bc=1e9,run=0,bestRun=0;
@@ -330,6 +333,7 @@ async function pdfGrid(buf){
       const last=anchors[anchors.length-1];
       if(f0.length&&last&&/^(ALT|OPT(ION)? ?\d{1,2})$/i.test(t)&&L.y-last.y<=L.h*2.2){last.tag+=' '+t;last.y=(last.y+L.y)/2;for(const x of L.it)if(colOf(x))frags.push({...x,k:colOf(x)});continue}
       if(f0.length&&TAG.test(t))anchors.push({y:L.y,tag:t,cells:cols.map(()=>[])});
+      if(f0.length&&!TAG.test(t)&&/\w/.test(t)&&(f0.length==L.it.length?/^[A-Z]{1,4}-?\d/.test(t):true)){if(/^[A-Z]{1,4}-?\d/.test(t))missed.push('Row mark: Page '+p+': '+t)};
       for(const x of L.it)if(!(colOf(x)==0&&TAG.test(t)))frags.push({...x,k:colOf(x)});
     }
     if(!anchors.length){for(const L of lines)grid.push(L.it.map(x=>x.s));continue}
@@ -355,9 +359,9 @@ async function pdfGrid(buf){
     }
     for(const z of bound){
       if(z.s){const g=grid[grid.length-1];if(!(g&&g.length==1&&g[0]==z.s.s)&&grid.findLastIndex(r=>r.length==1)!=grid.length-1||!g||g[0]!=z.s.s)grid.push([z.s.s]);continue}
-      const a=z.a;grid.push(a.cells.map((F,k)=>{if(!k)return a.tag;
+      const a=z.a,tn=a.cells[0].sort((x,y)=>x.y-y.y||x.x-y.x).map(f=>f.s).join(' ');grid.push(a.cells.map((F,k)=>{if(!k)return a.tag;
         const rows=[];for(const f of F.sort((x,y)=>x.y-y.y||x.x-y.x)){const r=rows[rows.length-1];if(r&&Math.abs(r.y-f.y)<=f.h*.4)r.s.push(f.s);else rows.push({y:f.y,s:[f.s]})}
-        return rows.map(r=>r.s.join(' ')).join('\n')}));
+        return rows.map(r=>r.s.join(' ')).join('\n')}).concat(tn));
     }
   }
   return grid;
@@ -367,7 +371,7 @@ async function readFile(f){
   if(/\.pdf$/i.test(f.name)){
     const buf=await f.arrayBuffer();
     if(READER){try{return [await aiRead(f,buf,info)]}catch(e){log(`AI reader failed for ${f.name}, using the built-in reader.`)}}
-    const g=await pdfGrid(buf),s=toSchedule(g,{...info,reader:'Built-in PDF reader'});if(s)s.missed=g.missed.slice(0,200);
+    const g=await pdfGrid(buf),s=toSchedule(g,{...info,reader:'Built-in PDF reader'});if(s){s.missed=g.missed.slice(0,200);const k=s.headers.indexOf('TYPE MARK NOTE');if(k>0&&!s.rows.some(r=>r.cells[k])){s.headers.splice(k,1);s.rows.forEach(r=>r.cells.splice(k,1))}}
     if(s){let sec='';s.rows=s.rows.filter(r=>{const c=r.cells;if(c.slice(1).every(x=>!x)&&!/^[A-Z]{1,4}\d/.test(c[0])){sec=c[0];return false}if(sec)r.section=sec;return true})}
     if(s&&s.rows.length&&s.rows.some(r=>/^[a-z]{1,4}[-\d]*[a-z]?\d*$/i.test(r.cells[0])))return [s];
     return [{...info,title:'Lighting fixture schedule',headers:['Type'],rows:[],reader:'needs-ai'}];
@@ -399,58 +403,136 @@ function parse(s,row,seen){
   // "MANUFACTURER" cells that also carry series and ordering codes (no catalog column): maker, then "Series", then COMPONENT: CODE lines
   // every part number is kept: sp.parts holds them all, sp.order is the full order, sp.cat the first one (used to match the family)
   sp.mfrRaw=sp.mfr;
-  if(/\n|\s\+\s|"|:\s*\S*\d/.test(sp.mfr||'')){const P=mfrCell(sp.mfr);sp.mfr=P.maker;sp.series=P.series;sp.parts=P.parts;sp.rep=P.rep;sp.other=P.other}
+  if(/\n|\s\+\s|"|:\s*\S*\d|^[-_]+$|^spec/i.test(sp.mfr||'')){const P=mfrCell(sp.mfr);sp.mfr=P.maker;sp.series=P.series;sp.parts=P.parts;sp.rep=P.rep;sp.other=P.other}
   if(sp.cat){const P=/\n|\s\+\s|:\s*\S*\d/.test(sp.cat)?mfrCell(sp.cat,true):{parts:[{part:'',code:sp.cat}],other:[]};
     const had=new Set((sp.parts||[]).map(x=>norm(x.code)));sp.parts=P.parts.filter(x=>!had.has(norm(x.code))).concat(sp.parts||[]);sp.other=(sp.other||[]).concat(P.series?[P.series]:[],P.other)}
-  if(sp.parts&&sp.parts.length){sp.cat=sp.parts[0].code;sp.order=sp.parts.map(x=>x.code).join(' + ')}else sp.order=sp.cat;
+  {const N=(sp.parts||[]).filter(x=>x.code);if(N.length){sp.cat=N[0].code;sp.order=N.map(x=>(x.qty?'('+x.qty+') ':'')+x.code).join(' + ')}else sp.order=sp.cat;sp.tbd=(sp.parts||[]).filter(x=>!x.code);if(sp.parts)sp.parts=N}
   // every filled column of the row, under the schedule's own heading
   sp.cols=s.headers.map((h,i)=>[h,row.cells[i]||'']).filter((x,i)=>x[1]&&i!=R.tag);
   const bud=(sp.desc+' '+sp.notes).match(/budget[:\s]*\$\s?([\d,.]+)\s*(k)?/i);if(bud)sp.budget=num(bud[1])*(bud[2]?1000:1);
-  const same=full.match(/same as (?:type )?([a-z0-9-]+)/);
-  if(same&&seen[same[1].toUpperCase()]){const b=seen[same[1].toUpperCase()];Object.assign(sp,{category:b.category,mount:b.mount,cct:b.cct,cri:b.cri,lm:b.lm,perFt:b.perFt,volt:b.volt,dim:b.dim,mfr:sp.mfr||b.mfr});sp.flags={...b.flags};sp.base=b.tag}
+  const same=full.match(/same as (?:type )?([a-z0-9-]+)/),above=same&&/^above/.test(same[1])?Object.values(seen).pop():null;let from=same?above||seen[same[1].toUpperCase()]:null;
   // "EE to confirm emergency requirements" or "if located in showers ... wet locations" is a condition, not a requirement of this fixture
-  const firm=full.split(/\n(?=\s*[-•*])|\s\|\s|(?<!\b\w)\.\s+/).filter(x=>/\b(provide|include|furnish|with em|battery)\b/.test(x)||!/\b(to|must|shall) (confirm|verify|coordinate)\b|^[-•\s*]*if (located|installed|used)\b/.test(x)).join(' | ');
+  const firm=row.cells.filter((_,i)=>i!=R.mfr&&i!=R.cat).join(' | ').toLowerCase().split(/\n(?=\s*[-•*])|\s\|\s|(?<!\b\w)\.\s+/).filter(x=>/\b(provide|include|furnish|with em|battery)\b/.test(x)||!/\b(to|must|shall) (confirm|verify|coordinate)\b|^[-•\s*]*if (located|installed|used)\b/.test(x)).join(' | ');
   for(const [k,v,,re] of NOM){
     if(k=='flag'){if(re.test(v=='em'||v=='wet'?firm:full))sp.flags[v]=true;continue}
+    if(k=='mount'&&R.mount==null)continue; // read below, from the description's own order
     const src=k=='mount'&&R.mount!=null?c('mount').toLowerCase()+' '+full:k=='volt'&&R.volt!=null?c('volt').toLowerCase():k=='dim'&&R.dim!=null?c('dim').toLowerCase():k=='category'?(c('desc')||full).toLowerCase():full;
     if(!sp[k]&&re.test(src))sp[k]=v;
   }
+  if(R.mount==null){ // the first way of mounting the description names; "wall, recessed" is recessed, "wall surface mounted" is wall
+    const jb=x=>x.replace(/recessed\s+j(unction)?[- ]?box/g,'box'),D=jb((c('desc')||full).toLowerCase()),at=x=>NOM.filter(n=>n[0]=='mount').map(n=>[n[1],x.search(n[3])]).filter(z=>z[1]>=0).sort((a,b)=>a[1]-b[1]),A=at(D),main=A.filter(z=>!/wall|cove|ground|pole|universal/.test(z[0]));
+    let m0=main[0]?.[0]||A[0]?.[0];if(m0=='surface'&&/^\s*(wall|column)\b/.test(D)||!main.length&&sp.category=='sconce')m0='wall';if(!m0&&!/same as/.test(D))m0=/ceiling/.test(D)?'surface':(at(jb(full))[0]||[])[0];if(m0)sp.mount=m0}
   if(sp.category=='exit')sp.flags.em=false;
-  const ct=(R.cct!=null?c('cct'):full).toLowerCase().match(/(\d{4})\s?k\b|\b(\d{2})\s?k\b/);if(ct)sp.cct=ct[1]?+ct[1]:ct[2]*100;
-  const cr=full.match(/(\d{2})\+?\s*cri|cri\s*(\d{2})/);if(cr)sp.cri=+(cr[1]||cr[2]);
-  const lmT=R.lm!=null?c('lm'):(full.match(/[\d,]+\s*(?:delivered\s+)?(?:lm|lumens?)(?:\s*\/\s*(?:ft|lf|foot))?/)||[''])[0];
-  if(lmT){const v=num(lmT);if(v){sp.lm=v;sp.perFt=/ft/i.test(lmT)}}
-  const wt=R.watts!=null?c('watts'):(full.match(/\b\d+(?:\.\d+)?\s*(?:w|watts?)\b(?:\s*\/\s*(?:ft|lf|foot))?/)||[''])[0];if(num(wt)){sp.watts=num(wt);sp.wPerFt=/ft|lf|foot/i.test(wt)}
+  // driver: the POWER SUPPLY column says where it sits and whether it dims; the part numbers often say how
+  const ps=s.headers.map((h,i)=>/power|driver|supply|dimm/i.test(h)&&!/watt/i.test(h)?row.cells[i]||'':'').filter(Boolean).join(' ').replace(/\s+/g,' ');sp.ps=ps;
+  if(/integral/i.test(ps))sp.drv='integral';else if(/remote/i.test(ps))sp.drv='remote';
+  sp.dimmable=/non\s?-?\s?dim/i.test(ps)?'no':/dimm|0\s?-\s?10|elv|triac|dali|dmx|lutron/i.test(ps)?'yes':'';
+  const pc=(sp.parts||[]).map(x=>x.code+' '+(x.part||'')).concat((sp.tbd||[]).map(x=>x.part+' '+(x.note||''))).join(' | ').toUpperCase();
+  if(!sp.dim||sp.dim=='none'&&sp.dimmable!='no')for(const [v,re] of [['DMX',/\bDMX/],['DALI',/\bDAL(I|\/|-|\b)/],['0-10V',/0-10V|1_10V|\b010V?\b|DIM10\b|0015-10V|0115-10V|\bD10\b/]])if(re.test(pc)){sp.dim=v;sp.dimFrom='part number';break}
+  if(!sp.volt)for(const [v,re] of [['UNV',/\bUNV\b|MVOLT|120\/277|120277|_UNV\b/],['24V',/\b24V(AC|DC)?\b/],['120',/\b120V?\b(?!X)/],['277',/\b277V?\b/]])if(re.test(pc)){sp.volt=v;sp.voltFrom='part number';break}
+  sp.voltText=R.volt!=null?c('volt'):'';
+  readLight(s,row,R,sp,c,full);
   const bm=(sp.desc||'').match(/(\d{1,3})\s*(?:°|º|˚|deg\b)/i);if(bm)sp.beam=+bm[1];
+  // what the schedule says when it gives no number
+  const no=(full.match(/\b(tbd|tbw|n\/?a)\b\s*(?:delivered\s*)?lumens/)||[])[1];if(!sp.lm&&no)sp.lmNote=/^n/.test(no)?'N/A on schedule':'TBD on schedule';
+  sp.noLight=R.watts!=null&&/^-+$/.test(c('watts').trim());
   const sz=(sp.desc||'').match(/\b(\d{1,2})(?:"|''|\s?in\b|-inch)/i);if(sz&&/downlight|cylinder|pendant/.test(sp.category||''))sp.size=+sz[1];
   const sh=(sp.desc||'').toLowerCase().match(/\b(round|square)\b/);if(sh)sp.shape=sh[1];
-  const fn=(sp.desc+' '+sp.notes).toLowerCase().match(/\b(matte black|matte white|flat black|black|white|dark bronze|bronze|satin aluminum|brushed aluminum|aluminum|silver|brushed nickel|satin nickel|gold|brass|copper|gr[ae]y|custom colou?r|ral ?\d{4})\b/);if(fn)sp.finish=fn[1];
+  // finish: its own column, or words the description ties to a finish (an aluminum housing is not a finish)
+  const FC=/\b(matte black|matte white|flat black|satin black|black|white|dark bronze|decorative bronze|bronze|satin aluminum|brushed aluminum|polished aluminum|aluminum|silver|brushed nickel|satin nickel|polished nickel|polished chrome|chrome|gold|brass|copper|raw steel|gr[ae]y|custom colou?r|ral ?\d{4})\b/,fi=s.headers.findIndex(h=>/finish/i.test(h));
+  if(fi>=0&&row.cells[fi])sp.finish=row.cells[fi].replace(/\s+/g,' ').trim();
+  else for(const x of String(sp.desc||'').toLowerCase().split(/[.;,]\s*/)){const m=x.match(FC);if(m&&(/finish|painted|\bcolou?r\b/.test(x)||new RegExp(m[1]+'\\s+(trim|housing|shade|bevel|baffle|reflector)').test(x))){sp.finish=m[1]+(/bevel/.test(x)?' bevel':/reflector/.test(x)?' reflector':'');break}}
   const qt=R.qty!=null?c('qty'):'';sp.qty=num(qt);sp.unit=/ft/i.test(qt)||sp.perFt||sp.category=='tape'?'ft':'ea';
+  // "Same as L1, except ...": whatever this row does not say comes from that row
+  if(from&&from!==sp){for(const g of [['cct','ccts','cctAll'],['cri','criPlus'],['watts','wU','wAll']])if(sp[g[0]]==null)for(const k of g)sp[k]=from[k];
+    for(const k of ['category','mount','volt','dim','drv','beam','size','shape','finish','mfr','series'])if(sp[k]==null||sp[k]==='')sp[k]=from[k];
+    if(!sp.lm&&!/lumens|\blm\b/.test(full))for(const k of ['lm','perFt','lmU','lmAll'])sp[k]=from[k];sp.wPerFt=sp.wU=='/ft';if(!sp.dimmable)sp.dimmable=from.dimmable;sp.flags={...from.flags,omit:sp.flags.omit,byOwner:sp.flags.byOwner,...sp.flags};for(const k in sp.flags)if(!sp.flags[k])delete sp.flags[k];sp.base=from.tag}
   const m=String(sp.mfr||'').replace(/\s+or\s+(approved\s+)?equal.*/i,'').trim();
   sp.specMfr=/^(any|by owner|owner|n\/?a|tbd|-+)?$/i.test(m)||sp.flags.byOwner?'':m;
   return sp;
 }
+// lumens, CCT, CRI and watts, read from the light-source and watts columns first, with every value and unit the cell gives
+const N1='\\d[\\d,]*(?:\\.\\d+)?',LMR=new RegExp('('+N1+')(?:\\s*[-\\/]\\s*('+N1+'))?\\s*(?:deliver\\w*\\s+|source\\s+)?(?:lm|lumens?)\\b\\.?(?:\\s*(?:\\/|per\\b)?\\s*(sq\\.?\\s*\\/?\\s*(?:ft|foot|feet)|(?:ft|lf|lft|foot)\\b))?','gi');
+function readLight(s,row,R,sp,c,full){
+  const li=s.headers.findIndex(h=>/lamp|source/i.test(h)),lc=li>=0?row.cells[li]||'':'',own=(R.lm!=null?c('lm')+(/^[\d,. ]+$/.test(c('lm').trim())?' lm':''):'')||lc,T=(own||full).replace(/\s+/g,' ');
+  let L=[...T.matchAll(LMR)];if(!L.length&&own)L=[...full.replace(/\s+/g,' ').matchAll(LMR)];
+  if(L.length){
+    const src=L[0].input,u=m=>/sq/i.test(m[3]||'')?' lm/sq ft':m[3]?' lm/ft':' lm',tot=L.find(m=>/^\s*\(total\)/i.test(src.slice(m.index+m[0].length))),A=tot||L[0];
+    sp.lm=num(A[2]||A[1]);sp.perFt=u(A)==' lm/ft';sp.lmU=u(A);
+    if(L.length>1||A[2]){let e=0;sp.lmAll=L.map(m=>{const pre=src.slice(e,m.index).match(/([\w°"\/]+(?: [\w°"\/]+)?)\s*[:=]\s*$/),post=src.slice(m.index+m[0].length).match(/^\s*\(([^)]{2,20})\)/);e=m.index+m[0].length;return num(m[1]).toLocaleString()+(m[2]?' to '+num(m[2]).toLocaleString():'')+u(m)+(pre?' ('+pre[1].trim().toLowerCase()+')':post?' ('+post[1].toLowerCase()+')':'')}).join(', ')}
+    else if(/[~]/.test(src.slice(Math.max(0,A.index-2),A.index)))sp.lmAll='about '+sp.lm.toLocaleString()+sp.lmU}
+  const ks=(R.cct!=null?c('cct'):'')||lc,KT=/\d{4}\s?k|\d{2}\s?k/i.test(ks)?ks:full.replace(/\$[\s\d.,]+k?/g,' '),K=[...KT.matchAll(/(\d{4})\s?k?(?=\s*(?:-|–|and|or|\/|to)\s*\d{4}\s?k)|(\d{4})\s?k\b|\b(\d{2})\s?k\b/gi)].map(m=>+(m[1]||m[2]||m[3]*100)).filter(k=>k>=1500&&k<=7000);
+  if(K.length){const U=[...new Set(K)];sp.ccts=U;sp.cct=/\d{4}\s*-\s*\d{4}/.test(KT)?Math.max(...U.slice(0,2)):U[0];const rgb=(KT.match(/rgbw?/i)||[''])[0].toUpperCase(),tun=/tunable/i.test(KT),rng=/\d{4}\s?k?\s*(-|–|to)\s*\d{4}/i.test(KT);
+    if(U.length>1||rgb)sp.cctAll=(rgb?rgb+' + ':'')+(tun?'Tunable ':'')+U.map(k=>k+'K').join(rng?' to ':' and ')}
+  const cr=T.match(/([+]?)\s*(\d{2})\s*([+]?)\s*cri|cri\s*:?\s*([+]?)(\d{2})([+]?)/i)||full.match(/([+]?)\s*(\d{2})\s*([+]?)\s*cri|cri\s*:?\s*([+]?)(\d{2})([+]?)/i);
+  if(cr){sp.cri=+(cr[2]||cr[5]);sp.criPlus=!!(cr[1]||cr[3]||cr[4]||cr[6])}
+  const wi=s.headers.findIndex(h=>/watt/i.test(h)&&!/unit|total/i.test(h)),wc=(wi>=0?row.cells[wi]||'':'').replace(/\s+/g,' ').trim(),wu=s.headers.findIndex(h=>/watt.*unit/i.test(h)),W=(wc||(wi<0?full.replace(/\s+/g,' '):'')).match(/(\d+(?:\.\d+)?)\s*(?:w\b|watts?\b|w(?=\/))\s*(?:(?:\/|per)\s*(sq\.?\s*\/?\s*(?:ft|foot)|ft|lf|foot))?/i)||wc.match(/^(\d+(?:\.\d+)?)$/);
+  if(W){sp.watts=+W[1];sp.wU=/sq/i.test(W[2]||'')?'/sq ft':W[2]||wu>=0&&/lft|lf|ft/i.test(row.cells[wu]||'')?'/ft':'';sp.wPerFt=sp.wU=='/ft';if(wc.replace(W[0],'').replace(/[\s.]/g,''))sp.wAll=wc}
+}
 // a catalog string: dashes between parts, or a run like SIN1440470 / ELK2130D, and not a sentence or product name
 const isCode=l=>!/[a-z]{3,}\s+[a-z]{3,}/.test(l)&&l.split(/\s+/).filter(w=>/^[A-Za-z]{3,}$/.test(w)&&!/^(LENGTH|PER|PLAN|FINISH|DWG|VOLTAGE|COLOR|MOUNTING|WATTAGE|AS|REQ)$/i.test(w)).length<=1&&(/[A-Z0-9]-[A-Z0-9]/i.test(l)||/\b[A-Z]{1,6}\d{2,}[A-Z0-9]*\b/.test(l));
+const PRICE=/\$\s?\d|\b(price|pricing|cost|fee|total|quoted?)\b/i,NOTE=/^\*|^(fixture types? marked|see |specification by|final spec|manufacturer (quoted|confirmed)|power and mounting|tegan to|finish:|glass:|diffuser:|hardware:|metal structure:|stoneware finish)/i,COMP=/housing|module|trim|driver|lens|diffus|louver|kit|mount|power|accessor|engine|frame|channel|canopy|bulb|lamp|control|suppl|cable|bracket|clip|cap|option|connector|assembly|flange|enclosure/i;
+// "NLS- 3.030 -Power" is one code written with stray spaces; "BEAM 2 - RECESSED" is a name
+const tight=l=>l.replace(/(\S)-\s+(?=\S)/g,'$1-').replace(/\s+-(?=\S)/g,'-');
+const joints=l=>(tight(l).match(/[A-Za-z0-9)"']-+(?=[A-Za-z0-9(])/g)||[]).length;
+const sentence=l=>/[a-z]{2,}\s+[a-z]{2,}\s+[a-z]{2,}/.test(l)&&joints(l)<3||/@|\bdated\b/.test(l);
+function isPart(l,named){ // named: the value after a LABEL:, so one plain token with a digit is enough
+  if(named&&/^(?=.*\d)[A-Z0-9][A-Z0-9.+_\/-]{2,}$/.test(l.trim())&&!/^[\d.]+\s?(W|V|K|A|LM)?$/.test(l.trim()))return true;
+  l=l.trim();if(!l||PRICE.test(l)||NOTE.test(l)||/^"[^"]*"$/.test(l)||sentence(l))return false;
+  if(/^[\d.\s/x"'’LWH]+$/.test(l)&&/["'x]/.test(l))return false; // a size
+  if(/,/.test(l)&&/\d/.test(l)&&l.split(/,\s*/).every(x=>/^[A-Z0-9-]{4,}$/.test(x)))return true;
+  return joints(l)>=2&&/[A-Z0-9]{2}/.test(l)||/^(?=.*[A-Z])(?=.*\d.*\d)[A-Z0-9][A-Z0-9.]{5,}$/.test(l)||isCode(tight(l))||/^\d{2,}[.\-\/]\w+(?:[.\-\/]\w+)*(\s*[(,].*)?$/.test(l)||/^\d{2}\.[A-Z]/.test(l)||/^[A-Z]{2,}\d{2,}[A-Z0-9]*\.?(\s*\(.*\))?$/.test(l)||/^[A-Z]{6,}\s\([A-Z ]+\)$/.test(l)||/^[A-Z0-9]+(?:\.[A-Z0-9]+){2,}$/.test(l)||/^\d{4,}( \d{3,}[A-Z]*)?$/.test(l);
+}
+// "LABEL: CODE". The label may itself hold a colon (LEVEL 1: ENCLOSURE: RED-..) and so may the code (RPD:01-..)
+function label(l){
+  const at=[...l.matchAll(/:\s+/g)].map(m=>[m.index,m[0].length]).reverse(),x=l.indexOf(':');if(!at.length&&x>0)at.push([x,1]);
+  for(const [i,n] of at){const a=l.slice(0,i).trim(),b=l.slice(i+n).trim();if(a&&b&&joints(a)<2&&!/^https?$/i.test(a)&&!NOTE.test(l)&&!PRICE.test(b)&&isPart(b.replace(/^\(\d+\)\s*/,''),true))return [a,b]}
+  return null}
+const qtyOf=x=>{const m=x.match(/^\((\d+)\)\s*(.+)$/);return m?[+m[1],m[2]]:[0,x]};
 function mfrCell(t,codesOnly){
-  t=String(t);
+  t=String(t).replace(/[“”]/g,'"');
   // the same cell flattened to one line (copied from Excel or a PDF): put the breaks back at "Series", + and LABEL:
-  if(!/\n/.test(t))t=t.replace(/\s+("[^"]+")\s*/g,'\n$1\n').replace(/\s+\+\s+/g,'\n').replace(/\s+([A-Z][A-Z \/&]{2,40}:\s)/g,'\n$1');
-  const L=t.replace(/[“”]/g,'"').split('\n').map(x=>x.trim()).filter(x=>x&&x!='+'),out={maker:'',series:'',parts:[],rep:'',other:[]};
-  for(const l of L){
-    const rp=l.match(/^rep(?:resentative)?\s*[:\-]\s*(.+)/i);if(rp){out.rep=rp[1];continue}
-    if(!out.maker&&!codesOnly){out.maker=l.replace(/^"|"$/g,'');continue}
-    const q=l.match(/^"(.+?)"?$/);if(q&&!out.series&&!out.parts.length){out.series=q[1];continue}
-    const lp=out.parts[out.parts.length-1];
-    if(lp&&(/-$/.test(lp.code)||/^-/.test(l))&&!/^\+/.test(l)&&!/^[A-Za-z0-9 ()\/]{2,40}:\s/.test(l)){lp.code+=l;continue} // a code wrapped onto the next line
-    const m=l.replace(/^\+\s*/,'').match(/^([A-Z0-9][A-Za-z0-9 \/&().-]{1,40}?)\s*:\s*(.+)$/);
-    if(m&&(/[A-Z0-9]-|\d/.test(m[2])||/^[A-Z]{2,}$/.test(m[2].trim())&&/housing|module|trim|driver|lens|diffus|louver|kit|mount|power|accessor|engine|frame|part|model|cat/i.test(m[1])))out.parts.push({part:m[1].trim(),code:m[2].trim()});
-    else if(isCode(l.replace(/^\+\s*/,'')))out.parts.push({part:'',code:l.replace(/^\+\s*/,'')});
-    else if(!out.series&&!out.parts.length)out.series=l;
-    else out.other.push(l); // not a part number: kept and shown, never dropped
-  }
-  out.parts.forEach(x=>x.code=x.code.replace(/-\s+/g,'-').replace(/\s+-/g,'-'));
-  if(out.maker===out.maker.toUpperCase())out.maker=out.maker.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).replace(/\b(Qtl|Kkdc|Rab|Rbw|Usai|Lvx|Gvo)\b/g,w=>w.toUpperCase()).replace(/\bI2\b/,'i2');
+  if(!/\n/.test(t))t=t.replace(/\s+("[^"]+")(?!\s*")\s*/g,'\n$1\n').replace(/\s+\+\s+/g,'\n+\n').replace(/\s+([A-Z][A-Z \/&]{2,40}:\s)/g,'\n$1');
+  const out={maker:'',series:'',parts:[],rep:'',other:[]},I=[];let brk=false;
+  for(let l of t.split('\n').map(x=>x.trim())){if(!l)continue;if(l=='+'){brk=true;continue}
+    if(/^\+/.test(l)){brk=true;l=l.slice(1).trim()}
+    let after=false;if(/[^+]\+$/.test(l)){after=true;l=l.slice(0,-1).trim()}
+    I.push({l,brk});brk=after}
+  const name=x=>{x=x.replace(/"\s*\+\s*"/g,' + ').trim();return /^["']/.test(x)?x.replace(/^["']+|["']+$/g,'').trim():x},quoted=l=>/^["'].*"$/.test(l)&&!isPart(l.slice(1).replace(/"$/,''));
+  let mk='',sr='',pend='',last=null; // last: the code line that may still wrap onto the next line
+  const add=(part,raw,o)=>{const [q,c0]=qtyOf(raw),[q2,p2]=qtyOf(part);let c=tight(c0).replace(/^"(?=[^"]*$)/,'');
+    const sn=c.match(/^(.*?)\s*-?\s*Sp(?:ecial)? Note:\s*(.+)$/i);if(sn){c=sn[1];out.other.push('Special note: '+sn[2])}
+    const L=c.split(/,\s*/);if(L.length>1&&L.every(x=>/^[A-Z0-9-]{4,}$/.test(x)))L.forEach(x=>out.parts.push({part:p2,code:x}));
+    else out.parts.push({part:p2,code:c,...(q||q2?{qty:q||q2}:{}),...(mk&&mk!=out.maker?{maker:mk,series:sr}:{}),...o});last=out.parts[out.parts.length-1]};
+  for(let i=0;i<I.length;i++){
+    const {l,brk:B}=I[i],nx=I[i+1]?.l||'',rp=l.match(/^rep(?:resentative)?\s*[:\-]\s*(.+)/i);
+    if(rp){out.rep=rp[1];last=null;continue}
+    if(/^\S+@\S+$/.test(l)){out.rep=(out.rep?out.rep+', ':'')+l;continue}
+    if(!out.maker&&!codesOnly&&!out.parts.length){
+      if(/^[-_]+$/.test(l))continue;
+      const lb0=label(l);if(lb0&&out.other.length){add(lb0[0],lb0[1]);continue}
+      if(NOTE.test(l)||/^equal alternate by$/i.test(l)||/^[a-z]{3}/.test(l)||l.split(/\s+/).length>6&&/[a-z]/.test(l)){out.other.push(l);continue}
+      const m=l.replace(/^custom by\s+/i,'').match(/^([^"]+?)\s+"([^"]+)"$/);
+      if(m){out.maker=m[1];sr=out.series=m[2]}else out.maker=name(l.replace(/^custom by\s+/i,''));mk=out.maker;continue}
+    if(quoted(l)){last=null;if(!out.series&&!out.parts.length)sr=out.series=name(l);else if(mk!=out.maker||pend)sr=name(l);else out.other.push(l);continue}
+    // another maker inside the same cell (a bulb, an alternate): NAME, then "Series" or BULB: "Series"
+    if(!/\d|:/.test(l)&&l.split(/\s+/).length<=4&&(/^"/.test(nx)||/:\s*"[^"]+"$/.test(nx))&&(out.series||out.parts.length)){mk=l;sr='';pend='';last=null;continue}
+    const ql=l.match(/^([^:"]{2,40}):\s*"([^"]+)"$/);if(ql){pend=ql[1];sr=ql[2];last=null;continue}
+    const lb=label(l);if(lb){add(lb[0],lb[1]);pend='';continue}
+    // a code that runs over the end of the line
+    const same=last&&last.code&&tight(l).split(/[-\s]/)[0].length>1&&tight(l).split(/[-\s]/)[0]==last.code.split(/[-\s]/)[0];
+    if(last&&last.code&&!B&&!same&&!NOTE.test(l)&&!PRICE.test(l)&&!sentence(l)&&!/^[A-Za-z][A-Za-z ]{2,40}:$/.test(l)&&(/-$/.test(last.code)||/^-/.test(l)||joints(last.code)>=3)){last.code+=(/-$/.test(last.code)||/^-/.test(l)?'':' ')+tight(l);last.code=tight(last.code);continue}
+    if(!B&&!out.series&&!out.parts.length&&joints(l)<2&&!/\d/.test(l)&&!codesOnly&&!PRICE.test(l)&&!/pricing/i.test(l)&&!NOTE.test(l)&&!/:/.test(l)){sr=out.series=name(l);continue}
+    if(isPart(l)||isPart(qtyOf(l)[1])){add(pend,l);pend='';continue}
+    last=null;
+    if(!out.series&&!out.parts.length&&!codesOnly&&!B&&!PRICE.test(l)&&!NOTE.test(l)&&!/:/.test(l)){sr=out.series=name(l);continue}
+    const lt=l.match(/^([^:$]{3,60}):\s*(.*)$/);
+    if((B||lt)&&!PRICE.test(l)&&!NOTE.test(l)&&!sentence(l)&&COMP.test(lt?lt[1]:l)){
+      if(!lt&&!nx.includes(':')&&isPart(nx)&&!I[i+1].brk){pend=l;continue} // a name line right above its code
+      out.parts.push({part:lt?lt[1]:l,code:'',note:lt?lt[2]:''});continue} // called for, but no part number on the schedule
+    out.other.push(l)}
+  out.parts.forEach(x=>x.code=x.code.replace(/-\s+/g,'-').replace(/\s+-/g,'-').trim());
+  if(out.maker===out.maker.toUpperCase())out.maker=/^\S{1,3}$/.test(out.maker)?out.maker:out.maker.toLowerCase().replace(/(^|[\s&-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Qtl|Kkdc|Rab|Rbw|Usai|Lvx|Gvo|Ilp|Lzf|Dmf|Lli|Mp|Btd|B-Td)\b/g,w=>w.toUpperCase()).replace(/\bI2\b/,'i2');
   return out;
 }
 const brandIs=(spec,f)=>{const n=norm(spec);return [f.mfr,f.parent].some(b=>{const m=norm(b),c=m.replace(/lighting|architectural|solutions|group|brands/g,'');return m&&(n.startsWith(m)||m.startsWith(n)||c.length>2&&n.startsWith(c))})};
@@ -458,6 +540,7 @@ const volts=v=>v=='UNV'?['120','277','UNV']:[v];
 function rankAll(sp){
   if(sp.flags.byOwner||sp.flags.omit)return [];
   return LIB.map(f=>{
+    if(f.learned)return null; // known only from a schedule: listed in the archive, still sourced
     const cc=String(sp.cat||'').toUpperCase().replace(/\s+/g,''),pc=String(f.code||'').toUpperCase().replace(/\s+/g,''),bm=sp.specMfr&&brandIs(sp.specMfr,f);
     const hit=(c,p)=>p&&c.startsWith(p)&&!/[A-Z]/.test(c[p.length]||'')&&(p.length>=4||bm);
     const codes=[cc,...(sp.parts||[]).map(x=>String(x.code).toUpperCase().replace(/\s+/g,''))],pre=[pc,...(f.prefixes||[]).map(x=>String(x).toUpperCase())];
@@ -497,7 +580,7 @@ const OPTL={cct:'Color temperature',lumens:'Lumens',cri:'CRI',finish:'Finish / c
 const FIN={WH:'White',WHT:'White',MW:'Matte white',BK:'Black',BLK:'Black',MB:'Matte black',DDB:'Dark bronze',DBZ:'Dark bronze',DBLXD:'Dark bronze textured',BZ:'Bronze',SV:'Silver',SA:'Satin aluminum',AL:'Aluminum',GRY:'Gray',GY:'Gray',BN:'Brushed nickel',CUSTOM:'Custom color',CC:'Custom color'};
 const GEN=[
  ['cct',/^(\d{2})\/(\d{1,3})$/,m=>[`${m[1]}00K`,`${(+m[2]*100).toLocaleString()} lm`],['cct','lumens']],
- ['cri',/^([89])(2[7-9]|[3-6]\d)$/,m=>`${m[1]}0 CRI, ${m[2]}00K`,['cri','cct']],
+ ['cri',/^([89])(22|27|30|35|40|50|57|65)$/,m=>`${m[1]}0 CRI, ${m[2]}00K`,['cri','cct']],
  ['cct',/^(\d{2})K$/,m=>m[1]+'00K'],['cct',/^(\d{4})K$/,m=>+m[1]>=1800&&+m[1]<=6500?m[1]+'K':null],
  ['lumens',/^(\d{1,3})L$/,m=>(+m[1]*100).toLocaleString()+' lm'],['lumens',/^(\d{3,5})LM$/,m=>(+m[1]).toLocaleString()+' lm'],
  ['lumens',/^(\d{2,4})(LMF|LF|LM\/FT|LPF)$/,m=>m[1]+' lm/ft'],
@@ -513,6 +596,7 @@ const GEN=[
  ['control',/^(PC|PE\d?|PIR\w*|OCC|MS\w*|SBGR|DCR|NX\w*|WIR\w*)$/,m=>({PC:'Photocell',PE:'Photocell'})[m[1]]||'Sensor / control ('+m[1]+')'],
  ['accessory',/^(WG|WL|WET|IC|NIC|CP|SF|DF|GLD|RFD|IP\d\d)$/,m=>({WG:'Wire guard',WL:'Wet location',WET:'Wet location',IC:'IC rated',NIC:'Non-IC',CP:'Chicago plenum',SF:'Single fuse',DF:'Double fuse',GLD:'Gold'})[m[1]]||m[1]]
 ];
+const OPEN=/^(LENGTHS?|FINISH|BATTERYY?|OTHER|OPTIONS?|MOUNTING|MOUNT|VOLTAGE|CIRCUITS?|FEED|POWER|WIRE|SENSORS?|CONTROLS?|EMERGENCY|ACCESSORY|ACCESSORIES|COLOR|TRIM|KIT|BEVEL|FLANGE|CEILING|COLLAR|CONNECTION|CONNECTOR|DRIVER|WIRING|PER|DWG|PLAN|DRAWINGS?|INPUT|OUTPUT|IN|OUT|END|CAPS?|ENDCAPS|HOUSING|ASSEMBLY|DIRECTION|SHAPE|RADIUS|RADII|ANGLES?|GEOMETRY|RAIL|REMOTE|ELECTRICAL|SECTIONS|LUMINAIRE|POWERFEED|BEZEL|LENS|OPTIC|MEDIA|BAFFLE|OUTER|WATTAGE|PATTERN|SPECIFICATIONS|CABLE|TYPE|SIZE|CORD|FIXTURE|BLIND|COVE|SINGLE)$/i;
 const ADDER={em:1,control:1,length:1};
 function splitCat(cat,f){
   let rest=String(cat||'').toUpperCase().trim(),pre='';
@@ -527,10 +611,12 @@ function decode(cat,f){
     let hit=null;const gc=G&&G.g.codes&&G.g.codes[t];if(gc){out.push({t,key:gc[0],label:OPTL[gc[0]]||'Option',val:gc[1],watts:gc[2]||0,at:gc[3]||null,adder:false,src:'maker\'s product page'});continue}
     for(const o of (f&&f.options)||[]){const c=o.codes||{},k=Object.keys(c).find(x=>x.toUpperCase()==t);if(k){hit={t,key:o.key||'other',label:o.label||OPTL[o.key]||'Option',val:c[k],adder:!!o.adder,src:'ordering guide'};break}}
     if(!hit)for(const [key,re,fn,keys] of GEN){const m=t.match(re);if(!m)continue;const v=fn(m);if(v==null)continue;hit={t,key,label:keys?keys.map(k=>OPTL[k]).join(' + '):OPTL[key],val:Array.isArray(v)?v.join(', '):v,adder:!!ADDER[key]||key=='finish'&&/custom|ral/i.test(v)||key=='driver'&&/1%/.test(v)||key=='cri'&&/^9/.test(v),src:'common code'};break}
+    if(!hit&&OPEN.test(t))hit={t,key:'open',label:'Left open',val:'to be chosen',adder:false,src:'an option the schedule leaves open'};
     out.push(hit||{t,key:'unknown',label:'Not decoded',val:'',src:''});
   }
   return {pre,preName:G?G.g.name:'',segs:out};
 }
+const s_k=sp=>/(^|-)27(K|H|D|-|$)/.test((sp.parts||[]).map(x=>x.code).join('-'));
 function readOrder(l){
   const sp=l.sp,x=l.m.find(y=>y.bod),f=x?.f||(l.pick?.x?.f&&l.pick.x.f.mfr&&brandIs(sp.specMfr||'',l.pick.x.f)?l.pick.x.f:null);
   const brandF=sp.specMfr?LIB.find(g=>brandIs(sp.specMfr,g)):x?.f;
@@ -559,11 +645,16 @@ function readOrder(l){
   // conflicts between the catalog string and the schedule's own columns
   const conf=[];
   for(const g of d.segs){
-    if(/cct/.test(g.key)||/K\b/.test(g.val)){const k=(g.val.match(/(\d{4})K/)||[])[1];if(k&&sp.cct&&+k!=sp.cct)conf.push(`Catalog says ${k}K, schedule says ${sp.cct}K`)}
-    if(/lm\b/.test(g.val)&&!/ft/.test(g.val)&&sp.lm&&!sp.perFt){const v=num((g.val.match(/([\d,]+) lm/)||['',''])[1]);if(v&&Math.abs(v-sp.lm)/sp.lm>.15)conf.push(`Catalog says ${v.toLocaleString()} lm, schedule says ${sp.lm.toLocaleString()} lm`)}
+    if(/cct/.test(g.key)||/K\b/.test(g.val)){const k=(g.val.match(/(\d{4})K/)||[])[1];if(k&&sp.cct&&+k!=sp.cct&&!(sp.ccts||[]).includes(+k))conf.push(`Catalog says ${k}K, schedule says ${sp.cct}K`)}
+    if(/lm\b/.test(g.val)&&!/ft/.test(g.val)&&sp.lm&&!sp.perFt){const v=num((g.val.match(/([\d,]+) lm/)||['',''])[1]);if(v&&Math.abs(v-sp.lm)/sp.lm>.15&&!(/^up to/i.test(g.val)&&sp.lm<=v))conf.push(`Catalog says ${v.toLocaleString()} lm, schedule says ${sp.lm.toLocaleString()} lm`)}
   }
-  const gw=d.segs.find(g=>g.watts);if(gw&&sp.watts&&!sp.wPerFt&&sp.watts<gw.watts*.9)conf.push(`Module ${gw.t} is up to ${gw.watts}W as standard, schedule says ${sp.watts}W${d.segs.some(g=>g.t=='MOD')||/modif/i.test(sp.desc)?' (modified). Factory to confirm the modified output and part number':'. Factory to confirm'}`);
+  const gw=d.segs.find(g=>g.watts);const mod=d.segs.some(g=>g.t=='MOD')||/modif/i.test(sp.desc||'');if(gw&&sp.watts&&!sp.wPerFt&&sp.watts<gw.watts*.9&&(mod||!(gw.at||[]).some(z=>z[0]==sp.watts)))conf.push(`Module ${gw.t} is up to ${gw.watts}W as standard, schedule says ${sp.watts}W${d.segs.some(g=>g.t=='MOD')||/modif/i.test(sp.desc)?' (modified). Factory to confirm the modified output and part number':'. Factory to confirm'}`);
   if(gw&&gw.at&&sp.watts&&sp.lm&&sp.cct){const a=gw.at.find(z=>z[0]==sp.watts&&z[1]==sp.cct);if(a&&a[2]<sp.lm*.9)conf.push(`Factory sheet lists ${a[2].toLocaleString()} lm for module ${gw.t} at ${a[0]}W and ${a[1]}K, schedule asks for ${sp.lm.toLocaleString()} lm`)}
+  {const cc=(sp.parts||[]).filter(x=>!/housing|trim|driver|mount|channel|clip/i.test(x.part)&&!/^E2LK|^E-3CKT/i.test(x.code)).flatMap(x=>x.code.toUpperCase().split(/[-\s_]+/)).map(t=>(t.match(/^(22|27|30|35)(K|H|D|KH|KS|K\d?)?$/)||t.match(/^(?:9|8)(27|30|35|40)$/)||[])[1]).filter(Boolean).map(x=>x*100),L=sp.ccts||[];
+    if(L.length&&cc.length&&!cc.some(k=>L.includes(k))&&!conf.some(x=>/^Catalog says \d+K/.test(x))&&!d.guide&&!String(sp.desc).match(new RegExp('\\b'+cc[0]+'\\s?K')))conf.push(`Part number appears to carry ${[...new Set(cc)].map(k=>k+'K').join(' and ')}, the light source column says ${L.map(k=>k+'K').join(' and ')}. Ask the architect`)}
+  {const dk=[...String(sp.desc||'').replace(/\$[\d.,k ]+/gi,'').matchAll(/\b(\d{4})\s?K\b/gi)].map(m=>+m[1]).filter(k=>k>=1800&&k<=6500),L=sp.ccts||[];
+    if(L.length&&dk.length&&!dk.some(k=>L.includes(k)))conf.push(`The schedule disagrees with itself: the light source column says ${L.map(k=>k+'K').join(' and ')}, the description says ${dk[0]}K${new RegExp('(^|-)'+dk[0]/100+'(K|H|-|$)').test((sp.parts||[]).map(x=>x.code).join('-'))?', and so does the part number':''}. Ask the architect`);
+    else if(L.length&&/(^|[-\s])K\d?$/.test(sp.tag)&&!L.includes(2700)&&s_k(sp))conf.push(`Type ${sp.tag} looks like a 2700K type, the light source column says ${L.map(k=>k+'K').join(' and ')}. Ask the architect`)}
   for(const m of d.missing||[])conf.push(`Required option not written: ${m}`);
   for(const it of d.items||[])conf.push(`The ${it} is ordered as a separate catalog number and is not in this one`);
   if(sp.finish&&!d.segs.some(g=>g.key=='finish'))conf.push(`Finish "${sp.finish}" is in the description but not in the catalog number`);
@@ -571,11 +662,11 @@ function readOrder(l){
   return {s1,s2,d,comp,conf,drivers,unk:d.segs.filter(g=>g.key=='unknown').length};
 }
 const segHtml=(q)=>`${q.pre?`<span class="sg pre"><code>${esc(q.pre)}</code><small>${esc(q.preName||'Family')}</small></span>`:''}${q.segs.map(g=>`<span class="sg ${g.key=='unknown'?'unk':''} ${g.adder?'add':''}" title="${esc(g.src)}"><code>${esc(g.t)}</code><small>${esc(g.key=='unknown'?'? check ordering guide':g.label)}</small>${g.val?esc(g.val):''}</span>`).join('')}`;
-const lmText=sp=>sp.lm?sp.lm.toLocaleString()+(sp.perFt?' lm/ft':' lm'):'';
+const lmText=sp=>sp.lm?sp.lmAll||sp.lm.toLocaleString()+(sp.lmU||(sp.perFt?' lm/ft':' lm')):'';
 // the component that makes the light carries the schedule's lumens
 function lightPart(P){if(P.length<2)return 0;const i=P.findIndex(q=>/module|engine|lamp|light source|\bled\b|tape/i.test(q.part)&&!/housing|trim|driver|supply/i.test(q.part));return i<0?P.findIndex(q=>/fixture|luminaire/i.test(q.part)):i}
 function vParts(sp,o){const li=lightPart(o.comp);
-  return `<div class="parts">${o.comp.map((q,i)=>`<div class="part"><div class="ph"><span>${q.part?`<small>${esc(q.part)}</small>`:''}<code>${esc(q.code)}</code></span>${i==li||li<0&&!i?`<span><small>Lumens</small><b>${esc(lmText(sp)||'Not given')}</b></span>`:''}<span class="cut"><small>&nbsp;</small>${cutHtml(sp,q)}</span></div><div class="segs">${segHtml(q)}</div></div>`).join('')}</div>`}
+  return `<div class="parts">${o.comp.map((q,i)=>`<div class="part"><div class="ph"><span>${q.part?`<small>${esc(q.part)}</small>`:''}${q.maker?`<small>${esc(q.maker+(q.series?' · '+q.series:''))}</small>`:''}${q.qty?'('+q.qty+') ':''}<code>${esc(q.code)}</code></span>${i==li||li<0&&!i?`<span><small>Lumens</small><b>${esc(lmText(sp)||'Not given')}</b></span>`:''}<span class="cut"><small>&nbsp;</small>${cutHtml(sp,q)}</span></div><div class="segs">${segHtml(q)}</div></div>`).join('')}${(sp.tbd||[]).map(q=>`<div class="part"><small>${esc(q.part)}</small>${q.note?esc(q.note)+', ':''}no part number on the schedule</div>`).join('')}</div>`}
 /* ---------- cut sheets: one per part number, found automatically ----------
    Order: found before (shared list in the Register) > the archive's part guide > the maker's family sheet in the archive > web search.
    The web search and the shared list live in a Make workflow; its address is typed once per browser and is never in this repository. */
@@ -583,11 +674,12 @@ let HOOK='',CS={},csMsg='',csBusy=false;try{HOOK=localStorage.getItem('lbd1hook'
 const mk1=m=>norm(String(m||'').split(/\s+/)[0]);
 // the part of a number that names the product, before its options: E2LK-35-ICAD > E2LK35, ELK-19-30D-X > ELK19, ELK2818-W > ELK2818
 function csRoot(code){const t=String(code||'').toUpperCase().split(/[\s\-_,\/]+/).filter(Boolean);let o=t.shift()||'';if(o.length<5&&t.length)o+=t.shift();return norm(o)}
-const csKey=(sp,q)=>mk1(sp.mfr)+':'+csRoot(q.code);
+const csKey=(sp,q)=>mk1(q.maker||sp.mfr)+':'+csRoot(q.code);
 const serW=x=>norm(String(x||'').toLowerCase().replace(/\b(the|system|series|collection)\b|[^a-z0-9 ]/g,''));
 const isUrl=u=>/^https?:\/\//i.test(u||'');
 function cutFor(sp,q){
   const m=CS[csKey(sp,q)];if(m&&isUrl(m.url))return {url:m.url,title:m.title,conf:m.conf};
+  if(q.maker)sp={mfr:q.maker,series:q.series};
   const mine=sp.mfr?LIB.filter(f=>brandIs(sp.mfr,f)):[],c=String(q.code).toUpperCase().replace(/[^A-Z0-9]/g,'');
   for(const f of mine){const G=guideFor(q.code,f);if(G&&isUrl(G.g.cutsheet))return {url:G.g.cutsheet,title:G.g.name,conf:'exact'}}
   const w=mine.filter(f=>isUrl(f.url)),pre=w.filter(f=>String(f.code).toUpperCase().split(/\s*\/\s*/).some(x=>{x=x.replace(/[^A-Z0-9]/g,'');return x.length>=4&&c.startsWith(x)}));
@@ -597,7 +689,7 @@ function cutFor(sp,q){
 }
 function cutHtml(sp,q){const c=cutFor(sp,q);
   if(c&&c.url)return `<a href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.title||'')}">${c.conf=='exact'?'Cut sheet':'Family cut sheet, confirm'}</a>`;
-  return `<a href="${srch([sp.mfr,q.code,'spec sheet pdf'].join(' '))}" target="_blank" rel="noopener">${c?'No cut sheet found, search':csBusy?'Finding cut sheet':'Search for cut sheet'}</a>`}
+  return `<a href="${srch([q.maker||sp.mfr,q.code,'spec sheet pdf'].join(' '))}" target="_blank" rel="noopener">${c?'No cut sheet found, search':csBusy?'Finding cut sheet':'Search for cut sheet'}</a>`}
 const hook=async o=>{const x=await fetch(HOOK,{method:'POST',credentials:'omit',body:new URLSearchParams(o)});if(!x.ok)throw new Error('finder answered '+x.status);return x.text()};
 const csSave=()=>{try{localStorage.setItem('lbd1cs',JSON.stringify(CS))}catch(e){}};
 function csPick(text,sp,root){ // best result: the maker's own sheet that names this part
@@ -614,10 +706,10 @@ async function csRun(s){
     const todo={},old=Date.now()-30*864e5;
     for(const l of lines(s)){const sp=l.sp;if(sp.flags.omit||sp.flags.byOwner||!sp.mfr)continue;for(const q of sp.parts||[]){const k=csKey(sp,q),c=cutFor(sp,q);if(csRoot(q.code).length<3||c&&c.url||CS[k]&&CS[k].none&&Date.parse(CS[k].at)>old)continue;todo[k]=todo[k]||{sp,q}}}
     const K=Object.keys(todo);csMsg=K.length?`Finding ${K.length} cut sheet${K.length==1?'':'s'}`:'';render();
-    for(const k of K.slice(0,40)){const {sp,q}=todo[k],root=csRoot(q.code),t=await hook({action:'find',q:[sp.mfr,root.toUpperCase(),serW(sp.series)?sp.series:'',q.part||'','spec sheet pdf'].filter(Boolean).join(' ')});
+    for(const k of K.slice(0,40)){const {sp,q}=todo[k],root=csRoot(q.code),t=await hook({action:'find',q:[q.maker||sp.mfr,root.toUpperCase(),serW(q.maker?q.series:sp.series)?(q.maker?q.series:sp.series):'',q.part||'','spec sheet pdf'].filter(Boolean).join(' ')});
       if(!/^RESULTS/.test(t)){csMsg='Web search limit reached for this month. The rest will be found when it resets.';break}
-      const b=csPick(t,sp,root),rec={k,...(b||{none:1}),at:new Date().toISOString().slice(0,10)};CS[k]=rec;csSave();n++;if(b)found++;
-      await hook({action:'sheet',rows:JSON.stringify({values:[[sp.mfr,sp.series||'',root.toUpperCase(),b?b.url:'',b?b.title:'',JSON.stringify(rec),b?b.conf:'not found',rec.at]]})})}
+      const b=csPick(t,q.maker?{mfr:q.maker,series:q.series}:sp,root),rec={k,...(b||{none:1}),at:new Date().toISOString().slice(0,10)};CS[k]=rec;csSave();n++;if(b)found++;
+      await hook({action:'sheet',rows:JSON.stringify({values:[[q.maker||sp.mfr,(q.maker?q.series:sp.series)||'',root.toUpperCase(),b?b.url:'',b?b.title:'',JSON.stringify(rec),b?b.conf:'not found',rec.at]]})})}
     await partsSave(s);
     if(!/limit/.test(csMsg))csMsg=(n?`${found} of ${n} new cut sheets found. `:'')+(K.length>40?`${K.length-40} more next time this project opens. `:'');
   }catch(e){csMsg='Cut sheet finder not reached: '+(e.message||'no answer')}
@@ -626,9 +718,10 @@ async function csRun(s){
 // every part number, with its whole schedule row, saved once per schedule to the Register (tab Fixture_Parts)
 async function partsSave(s){
   const V=[],at=new Date().toISOString();
-  for(const l of lines(s)){const sp=l.sp,o=readOrder(l),C=o.comp.length?o.comp:[{part:'',code:'',segs:[]}],li=Math.max(0,lightPart(C)),col=re=>(sp.cols||[]).filter(x=>re.test(x[0])).map(x=>x[1]).join('\n');
-    C.forEach((c,i)=>{const L=i==li,cu=c.code&&cutFor(sp,c);V.push([s.project,sp.tag,sp.mfr||'',sp.series||'',c.part||'',c.code,(i+1)+' of '+C.length,L&&sp.lm||'',L&&sp.perFt?'yes':'',L&&sp.cct||'',L&&sp.cri||'',L&&sp.watts||'',c.segs.map(g=>g.t+' = '+(g.val||'not decoded')).join('; '),sp.desc||'',col(/volt/i),col(/power|driver|supply/i),col(/lamp|source/i),col(/location|room|area/i),sp.notes||'',JSON.stringify(Object.fromEntries(sp.cols||[])),cu&&cu.url||'',at].map(v=>String(v)))})}
-  const sig=V.map(r=>r.slice(0,-2).join('|')).join('\n');let h=5381;for(let i=0;i<sig.length;i++)h=(h*33^sig.charCodeAt(i))>>>0;
+  for(const l of lines(s)){const sp=l.sp,F=Object.fromEntries(fields(sp)),o=readOrder(l),C=o.comp.concat((sp.tbd||[]).map(q=>({...q,segs:[]}))),li=o.comp.length?Math.max(0,lightPart(o.comp)):0,col=re=>(sp.cols||[]).filter(x=>re.test(x[0])).map(x=>x[1]).join('\n');
+    if(!C.length)C.push({part:'',code:'',segs:[]});
+    C.forEach((c,i)=>{const L=i==li,cu=c.code&&cutFor(sp,c);V.push([s.project,sp.tag,c.maker||sp.mfr||'',(c.maker?c.series:sp.series)||'',(c.qty?'('+c.qty+') ':'')+(c.part||''),c.code||(sp.flags.omit?'':sp.flags.byOwner?'':C.length&&c.part?'NOT ON SCHEDULE'+(c.note?': '+c.note:''):'NO PART NUMBER'),(i+1)+' of '+C.length,F.Lumens,sp.perFt?'yes':'',F.CCT,F.CRI,F.Watts,c.segs.map(g=>g.t+' = '+(g.val||'not decoded')).join('; '),sp.desc||'',col(/volt/i),col(/power|driver|supply/i),col(/lamp|source/i),col(/location|room|area/i),sp.notes||'',JSON.stringify(Object.fromEntries(sp.cols||[])),cu&&cu.url||'',at,F.Dimming,F.Driver,F.Voltage,F.Mounting,F.Category,F.Beam,F.Finish,F['Location rating'],isFinite(sp.qty)?sp.qty:'',sp.flags.omit?'Not used on this project':sp.flags.byOwner?'By owner, not in bid':'In bid'].map(v=>String(v)))})}
+  const sig=V.map(r=>r.filter((_,i)=>i!=20&&i!=21).join('|')).join('\n');let h=5381;for(let i=0;i<sig.length;i++)h=(h*33^sig.charCodeAt(i))>>>0;
   st.ps=st.ps||{};if(!V.length||st.ps[s.project]==h)return;
   for(let i=0;i<V.length;i+=100)await hook({action:'parts',rows:JSON.stringify({values:V.slice(i,i+100)})});
   st.ps[s.project]=h;save();
@@ -637,7 +730,7 @@ function vCols(sp){return sp.cols&&sp.cols.length?`<details class="cols"><summar
 function vOrder(l){
   const o=readOrder(l),ic=c=>c=='ok'?'✓':c=='no'?'✗':'·';
   return `<ol class="ord"><li class="${o.s1[0]}"><b>Manufacturer</b> ${ic(o.s1[0])} ${esc(o.s1[1])}</li><li class="${o.s2[0]}"><b>Fixture</b> ${ic(o.s2[0])} ${esc(o.s2[1])}</li>
-  <li><b>Nomenclature</b>${o.d.guide?' <span class="raw">decoded with the ordering guide</span>':''}${o.comp.length?vParts(l.sp,o):' <span class="raw">No catalog number to decode</span>'}</li></ol>
+  <li><b>Nomenclature</b>${o.d.guide?' <span class="raw">decoded with the ordering guide</span>':''}${o.comp.length||(l.sp.tbd||[]).length?vParts(l.sp,o):' <span class="raw">No catalog number to decode</span>'}</li></ol>
   ${o.drivers.length?`<div class="raw"><b>Options that can change price:</b> ${esc(o.drivers.join(', '))}</div>`:''}${o.conf.map(c=>`<div class="cf">Check: ${esc(c)}</div>`).join('')}`;
 }
 // What the desk recommends for a fixture type, before anyone changes it
@@ -673,6 +766,19 @@ function lines(s){
     return {k,sp,m,a,state,sel,pick,qty,price,lead,basis,ocode,row:r};
   });
 }
+// The same fields for every fixture, in the same order. Never blank: a value, the schedule's own words, or "not on schedule"
+const nm=(k,v)=>(NOM.find(x=>x[0]==k&&x[1]==v)||[])[2]||'';
+function fields(sp){
+  const none=sp.noLight?'No light source on this item':'Not on schedule',t=x=>String(x||'').replace(/\s+/g,' ').trim(),ee=/per\s*e\.?\s*e/i.test(sp.voltText||'');
+  // what the maker's part guide says when the schedule leaves it to the E.E.
+  const gv=k=>{for(const q of sp.parts||[])for(const f of LIB)if(f.guide&&f.guide.length&&brandIs(sp.mfr||'',f)){const G=guideFor(q.code,f);if(G)for(const x of G.m.slice(2).filter(Boolean))if((G.g.codes||{})[x]&&G.g.codes[x][0]==k)return G.g.codes[x][1]}return ''};
+  const gd=sp.dimmable!='no'&&!sp.dim?gv('driver').replace(/ dimming$/,''):'',gvolt=!sp.volt?gv('voltage'):'';
+  const way=gd?gd+' (per part number)':sp.dimmable=='no'?'Non-dimming':sp.dim&&sp.dim!='none'?nm('dim',sp.dim)||sp.dim:sp.dimmable=='yes'?'Dimming, type per E.E.':'';
+  return [['Lumens',sp.lm?lmText(sp):sp.lmNote||none],['CCT',sp.cctAll||(sp.cct?sp.cct+'K':none)],['CRI',sp.cri?sp.cri+(sp.criPlus?'+':''):none],['Watts',sp.watts?sp.wAll||sp.watts+'W'+(sp.wU||''):/confirm/i.test((sp.cols||[]).filter(x=>/watt/i.test(x[0])).map(x=>x[1]).join())?'Maker to confirm':none],
+    ['Dimming',way||(sp.noLight?none:'Not on schedule')],['Driver',sp.drv?sp.drv[0].toUpperCase()+sp.drv.slice(1):t(sp.ps)&&!/^(-+|dimming|non.?dimming)$/i.test(t(sp.ps))?t(sp.ps):none],
+    ['Voltage',(sp.volt?nm('volt',sp.volt)||sp.volt:gvolt)+(ee?(sp.volt||gvolt?', E.E. to confirm':'Per E.E.'):'')||t(sp.voltText)||none],['Beam',sp.beam?sp.beam+'°':'Not on schedule'],['Finish',sp.finish?sp.finish[0].toUpperCase()+sp.finish.slice(1):'Not on schedule'],
+    ['Category',nm('category',sp.category)||'Other'],['Mounting',nm('mount',sp.mount)||'Not on schedule'],['Location rating',t((sp.cols||[]).filter(x=>/listing|rating/i.test(x[0])).map(x=>x[1]).join(' '))||(sp.flags.wet?'Wet or damp':'Not on schedule')]]}
+const fieldHtml=sp=>`<dl class="flds">${fields(sp).map(([k,v])=>`<div class="${/^(not on|no light|tbd|n\/a)/i.test(v)?'na':''}"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`+(sp.base?`<div class="raw">Fields not repeated on this row come from ${esc(sp.base)}</div>`:'');
 function tagList(sp){
   const t=[];if(sp.base)t.push(['','Same as '+sp.base]);
   for(const n of NOM){if(n[0]=='category'&&sp.category==n[1]||n[0]=='mount'&&sp.mount==n[1])t.push(['',n[2]])}
@@ -735,23 +841,23 @@ function selectFor(l){
 // Capture check: proves on every schedule that each part number and column landed somewhere, and lists what did not
 const codeTok=/[A-Z0-9]*\d[A-Z0-9]*(?:[-\/.][A-Z0-9]+)+|[A-Z]{1,6}\d{3,}[A-Z0-9]*|[A-Z]{2,}(?:-[A-Z0-9]+)+/gi;
 function audit(s){
-  const A={need:0,cut:0,types:0,parts:0,cols:s.headers.length,noPart:[],loose:[],missed:s.missed||[],dup:[]},seen={},tags={};
+  const A={tbd:0,need:0,cut:0,types:0,parts:0,cols:s.headers.length,noPart:[],loose:[],missed:s.missed||[],dup:[]},seen={},tags={};
   for(const r of s.rows){const sp=parse(s,r,seen);seen[sp.tag.toUpperCase()]=sp;A.types++;const t=sp.tag.toUpperCase();if(tags[t])A.dup.push(sp.tag);tags[t]=1;
     A.parts+=(sp.parts||[]).length;if(sp.flags.omit||sp.flags.byOwner)continue;for(const q of sp.parts||[]){const c=cutFor(sp,q);A.need++;if(c&&c.url)A.cut++}
     if(!(sp.parts||[]).length)A.noPart.push(sp.tag);
-    const have=norm((sp.parts||[]).map(x=>x.code).join(' '));
-    for(const w of String(sp.mfrRaw||'').match(codeTok)||[])if(/\d/.test(w)&&!have.includes(norm(w)))A.loose.push(sp.tag+': '+w)}
-  A.ok=!A.noPart.length&&!A.loose.length&&!A.dup.length;return A;
+    A.tbd+=(sp.tbd||[]).length;const have=norm((sp.parts||[]).map(x=>x.part+x.code+(x.series||'')).join(' ')+(sp.series||'')+(sp.tbd||[]).map(x=>x.part+x.note).join(' ')),txt=String(sp.mfrRaw||'').split('\n').filter(x=>!PRICE.test(x)&&!/^rep\b|@|\bL x\b/i.test(x.trim())).join('\n').replace(/\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}/g,'').replace(/(?<![-\w.])\d+[\d./ -]*\s?"/g,'');
+    for(const w of txt.match(codeTok)||[])if(/\d/.test(w)&&!have.includes(norm(w)))A.loose.push(sp.tag+': '+w)}
+  A.lost=A.missed.filter(x=>/^Row mark/.test(x)).map(x=>x.replace(/^Row mark:\s*/,''));A.missed=A.missed.filter(x=>!/^Row mark/.test(x));A.ok=!A.lost.length&&!A.loose.length&&!A.dup.length;return A;
 }
 function vAudit(s){if(!s.uploaded||!s.rows.length)return '';const A=audit(s),li=(h,a)=>a.length?`<li><b>${h}</b> ${esc(a.join(', '))}</li>`:'';
-  return `<div class="audit ${A.ok?'':'look'}"><b>Capture check${A.ok?': every part number captured':': look at these before bidding'}</b><div>${A.types} types, ${A.parts} part numbers, ${A.cols} columns kept. Cut sheets: ${A.cut} of ${A.need}${csBusy?', finding the rest now':''}.</div>${csMsg||!HOOK?`<div>${esc(csMsg||'Add the cut sheet finder address under Follow-up and clients to find the rest automatically.')}</div>`:''}
-  <ul>${li('No part number on the schedule:',A.noPart)}${li('Code in the manufacturer cell not read as a part number:',A.loose)}${li('Type mark used twice:',[...new Set(A.dup)])}</ul>
+  return `<div class="audit ${A.ok?'':'look'}"><b>Capture check${A.ok?': every part number captured':': look at these before bidding'}</b><div>${A.types} types, ${A.parts} part numbers${A.tbd?' plus '+A.tbd+' components called for without one':''}, ${A.cols} columns kept. Cut sheets: ${A.cut} of ${A.need}${csBusy?', finding the rest now':''}.</div>${csMsg||!HOOK?`<div>${esc(csMsg||'Add the cut sheet finder address under Follow-up and clients to find the rest automatically.')}</div>`:''}
+  <ul>${li('Text in the type column that did not become a row:',A.lost)}${li('Named by product only, the architect gives no part number:',A.noPart)}${li('Code in the manufacturer cell not read as a part number:',A.loose)}${li('Type mark used twice:',[...new Set(A.dup)])}</ul>
   ${A.missed.length?`<details class="cols"><summary>${A.missed.length} piece${A.missed.length==1?'':'s'} of text on the sheet outside the table</summary><ul>${A.missed.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}</div>`}
 function vTypes(s,L){const U=usual(s);
   return `${vDetails(s)}<div class="lede"><div><h2>${esc(s.title)}</h2><p>${esc(s.file)}${s.reader?', read by '+esc(s.reader):''}. Each line is read in order: manufacturer, then fixture, then every point of the catalog nomenclature (lumens, CCT, CRI, finish, optic, voltage, driver, mounting, length, emergency, controls), because each point changes price and sourcing. Types the archive does not carry get a swap or a sourcing step in step 2.</p><div class="links"><button type="button" class="small" data-partscsv>Copy all part numbers as CSV</button></div>${vAudit(s)}</div></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Architect's spec, read in order</th><th>Archive match and choice</th><th>Draft ordering code</th><th class="num">Qty</th></tr></thead><tbody>${L.map(l=>{const sp=l.sp,x=l.pick?.x;
   return `<tr><td class="tag" data-l="Type">${esc(sp.tag)}</td>
-  <td class="spec" data-l="Architect's spec">${esc(sp.desc)}${chips(sp)}${sp.series||sp.budget||sp.rep||(sp.other||[]).length?`<div class="raw">${[sp.series?'Series: '+sp.series:'',sp.rep?'Rep: '+sp.rep:'',...(sp.other||[]).map(x=>'Also in the cell: '+x),sp.budget?'Budget '+money(sp.budget):''].filter(Boolean).map(esc).join('<br>')}</div>`:''}${vOrder(l)}${vCols(sp)}${usualNote(sp,U)}</td>
+  <td class="spec" data-l="Architect's spec">${esc(sp.desc)}${fieldHtml(sp)}${sp.series||sp.budget||sp.rep||(sp.other||[]).length?`<div class="raw">${[sp.series?'Series: '+sp.series:'',sp.rep?'Rep: '+sp.rep:'',...(sp.other||[]).map(x=>'Also in the cell: '+x),sp.budget?'Budget '+money(sp.budget):''].filter(Boolean).map(esc).join('<br>')}</div>`:''}${vOrder(l)}${vCols(sp)}${usualNote(sp,U)}</td>
   <td class="match" data-l="Archive match"><span class="st ${l.state}">${STATE[l.state]}</span>${l.a.why&&l.state!='archive'?`<div class="raw">${esc(l.a.why)}</div>`:''}${sp.flags.byOwner?'<div class="raw">Left out of the bid.</div>':selectFor(l)}
   ${x&&x.why.length?`<ul class="why"><li><span class="score ${x.score<70?'lo':''}">${x.score}</span>${esc(x.f.sheet||x.f.code)}</li></ul>${whyList(x)}`:''}</td>
   <td data-l="Ordering code">${l.ocode?`<code>${esc(l.ocode)}</code>`:''}</td>
@@ -791,9 +897,9 @@ function vCompare(){
   <h3>Type by type</h3><div class="scroll"><table class="cmp"><thead><tr><th>Type</th>${P.map(s=>`<th>${esc(s.project)}</th>`).join('')}</tr></thead><tbody>${rows.map(t=>`<tr><td class="tag">${esc(t)}</td>${P.map((_,i)=>cell(Ls[i][t],t)).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 // one row per part number, with every schedule column beside it
-function partsCsv(s){const q=v=>{v=String(v??'');return '"'+(/^[=+@]/.test(v)?"'":'')+v.replace(/"/g,'""')+'"'},R=s._r||(s._r=roles(s.headers)),H=s.headers.map((h,i)=>[h,i]).filter(x=>x[1]!=R.tag),out=[['Project','Type','Maker','Series','Component','Part number','Part','Lumens','Lumens per ft','CCT','CRI','Watts','Nomenclature',...H.map(x=>'Schedule: '+x[0])].map(q).join(',')];
-  for(const l of lines(s)){const sp=l.sp,o=readOrder(l),C=o.comp.length?o.comp:[{part:'',code:'',segs:[]}],li=Math.max(0,lightPart(C));
-    C.forEach((c,i)=>{const L=i==li;out.push([s.project,sp.tag,sp.mfr,sp.series,c.part,c.code,(i+1)+' of '+C.length,L?sp.lm||'':'',L&&sp.perFt?'yes':'',L?sp.cct||'':'',L?sp.cri||'':'',L?sp.watts||'':'',c.segs.map(g=>g.t+' = '+(g.val||'not decoded')).join('; '),...H.map(x=>l.row.cells[x[1]]||'')].map(q).join(','))})}
+function partsCsv(s){const q=v=>{v=String(v??'');return '"'+(/^[=+@]/.test(v)?"'":'')+v.replace(/"/g,'""')+'"'},R=s._r||(s._r=roles(s.headers)),H=s.headers.map((h,i)=>[h,i]).filter(x=>x[1]!=R.tag),out=[['Project','Type','Maker','Series','Component','Part number','Part','Lumens','Lumens per ft','CCT','CRI','Watts','Dimming','Driver','Voltage','Beam','Finish','Category','Mounting','Location rating','Nomenclature',...H.map(x=>'Schedule: '+x[0])].map(q).join(',')];
+  for(const l of lines(s)){const sp=l.sp,F=Object.fromEntries(fields(sp)),o=readOrder(l),C=o.comp.length||(sp.tbd||[]).length?o.comp.concat((sp.tbd||[]).map(q=>({...q,segs:[]}))):[{part:'',code:'',segs:[]}],li=o.comp.length?Math.max(0,lightPart(o.comp)):0;
+    C.forEach((c,i)=>{const L=i==li;out.push([s.project,sp.tag,sp.mfr,sp.series,c.part,c.code,(i+1)+' of '+C.length,F.Lumens,sp.perFt?'yes':'',F.CCT,F.CRI,F.Watts,F.Dimming,F.Driver,F.Voltage,F.Beam,F.Finish,F.Category,F.Mounting,F['Location rating'],c.segs.map(g=>g.t+' = '+(g.val||'not decoded')).join('; '),...H.map(x=>l.row.cells[x[1]]||'')].map(q).join(','))})}
   return out.join('\n')}
 function cmpCsv(){const P=S.filter(s=>s.uploaded),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',out=[['Project','Type','Manufacturer','Series','Ordering code','Lumens','Lumens per ft','CCT','CRI','Category','Mounting','Status','Description'].map(q).join(',')];
   for(const s of P){const seen={};for(const r of s.rows){const sp=parse(s,r,seen);seen[sp.tag.toUpperCase()]=sp;out.push([s.project,sp.tag,sp.mfr,sp.series,(sp.parts||[]).map(x=>(x.part?x.part+': ':'')+x.code).join(' + ')||sp.cat,sp.lm||'',sp.perFt?'yes':'',sp.cct||'',sp.cri||'',sp.category||'',sp.mount||'',sp.flags.omit?'not used':sp.flags.byOwner?'by owner':'in bid',sp.desc].map(q).join(','))}}
@@ -854,8 +960,8 @@ function vAlts(s,l){
 function reqText(s,M,ls){
   const cuts=l=>(l.sp.parts||[]).map(q=>[q,cutFor(l.sp,q)]),asS=l=>l.pick.from=='spec'||l.pick.x?.bod,sc=ls.filter(l=>l.pick.from=='spec'&&!(cuts(l).length&&cuts(l).every(x=>x[1]&&x[1].url)));
   return `Subject: Price request, ${s.project}${s.bid?', bid '+fmtD(s.bid):''}\n\nHello ${M} team,\n\nPlease quote the fixtures below for ${s.project}${s.architect?' ('+s.architect+')':''}.${s.bid?' Bid date is '+fmtD(s.bid)+'.':''}\n\n`+
-  ls.map(l=>{const o=readOrder(l),asSpec=l.pick.from=='spec'||l.pick.x?.bod,opt=asSpec?o.d.segs.filter(g=>g.val&&g.key!='series').map(g=>g.val):[],unk=asSpec?o.d.segs.filter(g=>g.key=='unknown').map(g=>g.t):[];
-    return `Type ${l.sp.tag}: ${l.qty||'TBD'} ${l.sp.unit}, ${asSpec&&l.sp.parts&&l.sp.parts.length>1?l.sp.parts.length+' components'+l.sp.parts.map(q=>`\n   - ${q.part?q.part+': ':''}${q.code}`).join(''):l.ocode}\n   ${l.pick.family}. ${l.basis}.${l.sp.notes?' Note: '+l.sp.notes+'.':''}`+(asSpec&&(l.sp.lm||l.sp.cct||l.sp.cri||l.sp.watts)?`\n   Schedule calls for: ${[lmText(l.sp),l.sp.cct?l.sp.cct+'K':'',l.sp.cri?l.sp.cri+' CRI':'',l.sp.watts?l.sp.watts+'W'+(l.sp.wPerFt?'/ft':''):''].filter(Boolean).join(', ')}.`:'')+(opt.length?`\n   As specified: ${opt.join('; ')}.`:'')+(asSpec&&o.drivers.length?`\n   Please show any upcharge for: ${o.drivers.join('; ')}.`:'')+(unk.length?`\n   Please confirm what ${unk.join(', ')} ${unk.length>1?'mean':'means'} in this catalog number.`:'')+o.conf.filter(c=>/separate|Required|Factory/.test(c)).map(c=>`\n   ${c}.`).join('')}).join('\n')+
+  ls.map(l=>{const o=readOrder(l),asSpec=l.pick.from=='spec'||l.pick.x?.bod,opt=asSpec?o.d.segs.filter(g=>g.val&&g.key!='series'&&g.key!='open').map(g=>g.val):[],unk=asSpec?o.d.segs.filter(g=>g.key=='unknown').map(g=>g.t):[];
+    return `Type ${l.sp.tag}: ${l.qty||'TBD'} ${l.sp.unit}, ${asSpec&&l.sp.parts&&l.sp.parts.length>1?l.sp.parts.length+' components'+l.sp.parts.map(q=>`\n   - ${q.qty?'('+q.qty+') ':''}${q.part?q.part+': ':''}${q.code}`).join(''):l.ocode}\n   ${l.pick.family}. ${l.basis}.${l.sp.notes?' Note: '+l.sp.notes+'.':''}`+(asSpec&&(l.sp.lm||l.sp.cct||l.sp.cri||l.sp.watts)?`\n   Schedule calls for: ${[lmText(l.sp),l.sp.cct?l.sp.cct+'K':'',l.sp.cri?l.sp.cri+' CRI':'',l.sp.watts?l.sp.watts+'W'+(l.sp.wPerFt?'/ft':''):'',...(F=>[F.Dimming,F.Driver+' driver','voltage '+F.Voltage.replace(/\.$/,'')])(Object.fromEntries(fields(l.sp))).filter(x=>!/not on sch|no light/i.test(x))].filter(Boolean).join(', ')}.`:'')+(opt.length?`\n   As specified: ${opt.join('; ')}.`:'')+(asSpec&&l.sp.tbd&&l.sp.tbd.length?`\n   Also needed, no part number on the schedule, please specify: ${l.sp.tbd.map(q=>q.part+(q.note?' ('+q.note+')':'')).join('; ')}.`:'')+(o2=>asSpec&&o2.length?`\n   Options the schedule leaves open: ${[...new Set(o2)].join(', ')}.`:'')(o.d.segs.filter(g=>g.key=='open').map(g=>g.t))+(asSpec&&o.drivers.length?`\n   Please show any upcharge for: ${o.drivers.join('; ')}.`:'')+(unk.length?`\n   Please confirm what ${unk.join(', ')} ${unk.length>1?'mean':'means'} in this catalog number.`:'')+o.conf.filter(c=>/separate|Required|Factory|disagrees|Ask the architect|^Catalog says \d+K/.test(c)).map(c=>`\n   ${c}.`).join('')}).join('\n')+
   `\n\nPlease include unit pricing, lead time and freight terms, and flag any option in the codes above that you would change.`+
   (sc.length?`\n\nWe do not have current cut sheets for type${sc.length>1?'s':''} ${sc.map(l=>l.sp.tag).join(', ')}. Please send the spec sheet and ordering guide with your quote.`:'')+
   ((u=>u.length?`\n\nCut sheets we are working from:\n${u.join('\n')}`:'')([...new Set(ls.filter(asS).flatMap(cuts).filter(x=>x[1]&&x[1].url).map(([q,c])=>`${q.code}: ${c.url}`))]))+
@@ -898,10 +1004,10 @@ function archParts(){
   const w=AF.q.toLowerCase().split(/\s+/).filter(Boolean);
   const R=LIB.filter(f=>(!AF.src||(AF.src=='sample')==!!f.sample)&&(!AF.cat||f.cat==AF.cat)&&(!AF.brand||f.mfr==AF.brand)&&w.every(x=>f.text.includes(x)));
   const cats=[...new Set(LIB.map(f=>f.cat))].sort(),brands=[...new Set(LIB.map(f=>f.mfr))].sort();
-  const sh=R.slice(0,300);
+  let sh=[];const sc=(v,k)=>v?esc(v)+'<div class="raw">from schedules</div>':`<span class="raw">${k||'Needs cut sheet'}</span>`;
   return {lede:`<div class="lede"><div><h2>Fixture archive: ${arch.n??LIB.length} catalog products${arch.ns?' and '+arch.ns+' sample products':''} from ${brands.length} brands</h2><p>${esc(arch.src||'')}${arch.updated?', updated '+esc(fmtD(arch.updated)):''}. ${esc(arch.note||'')} Uploaded schedules are matched against this list.</p></div></div>`,afl:`<div class="afl"><input id="aq" class="big" type="search" value="${esc(AF.q)}" placeholder="Search fixtures and schedules: brand, catalog number, family, project, spec" aria-label="Search fixtures and schedules">
   <select id="acat" aria-label="Category"><option value="">All categories</option>${cats.map(c=>`<option ${AF.cat==c?'selected':''}>${esc(c)}</option>`).join('')}</select><select id="asrc" aria-label="Source"><option value="">Catalog and sample</option><option value="real" ${AF.src=='real'?'selected':''}>Catalog only</option><option value="sample" ${AF.src=='sample'?'selected':''}>Samples only</option></select>
-  <select id="abr" aria-label="Brand"><option value="">All brands</option>${brands.map(c=>`<option ${AF.brand==c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>`,tbl:`<div class="scroll"><table class="stack"><thead><tr><th>Code</th><th>Manufacturer</th><th>Family</th><th>Category</th><th>Mounting</th><th class="num">Lumens</th><th>CCT</th><th>Dimming</th><th>Status</th><th>Cut sheet</th></tr></thead><tbody>${sh.map(f=>`<tr><td data-l="Code"><b>${esc(f.code)}</b></td><td data-l="Manufacturer">${esc(f.mfr)}</td><td data-l="Family">${esc(f.family)}${f.sample?' <span class="raw">(sample)</span>':''}</td><td data-l="Category">${esc(f.cat)}</td><td data-l="Mounting">${esc(f.mount.join(', '))}</td><td class="num" data-l="Lumens">${f.lmax?f.lmin.toLocaleString()+' to '+f.lmax.toLocaleString()+(f.lunit=='lm/ft'?' /ft':''):'<span class="raw">not read</span>'}</td><td data-l="CCT">${esc(f.ccts.join(', '))}</td><td data-l="Dimming">${esc(f.dim.join(', '))}</td><td data-l="Status">${f.status=='discontinued'?`<span class="st swap">Discontinued</span>${f.repl?`<div class="raw">Use ${esc(f.repl)}</div>`:''}`:'Active'}</td><td data-l="Cut sheet">${/^https?:/.test(f.url)?`<a href="${esc(f.url)}" target="_blank" rel="noopener">Open</a>`:esc(f.sheet||'')}</td></tr>`).join('')}</tbody></table></div>
+  <select id="abr" aria-label="Brand"><option value="">All brands</option>${brands.map(c=>`<option ${AF.brand==c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>`,tbl:(learn(),R.push(...LIB.filter(f=>f.learned&&!R.includes(f)&&(!AF.src||AF.src=='real')&&(!AF.cat||f.cat==AF.cat)&&(!AF.brand||f.mfr==AF.brand)&&w.every(x=>f.text.includes(x)))),sh=R.filter(f=>f.learned||LEARN[f.id]).concat(R.filter(f=>!(f.learned||LEARN[f.id]))).slice(0,300),'')+`<div class="scroll"><table class="stack"><thead><tr><th>Code</th><th>Manufacturer</th><th>Family</th><th>Category</th><th>Mounting</th><th class="num">Lumens</th><th>CCT</th><th>Dimming</th><th>Status</th><th>Cut sheet</th></tr></thead><tbody>${sh.map(f=>`<tr><td data-l="Code"><b>${esc(f.code)}</b></td><td data-l="Manufacturer">${esc(f.mfr)}</td><td data-l="Family">${esc(f.family)}${f.sample?' <span class="raw">(sample)</span>':''}</td><td data-l="Category">${esc(f.cat)}</td><td data-l="Mounting">${esc(f.mount.join(', '))}</td><td class="num" data-l="Lumens">${f.lmax?f.lmin.toLocaleString()+' to '+f.lmax.toLocaleString()+(f.lunit=='lm/ft'?' /ft':''):sc(seenOf(f).lm)}</td><td data-l="CCT">${f.ccts.length?esc(f.ccts.join(', ')):sc(seenOf(f).cct)}</td><td data-l="Dimming">${f.dim.length?esc(f.dim.join(', ')):sc(seenOf(f).dim)}</td><td data-l="Status">${f.status=='discontinued'?`<span class="st swap">Discontinued</span>${f.repl?`<div class="raw">Use ${esc(f.repl)}</div>`:''}`:f.learned?'<span class="st source">From schedule</span>':'Active'}${seenOf(f).n?`<div class="raw">on ${seenOf(f).n} of your schedules</div>`:''}</td><td data-l="Cut sheet">${/^https?:/.test(f.url)?`<a href="${esc(f.url)}" target="_blank" rel="noopener">Open</a>`:esc(f.sheet||'')}</td></tr>`).join('')}</tbody></table></div>
   ${R.length>sh.length?`<p class="raw">Showing 300 of ${R.length}. Narrow the search to see the rest.</p>`:''}${R.length?'':'<div class="empty">Nothing in the archive matches.</div>'}`};
 }
 function vArchive(){const a=archParts();return a.lede+a.afl+a.tbl}
@@ -1153,9 +1259,22 @@ addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('drop').classList.remove('o
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dc=0;$('drop').classList.remove('on');if(e.dataTransfer.files.length)addFiles([...e.dataTransfer.files])});
 
+// what schedules asked for, per archive product: fills the archive wherever the cut sheet has not been read
+let LEARN={};const uq=a=>[...new Set(a.filter(x=>x!=null&&x!==''))];
+function learn(){
+  LEARN={};LIB=LIB.filter(f=>!f.learned);const N={};
+  for(const s of S){if(!s.uploaded)continue;const seen={};for(const r of s.rows){const sp=parse(s,r,seen);seen[sp.tag.toUpperCase()]=sp;if(sp.flags.omit||!sp.mfr||!(sp.parts||[]).length)continue;
+    const b=rankAll({...sp,flags:{...sp.flags,byOwner:false}}).find(x=>x.bod),F=Object.fromEntries(fields(sp));let id=b&&b.f.id;
+    if(!id){id='sch-'+norm(sp.mfr)+'-'+norm(sp.series||csRoot(sp.cat));N[id]=N[id]||{id,code:sp.cat.split(/[-\s]/)[0],mfr:sp.mfr,parent:'',family:sp.series||'',cat:sp.category||'other',mount:sp.mount?[sp.mount]:[],lmin:0,lmax:0,lunit:'lm',ccts:[],cri:[],volt:[],dim:[],em:null,wet:'',url:'',sheet:'',status:'active',repl:'',options:[],prefixes:[],series:sp.series||'',guide:[],learned:true};const c=cutFor(sp,sp.parts[0]);if(c&&c.url)N[id].url=c.url}
+    const L=LEARN[id]=LEARN[id]||{p:new Set,lm:[],lf:[],cct:[],cri:[],w:[],dim:[],volt:[]};L.p.add(s.project);if(sp.lm)(sp.perFt?L.lf:L.lm).push(sp.lm);L.cct.push(sp.cct);L.cri.push(sp.cri);if(!/not on|no light/i.test(F.Dimming))L.dim.push(F.Dimming+(sp.drv?', '+sp.drv+' driver':''));if(!/not on|no light/i.test(F.Voltage))L.volt.push(F.Voltage)}}
+  for(const f of Object.values(N)){f.text=[f.code,f.mfr,f.family,f.cat,...f.mount].join(' ').toLowerCase();LIB.push(f)}
+}
+function seenOf(f){const L=LEARN[f.id]||{p:new Set,lm:[],lf:[],cct:[],cri:[],dim:[],volt:[]},S0=f.seenSpec||{},rg=a=>{a=uq(a).sort((x,y)=>x-y);return a.length?a[0].toLocaleString()+(a.length>1?' to '+a[a.length-1].toLocaleString():''):''};
+  const lf=rg(L.lf.concat(S0.unit=='lm/ft'?S0.lm||[]:[])),lm=rg(L.lm.concat(S0.unit!='lm/ft'?S0.lm||[]:[]));
+  return {n:Math.max(L.p.size,0),lm:[lm,lf&&lf+' /ft'].filter(Boolean).join(', '),cct:uq(L.cct.concat(S0.cct||[])).sort().join(', '),dim:uq(L.dim.length?L.dim:S0.dim||[]).join('; ')}}
 const arr=v=>Array.isArray(v)?v:String(v??'').split(/[\s,;]+/).filter(Boolean);
 function fromArchive(a){
-  return {id:a.id||a.model_prefix,code:a.model_prefix||a.id,mfr:a.brand||a.manufacturer,parent:a.manufacturer,family:a.family||'',cat:String(a.category||'other').toLowerCase(),mount:arr(a.mounting).map(x=>x.toLowerCase()),lmin:+a.lumens_min||0,lmax:+a.lumens_max||0,lunit:a.lumens_unit||'lm',ccts:arr(a.cct).map(Number).filter(Boolean),cri:arr(a.cri).map(Number).filter(Boolean),volt:arr(a.voltage),dim:arr(a.dimming),em:a.emergency===true||a.emergency==='true'?true:a.emergency===false||a.emergency==='false'?false:null,wet:a.wet_location||'',url:a.cutsheet_url||a.drive_url||a.product_url||'',sheet:(a.cutsheet_url||'').split('/').pop()||'',status:a.status||'active',repl:a.replaced_by||'',options:Array.isArray(a.options)?a.options:[],sample_code:a.ordering_sample||'',prefixes:arr(a.code_prefixes),series:a.series||'',guide:Array.isArray(a.part_guide)?a.part_guide:[],parts:Array.isArray(a.components)?a.components:[],seen:+a.spec_count||0};
+  return {id:a.id||a.model_prefix,code:a.model_prefix||a.id,mfr:a.brand||a.manufacturer,parent:a.manufacturer,family:a.family||'',cat:String(a.category||'other').toLowerCase(),mount:arr(a.mounting).map(x=>x.toLowerCase()),lmin:+a.lumens_min||0,lmax:+a.lumens_max||0,lunit:a.lumens_unit||'lm',ccts:arr(a.cct).map(Number).filter(Boolean),cri:arr(a.cri).map(Number).filter(Boolean),volt:arr(a.voltage),dim:arr(a.dimming),em:a.emergency===true||a.emergency==='true'?true:a.emergency===false||a.emergency==='false'?false:null,wet:a.wet_location||'',url:a.cutsheet_url||a.drive_url||a.product_url||'',sheet:(a.cutsheet_url||'').split('/').pop()||'',status:a.status||'active',repl:a.replaced_by||'',options:Array.isArray(a.options)?a.options:[],sample_code:a.ordering_sample||'',prefixes:arr(a.code_prefixes),series:a.series||'',guide:Array.isArray(a.part_guide)?a.part_guide:[],parts:Array.isArray(a.components)?a.components:[],seen:+a.spec_count||0,seenSpec:{lm:a.lumens_seen,cct:a.cct_seen,cri:a.cri_seen,unit:a.lumens_unit,dim:a.dimming_seen}};
 }
 /* browser cache for the live archive feed (IndexedDB: too big for localStorage) */
 function feedCache(op,val){return new Promise(res=>{try{const q=indexedDB.open('lbd-cache',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>res(null);

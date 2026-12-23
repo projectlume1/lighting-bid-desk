@@ -1,0 +1,28 @@
+// node tests/reader.test.mjs : real-world manufacturer cells and light-source cells must read exactly, every time
+import { readFileSync } from 'node:fs';
+const h=readFileSync(new URL('../index.html',import.meta.url),'utf8'),cut=(a,b)=>{const i=h.indexOf(a),j=h.indexOf(b,i);if(i<0||j<0)throw new Error('reader moved: '+a);return h.slice(i,j)};
+const src=cut('function num(s)','const ROLE=')+cut('const N1=','const brandIs=')+';return {mfrCell,readLight}';
+const {mfrCell,readLight}=new Function(src)();let bad=0;const ok=(c,m,g)=>{if(!c){bad++;process.exitCode=1}console.log((c?'PASS ':'FAIL ')+m+(c?'':'  got '+JSON.stringify(g)))};
+const cell=(m,t,want,x={})=>{const r=mfrCell(t),got=r.parts.filter(p=>p.code).map(p=>p.code);ok(got.join(' | ')==want.join(' | '),m,got);for(const k in x)ok(JSON.stringify(x[k](r))=='true',m+': '+k,r)};
+cell('labelled components','ELCO LIGHTING\n"The Koto System"\nRECESSED HOUSING: E2LK-35-ICAD- MOD\n+\nLED MODULE: ELK-19-30D-X\n+\nTWIST ON TRIM: ELK2818-W-MXM',['E2LK-35-ICAD-MOD','ELK-19-30D-X','ELK2818-W-MXM'],{series:r=>r.series=='The Koto System'});
+cell('same cell on one line','ELCO LIGHTING "The Koto System" RECESSED HOUSING: E2LK-35-ICAD-MOD + LED MODULE: ELK-19-30D-X + TWIST ON TRIM: ELK2818-W-MXM',['E2LK-35-ICAD-MOD','ELK-19-30D-X','ELK2818-W-MXM']);
+cell('no dashes in the code','ELCO LIGHTING\n"The Koto System"\nLED MODULE: ELK2130D\n+\nARCHITECTURAL RECESSED HOUSING: E2LK35ICAD',['ELK2130D','E2LK35ICAD']);
+cell('code wraps mid-word','AXIS LIGHTING\n"BEAM 3 Recessed Mount"\nBMRLED-300-90-30-FL (CONTINUOUS ROLL OUT LENS)-LENGTH\nPER DWG-W-UNV-DP-1-D-BATTERY-OTHER-IC\nCONTROLS',['BMRLED-300-90-30-FL (CONTINUOUS ROLL OUT LENS)-LENGTH PER DWG-W-UNV-DP-1-D-BATTERY-OTHER-IC CONTROLS']);
+cell('two products of one family','QTL\n"QUOVA"\nQV-MDIN-ST-FR-NUMBER OF LENGTHS\nQV-SM-DW-4.0HE-27/55-DRY-ASYM-N/A-WIRE INPUT/OUTPUT-\nCONNECTOR/WIRE IN-PLC-ST',['QV-MDIN-ST-FR-NUMBER OF LENGTHS','QV-SM-DW-4.0HE-27/55-DRY-ASYM-N/A-WIRE INPUT/OUTPUT-CONNECTOR/WIRE IN-PLC-ST']);
+cell('dotted numbers','FLOS\nRUNNING MAGNET 2.0 SPOT MODULE\n03.6302.14.B9V\n+ 08.8760.00\n+ 08.8761.00',['03.6302.14.B9V','08.8760.00','08.8761.00']);
+cell('plain number','SONNEMAN\n"Keel LED Bath Bar"\n3833.25',['3833.25']);
+cell('bulb by another maker','Verner Panton\n"Spiegel"\n(Specification by others)\n+\nTala\nBULB: "Porcelain II"\nPORC-II-6W-2700K-E26-MP-120V',['PORC-II-6W-2700K-E26-MP-120V'],{maker:r=>r.parts[0].maker=='Tala'&&r.maker=='Verner Panton'});
+cell('driver without a number','ACOLYTE\n"Neon Apex"\nNLA-4.530-E\n+\nREMOTE DRIVER',['NLA-4.530-E'],{'kept as needed':r=>r.parts.some(p=>p.part=='REMOTE DRIVER'&&!p.code)});
+cell('stray spaces','ACOLYTE\n"Neon Silhouette Plus"\nNLSP- 4.530 -Power Feed Direction\n+ Aluminum Mounting Clip (at curved segments): NLSPMOUNTCLIPV2',['NLSP-4.530-Power Feed Direction','NLSPMOUNTCLIPV2']);
+cell('prices are not part numbers','STUDIO\n"Vertical Pendant"\n(1) 900 Pendant: $6,270.00 less 15% = $5,329.50\nTOTAL: $27,428.00',[]);
+cell('quantities and lists','COOLEDGE\n"Tile Interior"\n(222) TILE: TILE-INT-300-27-R3\n+POWER: (2) EPSS-200-54V-UL\n+(4) EPSS-400-54V-UL\n+012048, 012079, HRGMB',['TILE-INT-300-27-R3','EPSS-200-54V-UL','EPSS-400-54V-UL','012048','012079','HRGMB'],{qty:r=>r.parts[0].qty==222&&r.parts[2].qty==4});
+cell('colon inside the code','USAI LIGHTING\n"Little Ones"\nREMOTE DRIVER: RPD:01-09X1M-UNV-D6E/F-ENC\nLEVEL 1: REMOTE DRIVER ENCLOSURE: RED- 3821-12-01-09X1M',['RPD:01-09X1M-UNV-D6E/F-ENC','RED-3821-12-01-09X1M']);
+const lt=(t,w,want)=>{const s={headers:['LAMPS/SOURCE','INPUT WATTS']},sp={};readLight(s,{cells:[t,w]},{},sp,()=>'',(t+' | '+w).toLowerCase());const got=[sp.lm,sp.lmU,sp.cctAll||sp.cct,sp.cri,sp.watts,sp.wU];ok(JSON.stringify(got)==JSON.stringify(want),t+' / '+w,got)};
+lt('LED\n3000K, 1000 delivered\nlumens,\n+95 CRI','10W',[1000,' lm',3000,95,10,'']);
+lt('LED 3000K, 156.8 delivered lumens/ft, +90 CRI','4.98W/FT',[156.8,' lm/ft',3000,90,4.98,'/ft']);
+lt('LED 3000K 80+ CRI 844 DELIVERD LM/FT','9W',[844,' lm/ft',3000,80,9,'']);
+lt('LED 3000K 90 CRI L80 @ 50,000 Hours 184 DELIVERED LUMENS PER FOOT','2.3W/SQ FT',[184,' lm/ft',3000,90,2.3,'/sq ft']);
+lt('LED 2700K and 3000K, 188 delivered lumens/ft, +90 CRI','2W/ft',[188,' lm/ft','2700K and 3000K',90,2,'/ft']);
+lt('LED 2700K, 711 (x6) = 4266 delivered lumens, +90 CRI','12W (X6) = 72',[4266,' lm',2700,90,12,'']);
+lt('LED 3000K, 505 delivered lumens/ft (down) 151 delivered lumens. Ft (up) = 656 delivered lumens/ft (total) +90 CRI','8W/FT',[656,' lm/ft',3000,90,8,'/ft']);
+console.log(bad?bad+' failed':'all read correctly');
