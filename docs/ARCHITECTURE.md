@@ -28,6 +28,16 @@ Clients can also send a new project or an access request (`client_intake`); it l
 - The key is a script property typed into the app once per browser; it is never in this repository.
 - A row is only overwritten when the incoming `updated_at` is newer, so edits made in the sheet (for example by an automation that drafts chase emails) are kept.
 
+## Cut sheet finder and part register (optional)
+A Make workflow behind a webhook. Its address is typed once per browser (Follow-up and clients > Cut sheet finder address) and is never in this repository. Requests are form posts:
+
+- `action=list`: cut sheets already found, one JSON record per line (Register tab `CutSheets`).
+- `action=find, q`: one web search; answers `RESULTS` links and `TITLES`. Stops when few searches are left in the month. Only maker, series and part number are sent, never project or client names.
+- `action=sheet, rows`: remembers a cut sheet, or that none was found (not searched again for 30 days).
+- `action=parts, rows`: one row per part number with its whole schedule row (Register tab `Fixture_Parts`), once per schedule.
+
+Lookup order in the app: found before, `part_guide` in the archive, the maker's family sheet in the archive, then web search. `part_guide[]`: `{match, name, cutsheet, codes:{code:[key, meaning, max watts, [[watts, cct, lumens]]]}}`.
+
 ## AI reader (optional, not yet connected)
 `schedules/index.json` → `reader.url`. Holds the model API key server-side; the site never does.
 

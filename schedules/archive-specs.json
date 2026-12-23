@@ -73,7 +73,29 @@
       "19": [
        "lumens",
        "Up to 1,050 lm (14.7W max)",
-       14.7
+       14.7,
+       [
+        [
+         10,
+         2700,
+         750
+        ],
+        [
+         10,
+         3000,
+         770
+        ],
+        [
+         10,
+         3500,
+         790
+        ],
+        [
+         10,
+         4000,
+         810
+        ]
+       ]
       ],
       "21": [
        "lumens",
@@ -100,16 +122,75 @@
       "40D": [
        "cct",
        "4000K"
+      ],
+      "S": [
+       "optic",
+       "18° lens"
+      ],
+      "N": [
+       "optic",
+       "25° lens"
+      ],
+      "W": [
+       "optic",
+       "60° lens"
+      ],
+      "E": [
+       "optic",
+       "90° lens"
+      ]
+     },
+     "cutsheet": "https://www.cansandfans.com/content/spec_sheet/ELCO_koto-architectural-led-light-engine.pdf"
+    },
+    {
+     "match": "^(ELK2818)",
+     "name": "2\" round deep reflector trim",
+     "cutsheet": "https://elcolighting.com/api/spec-sheet/pex-2-round-deep-reflector",
+     "codes": {
+      "W": [
+       "finish",
+       "All white"
+      ],
+      "B": [
+       "finish",
+       "Black with white trim"
+      ],
+      "H": [
+       "finish",
+       "Haze with white trim"
+      ],
+      "BB": [
+       "finish",
+       "All black"
+      ],
+      "BZ": [
+       "finish",
+       "All bronze"
       ]
      }
     },
     {
-     "match": "^(ELK2818)",
-     "name": "Round reflector trim"
-    },
-    {
-     "match": "^(E2LK)",
-     "name": "Koto recessed housing"
+     "match": "^(E2LK)-?(34|35)-?(ICAD|ICA)?(?![A-Z])",
+     "name": "2\" shallow IC airtight housing",
+     "cutsheet": "https://www.cansandfans.com/content/spec_sheet/ELCO_2-koto-architectural-shallow-maximum-adjustability-ic-airtight-housing.pdf",
+     "codes": {
+      "34": [
+       "voltage",
+       "120V"
+      ],
+      "35": [
+       "voltage",
+       "120/277V"
+      ],
+      "ICA": [
+       "driver",
+       "Triac/ELV dimming"
+      ],
+      "ICAD": [
+       "driver",
+       "0-10V/Triac/ELV dimming"
+      ]
+     }
     }
    ]
   },
