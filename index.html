@@ -109,6 +109,8 @@ td input.lead{width:7.5em;text-align:left}
 .pair h3{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 4px}
 .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .opts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cs{font-size:13px;margin-top:6px}.cs a{font-weight:700}.cs .miss{background:var(--hi);color:#111;padding:1px 6px;font-weight:700}.cs button.link{font-size:13px;margin-left:6px}
+.csbox ul{margin:8px 0 0;padding-left:18px;font-size:14px}
 .links{font-size:14px;margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 16px}
 .ai{margin-top:10px;font-size:14px;border-left:3px solid var(--hi);padding:8px 12px;background:var(--soft)}
 .ai p{margin:0 0 8px}.alts{list-style:none;margin:0 0 10px;padding:0}.alts li{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:8px 0;border-top:1px solid var(--hair)}.alts li>div{min-width:0}.alts span.raw{margin-left:6px}.alts .why{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px}.alts .why li{border:0;padding:0;margin:0}
@@ -208,11 +210,12 @@ summary{cursor:pointer;font-weight:500;font-size:18px;min-height:44px;display:fl
 <div id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script src="lib/decode.js"></script>
+<script src="lib/cutsheets.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const normC=new Map(),norm=s=>{let v=normC.get(s);if(v===undefined){v=String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');if(normC.size<20000)normC.set(s,v)}return v};
 const money=n=>isFinite(n)?n.toLocaleString('en-US',{style:'currency',currency:'USD'}):'';
 const NOM=[
  ['category','exit','Exit sign',/\bexit\b/,'EXIT'],['category','highbay','High bay',/high ?bay|\bhb\b/,'HIGH BAY, HB'],['category','wallpack','Wall pack',/wall ?pack|\bwp\b/,'WALL PACK, WP'],
@@ -434,7 +437,8 @@ function mfrCell(t){
   if(out.maker===out.maker.toUpperCase())out.maker=out.maker.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).replace(/\b(Qtl|Kkdc|Rab|Rbw|Usai|Lvx|Gvo)\b/g,w=>w.toUpperCase()).replace(/\bI2\b/,'i2');
   return out;
 }
-const brandIs=(spec,f)=>{const n=norm(spec);return [f.mfr,f.parent].some(b=>{const m=norm(b),c=m.replace(/lighting|architectural|solutions|group|brands/g,'');return m&&(n.startsWith(m)||m.startsWith(n)||c.length>2&&n.startsWith(c))})};
+const brandC=new Map(),brandIs=(spec,f)=>{const k=spec+'|'+f.mfr+'|'+f.parent;let v=brandC.get(k);if(v===undefined){v=brandIs0(spec,f);if(brandC.size<50000)brandC.set(k,v)}return v};
+const brandIs0=(spec,f)=>{const n=norm(spec);return [f.mfr,f.parent].some(b=>{const m=norm(b),c=m.replace(/lighting|architectural|solutions|group|brands/g,'');return m&&(n.startsWith(m)||m.startsWith(n)||c.length>2&&n.startsWith(c))})};
 const volts=v=>v=='UNV'?['120','277','UNV']:[v];
 function rankAll(sp){
   if(sp.flags.byOwner||sp.flags.omit)return [];
@@ -593,6 +597,110 @@ function fmtD(d){if(!d)return '';const [y,m,dd]=d.split('-').map(Number);return 
 const whyList=x=>`<ul class="why">${x.why.map(w=>`<li class="${['no','','unk'][w[0]]}">${['✗','✓','?'][w[0]]} ${esc(w[1])}</li>`).join('')}</ul>`;
 const srch=q=>'https://www.google.com/search?q='+encodeURIComponent(q);
 
+/* ---------- cut sheets: every fixture carries one, or says plainly that it does not ---------- */
+const CSL=window.cutSheets;let CSM=[],CSURL='',csBusy=null;try{CSURL=localStorage.getItem('lbd1cs')||''}catch(e){}
+st.cs=st.cs||{};st.csMiss=st.csMiss||{};
+const csQ=sp=>({maker:sp.specMfr||'',series:sp.series||'',codes:[sp.cat,...(sp.parts||[]).map(x=>x.code)].filter(Boolean)});
+// "ELCO Lighting - The Koto System" in the manufacturer cell: split it so the maker and the series are both known
+function csSpec(sp){const q=csQ(sp);if(!q.series){const m=q.maker.match(/^(.+?)(?:\s+[-–]\s+|,\s+|\s+(?="))"?(.+?)"?$/);if(m){q.maker=m[1];q.series=m[2]}}q.maker=q.maker.replace(/^"|"$/g,'');return q}
+const csEntry=e=>({url:e.url,kind:e.kind||CSL.kind(e.url),page:e.page||'',conf:e.conf||'exact',note:e.note||''});
+// a library record: the checked list first, then its own link if that really is a cut sheet, then its product page
+function fixSheet(f){
+  if(f.sample)return {kind:'sample'};
+  const e=CSL.lookup(CSM,{maker:f.mfr,series:f.series||f.family,codes:[f.code,f.sample_code]});if(e)return csEntry(e);
+  const k=CSL.kind(f.url);if(k=='pdf')return {url:f.url,kind:k,page:f.page,conf:'exact',note:''};
+  const pg=f.page||(k=='page'?f.url:'');
+  return pg?{url:pg,kind:'page',page:pg,conf:'exact',note:k=='doc'?'The archive only had an installation or info sheet':''}:{kind:'none'};
+}
+const csWords=s=>String(s||'').toLowerCase().replace(/\(.*?\)|[™®"]/g,' ').split(/[^a-z0-9.]+/).filter(x=>x&&!/^(the|system|led|lighting|static|white|series|fixture)$/.test(x));
+let csMemo=new Map(),csBrand=new Map(); // cleared when the library changes
+function libSheet(q){
+  const mk=q.maker+'|'+q.series;if(csMemo.has(mk))return csMemo.get(mk);
+  const w=csWords(q.series),has=new Set(w);let best=null,n=0;
+  if(w.length){let B=csBrand.get(q.maker);if(!B)csBrand.set(q.maker,B=LIB.filter(f=>!f.sample&&f.cs?.kind=='pdf'&&brandIs(q.maker,f)));
+    for(const f of B){const fw=f.fw||(f.fw=csWords(f.family));if(fw.length>n&&fw.every(x=>has.has(x))){n=fw.length;best=f}}}
+  const o=best?{...best.cs,conf:n==w.length?best.cs.conf:'check',note:best.cs.note||(n==w.length?'':'Archive sheet for '+best.family)}:null;
+  csMemo.set(mk,o);return o;
+}
+// the product the architect specified
+function specSheet(l){
+  const sp=l.sp;if(sp.flags.byOwner||sp.flags.omit)return {kind:'na'};
+  const q=csSpec(sp),k=CSL.key(q),mine=st.cs[k],bod=l.m.find(x=>x.bod);
+  if(!q.maker)return bod?{...bod.f.cs,k}:{kind:'nomfr'};
+  if(mine&&mine.conf=='yours')return {...mine,kind:mine.kind||'pdf',k};
+  const e=CSL.lookup(CSM,q),a=e?csEntry(e):bod&&bod.f.cs.kind!='none'?bod.f.cs:libSheet(q);
+  if(a&&(a.kind=='pdf'||a.kind=='sample'))return {...a,k};
+  if(mine)return {...mine,k};
+  return a?{...a,k}:{kind:'none',k};
+}
+// the product in the bid, when it is not the one specified
+function pickSheet(l){const x=l.pick?.x;return x&&!x.bod?(x.f.cs||{kind:'none'}):null}
+const bidSheet=l=>pickSheet(l)||specSheet(l);
+const csGoogle=l=>{const q=csSpec(l.sp);return srch([q.maker,q.series||l.sp.cat,'spec sheet pdf'].filter(Boolean).join(' '))};
+function csLink(c,label){
+  if(!c)return '';
+  if(c.kind=='pdf')return `<a href="${esc(c.url)}" target="_blank" rel="noopener">${label||'Cut sheet'}</a>${c.conf=='check'?` <span class="raw">confirm it matches${c.note?': '+esc(c.note):''}</span>`:c.note?` <span class="raw">${esc(c.note)}</span>`:''}`;
+  if(c.kind=='page')return `<a href="${esc(c.url)}" target="_blank" rel="noopener">Product page</a> <span class="raw">${c.note?esc(c.note):'no PDF on file yet'}</span>`;
+  if(c.kind=='sample')return '<span class="raw">Sample product, no cut sheet exists</span>';
+  return '<span class="miss">No cut sheet</span>';
+}
+function csCell(l,short){
+  const c=specSheet(l),p=pickSheet(l);
+  if(c.kind=='na')return '';
+  let h=c.kind=='nomfr'?'<span class="raw">No maker specified, so no specified cut sheet</span>':csLink(c,p?'Specified cut sheet':'Cut sheet');
+  if(!short&&c.k){const busy=csBusy===c.k;if(c.kind=='none'||c.kind=='page')h+=busy?' <span class="raw">Searching…</span>':(CSURL?`<button type="button" class="link" data-csfind="${esc(l.k)}">Find it</button>`:'')+` <a style="font-weight:400" href="${csGoogle(l)}" target="_blank" rel="noopener">Search the web</a>`;
+    h+=`<button type="button" class="link" data-csset="${esc(l.k)}">${c.kind=='none'?'Add link':'Change link'}</button>`}
+  return `<div class="cs">${h}${p?`<div>In the bid: ${csLink(p)}</div>`:''}</div>`;
+}
+// what still counts as a gap: the specified product, or the one in the bid when that is the one without a sheet
+function needSheet(l){const c=specSheet(l),p=pickSheet(l);if(c.kind=='nomfr')return p||c;return c.kind=='pdf'&&p&&p.kind!='pdf'&&p.kind!='sample'?p:c}
+function csStats(L){
+  const n={pdf:0,page:0,none:0,check:0,sample:0,nomfr:0,t:0},miss=[];
+  for(const l of L){if(l.sp.flags.byOwner||l.sp.flags.omit)continue;const c=needSheet(l);n.t++;n[c.kind]=(n[c.kind]||0)+1;if(c.kind=='pdf'&&c.conf=='check')n.check++;if(c.kind!='pdf')miss.push(l)}
+  return {n,miss};
+}
+function vSheets(s,L){
+  const {n,miss}=csStats(L);if(!n.t)return '';
+  const find=miss.filter(l=>['none','page'].includes(specSheet(l).kind)).length;
+  return `<div class="pd csbox"><div style="flex:1 1 24em"><b>Cut sheets: ${n.pdf} of ${n.t} types</b><div class="raw">${[n.check?n.check+' to confirm':'',n.page?n.page+' with a product page only':'',n.none?n.none+' missing':'',n.sample?n.sample+' made-up sample product'+(n.sample==1?'':'s'):'',n.nomfr?n.nomfr+' with no maker specified':''].filter(Boolean).join(' · ')||'Every type has one.'}${csBusy?' · Searching…':''}</div></div>
+  ${CSURL?(find?`<button type="button" class="small" id="csAll" ${csBusy?'disabled':''}>Find ${find} missing</button>`:''):'<label>Cut sheet finder address<input id="csurl" type="password" autocomplete="off" placeholder="https://hook…" style="width:16em"></label>'}<button type="button" class="small" id="csCopy">Copy cut sheet list</button></div>`;
+}
+function csList(s,L){
+  const T={pdf:c=>c.url+(c.conf=='check'?' (confirm it matches)':''),page:c=>c.url+' (product page, no PDF yet)',sample:()=>'Sample product',nomfr:()=>'No maker specified'};
+  return `Cut sheets, ${s.project}\nType\tSpecified\tCatalog number\tCut sheet\tIn the bid instead\tIts cut sheet\n`+L.filter(l=>!l.sp.flags.byOwner&&!l.sp.flags.omit).map(l=>{const c=specSheet(l),p=pickSheet(l),t=c=>(T[c.kind]||(()=>'MISSING'))(c);return [l.sp.tag,l.sp.specMfr,l.sp.cat,t(c),...(p?[l.pick.mfr+' '+l.pick.family,t(p)]:[])].map(x=>String(x||'').replace(/\s+/g,' ')).join('\t')}).join('\n');
+}
+/* the finder: a Make webhook. Its address is typed once per browser and is never in this repository, which is public */
+const csAsk=async p=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),40000);try{const r=await fetch(CSURL,{method:'POST',credentials:'omit',signal:c.signal,body:new URLSearchParams(p)});if(!r.ok)throw Error('The finder answered '+r.status);return await r.text()}finally{clearTimeout(t)}};
+async function csLoad(){try{const t=await csAsk({action:'list'});let n=0;for(const x of t.split('\n')){try{const j=JSON.parse(x);if(j.k&&/^https?:/.test(j.url)&&st.cs[j.k]?.conf!='yours'){st.cs[j.k]={url:j.url,title:j.title||'',conf:j.conf||'check',kind:CSL.kind(j.url)=='page'?'page':'pdf'};n++}}catch(e){}}if(n){save();render()}}catch(e){}}
+async function csSave(q,k,c){st.cs[k]=c;delete st.csMiss[k];save();if(!CSURL)return true;
+  const at=new Date().toLocaleDateString('en-CA');try{await csAsk({action:'sheet',rows:JSON.stringify({values:[[q.maker,q.series,q.codes[0]||'',c.url,c.title||'',JSON.stringify({k,url:c.url,title:c.title||'',conf:c.conf,at}),c.conf,at]]})});return true}catch(e){return false}}
+async function csFind(l){
+  const q=csSpec(l.sp),k=CSL.key(q);if(!CSURL||!q.maker)return null;
+  const part=(q.codes[0]||'').split(/[\s+]/)[0].split('-').slice(0,2).join('-');
+  const t=await csAsk({action:'find',q:[q.maker,q.series||part||l.sp.desc.slice(0,60),'spec sheet pdf'].join(' ')});
+  // an empty or odd answer (search quota reached, for one) is not a miss: try again another day
+  if(!/^RESULTS/.test(t.trim()))throw Error('The finder is out of searches for now');
+  const c=CSL.pick(t,q);
+  if(!c){st.csMiss[k]=Date.now();save();return null}
+  if(c.kind=='page'&&specSheet(l).kind=='page'){st.csMiss[k]=Date.now();save();return null}
+  await csSave(q,k,c);return c;
+}
+const lineAt=k=>{for(const x of S){const l=lines(x).find(z=>z.k==k);if(l)return {x,l}}return null};
+// one search per product, not per type; a product not found is left alone for 14 days unless asked for by name
+async function csFindAll(s,auto){
+  if(!CSURL||csBusy)return;const todo=new Map();
+  for(const l of lines(s)){const c=specSheet(l);if((c.kind=='none'||c.kind=='page')&&c.k&&!todo.has(c.k)&&!(Date.now()-(st.csMiss[c.k]||0)<14*864e5))todo.set(c.k,l)}
+  if(!todo.size){if(!auto)toast('Already searched for these in the last two weeks. Use Find it on a type to search again.');return}
+  let got=0,n=0,err='';for(const [k,l] of [...todo].slice(0,auto?8:25)){csBusy=k;render();try{n++;if(await csFind(l))got++}catch(e){err=e.name=='AbortError'?'The finder did not answer':e.message;break}}
+  csBusy=null;render();toast(err?`${err}. ${got} found.`:`${got} of ${n} cut sheets found`);
+}
+function csSet(k){
+  const h=lineAt(k);if(!h)return;const q=csSpec(h.l.sp),c=specSheet(h.l),v=prompt(`Cut sheet link for ${[q.maker,q.series||h.l.sp.cat].filter(Boolean).join(' ')} (https://). It is used for this product on every project.`,c.url||'');
+  if(v==null)return;const u=v.trim();if(!u){delete st.cs[c.k];save();render();return}
+  if(!/^https:\/\/\S+$/i.test(u)){toast('Links have to start with https://');return}
+  csSave(q,c.k,{url:u,title:'Added by hand',conf:'yours',kind:CSL.kind(u)=='page'?'page':'pdf'}).then(ok=>toast(ok?'Cut sheet saved':'Saved in this browser; the shared list did not answer'));render();
+}
+
 /* ---------- views ---------- */
 const TABS=[['types','1','Read and match'],['reqs','2','Price requests'],['bid','3','Bid package']];
 const AREAS=[['search','Search','Fixture archive and every schedule'],['bid','Bidding','Read, match, price, quote'],['source','Sourcing','Swaps and items to find'],['compare','Compare','Same type across projects'],['follow','Follow-up and clients','Bid status, chases, clients']];
@@ -616,7 +724,7 @@ function render(){
   $('blk').innerHTML=`<div><span>${s.designer?'Designer':'Architect'}</span><b>${esc(s.architect||'Not given')}</b></div><div><span>${s.bid?'Bid date':s.issue?'Issue':'Bid date'}</span><b>${esc(fmtD(s.bid)||s.issue||'Not set')}</b></div><div><span>In bid</span><b>${inBid.length} of ${L.length} types</b></div>`;
   pipe(s,L);
   if(s.reader=='needs-ai'){$('out').innerHTML=vNeedsAi(s);return}
-  $('out').innerHTML=tab=='types'?vTypes(s,filt(L)):tab=='reqs'?vReqs(s,inBid):vBid(s,L);
+  $('out').innerHTML=tab=='types'?vTypes(s,filt(L),L):tab=='reqs'?vReqs(s,inBid):vBid(s,L);
 }
 function pipe(s,L){
   if(!s){$('pipe').innerHTML='';return}
@@ -637,13 +745,13 @@ function selectFor(l){
   const sp=l.sp,act=l.m.filter(x=>x.f.status!='discontinued'||x.f.id==l.sel);if(l.pick?.x&&!act.some(x=>x.f.id==l.sel))act.push(l.pick.x);
   return `<select data-pick="${esc(l.k)}" aria-label="Choice for type ${esc(sp.tag)}">${act.map(x=>`<option value="${esc(x.f.id)}" ${l.sel==x.f.id?'selected':''}>${x.score} · ${esc(x.f.mfr)} ${esc(x.f.family)}${x.f.sample?' (sample)':''}${x.bod?' (specified)':''}${x.f.status=='discontinued'?' (discontinued)':''}</option>`).join('')}${sp.specMfr?`<option value="spec" ${l.sel=='spec'?'selected':''}>Source as specified: ${esc(sp.specMfr)} ${esc(sp.cat)}</option>`:''}<option value="" ${!l.pick?'selected':''}>Leave out of bid</option></select>`;
 }
-function vTypes(s,L){const U=usual(s);
+function vTypes(s,L,all){const U=usual(s);
   return `${vDetails(s)}<div class="lede"><div><h2>${esc(s.title)}</h2><p>${esc(s.file)}${s.reader?', read by '+esc(s.reader):''}. Each line is read in order: manufacturer, then fixture, then every point of the catalog nomenclature (lumens, CCT, CRI, finish, optic, voltage, driver, mounting, length, emergency, controls), because each point changes price and sourcing. Types the archive does not carry get a swap or a sourcing step in step 2.</p></div></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Architect's spec, read in order</th><th>Archive match and choice</th><th>Draft ordering code</th><th class="num">Qty</th></tr></thead><tbody>${L.map(l=>{const sp=l.sp,x=l.pick?.x;
+  ${vSheets(s,all||L)}<div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Architect's spec, read in order</th><th>Archive match and choice</th><th>Draft ordering code</th><th class="num">Qty</th></tr></thead><tbody>${L.map(l=>{const sp=l.sp,x=l.pick?.x;
   return `<tr><td class="tag" data-l="Type">${esc(sp.tag)}</td>
-  <td class="spec" data-l="Architect's spec">${esc(sp.desc)}${chips(sp)}${sp.parts&&sp.parts.length?`<div class="raw">${esc(sp.mfr)}${sp.series?' · '+esc(sp.series):''}${sp.budget?' · budget '+money(sp.budget):''}</div><ul class="why">${sp.parts.map(x=>`<li>${x.part?esc(x.part)+': ':''}<code>${esc(x.code)}</code></li>`).join('')}</ul>`:''}${vOrder(l)}${usualNote(sp,U)}</td>
+  <td class="spec" data-l="Architect's spec">${esc(sp.desc)}${chips(sp)}${sp.parts&&sp.parts.length?`<div class="raw">${esc(sp.mfr)}${sp.series?' · '+esc(sp.series):''}${sp.budget?' · budget '+money(sp.budget):''}</div><ul class="why">${sp.parts.map(x=>`<li>${x.part?esc(x.part)+': ':''}<code>${esc(x.code)}</code></li>`).join('')}</ul>`:''}${csCell(l)}${vOrder(l)}${usualNote(sp,U)}</td>
   <td class="match" data-l="Archive match"><span class="st ${l.state}">${STATE[l.state]}</span>${l.a.why&&l.state!='archive'?`<div class="raw">${esc(l.a.why)}</div>`:''}${sp.flags.byOwner?'<div class="raw">Left out of the bid.</div>':selectFor(l)}
-  ${x&&x.why.length?`<ul class="why"><li><span class="score ${x.score<70?'lo':''}">${x.score}</span>${esc(x.f.sheet||x.f.code)}</li></ul>${whyList(x)}`:''}</td>
+  ${x&&x.why.length?`<ul class="why"><li><span class="score ${x.score<70?'lo':''}">${x.score}</span>${esc(x.f.code)}</li></ul>${whyList(x)}`:''}</td>
   <td data-l="Ordering code">${l.ocode?`<code>${esc(l.ocode)}</code>`:''}</td>
   <td class="num" data-l="Qty"><input inputmode="decimal" data-qty="${esc(l.k)}" value="${l.qty||''}" aria-label="Quantity for ${esc(sp.tag)}"><span class="unit">${sp.unit}</span></td></tr>`}).join('')}</tbody></table></div>
   ${L.length?'':'<div class="empty">No fixture types match that filter.</div>'}`;
@@ -671,13 +779,13 @@ function vCompare(){
   const Ls=P.map(s=>{const seen={},m={};for(const r of s.rows){const sp=parse(s,r,seen);seen[sp.tag.toUpperCase()]=sp;m[sp.tag.toUpperCase()]=sp}return m});
   const U=usual(null),tags=Object.keys(U).filter(t=>U[t].n>=2).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
   const w=$('q')?.value.toLowerCase().split(/\s+/).filter(Boolean)||[];
-  const prods={};P.forEach((s,i)=>Object.values(Ls[i]).forEach(sp=>{if(sp.flags.omit||sp.flags.byOwner)return;const k=prodKey(sp);if(!k)return;const x=(prods[k]=prods[k]||{p:new Set,t:new Set,lm:[],cct:new Set,cat:sp.category});x.p.add(s.project);x.t.add(sp.tag);if(sp.lm&&!sp.perFt)x.lm.push(sp.lm);if(sp.cct)x.cct.add(sp.cct)}));
+  const prods={};P.forEach((s,i)=>Object.values(Ls[i]).forEach(sp=>{if(sp.flags.omit||sp.flags.byOwner)return;const k=prodKey(sp);if(!k)return;const x=(prods[k]=prods[k]||{p:new Set,t:new Set,lm:[],cct:new Set,cat:sp.category,sp});x.p.add(s.project);x.t.add(sp.tag);if(sp.lm&&!sp.perFt)x.lm.push(sp.lm);if(sp.cct)x.cct.add(sp.cct)}));
   const top=Object.entries(prods).filter(([k,x])=>x.p.size>=2&&(!w.length||w.every(q=>(k+' '+[...x.t].join(' ')).toLowerCase().includes(q)))).sort((a,b)=>b[1].p.size-a[1].p.size||b[1].t.size-a[1].t.size);
   const cell=(sp,t)=>{if(!sp)return '<td class="raw">–</td>';if(sp.flags.omit)return '<td class="raw">Not used</td>';if(sp.flags.byOwner)return '<td class="raw">By owner</td>';
     const k=prodKey(sp),dif=k&&k!=U[t].top;return `<td class="${dif?'dif':''}"><b>${esc(sp.mfr||'?')}</b>${sp.series?'<br>'+esc(sp.series.replace(/"/g,'')):''}<div class="raw">${[sp.lm?sp.lm.toLocaleString()+(sp.perFt?' lm/ft':' lm'):'',sp.cct?sp.cct+'K':'',sp.cri?sp.cri+' CRI':''].filter(Boolean).join(' · ')}</div></td>`};
   const rows=tags.filter(t=>!w.length||w.every(q=>(t+' '+P.map((_,i)=>prodKey(Ls[i][t]||{})).join(' ')).toLowerCase().includes(q)));
   return `<div class="lede"><div><h2>Compare schedules</h2><p>${P.length} uploaded schedules side by side. Products that recur across projects are the client's standard: price them once and reuse. Highlighted cells use a different product from the usual one for that type.</p></div><button type="button" class="small" data-cmpcsv>Copy as CSV</button></div>
-  <h3>Recurring products</h3><div class="scroll"><table><thead><tr><th>Product</th><th class="num">Projects</th><th>Type marks</th><th>Lumens seen</th><th>CCT</th></tr></thead><tbody>${top.slice(0,60).map(([k,x])=>`<tr><td><b>${esc(k)}</b></td><td class="num">${x.p.size} of ${P.length}</td><td>${esc([...x.t].sort().join(', '))}</td><td class="num">${x.lm.length?Math.min(...x.lm).toLocaleString()+(Math.min(...x.lm)!=Math.max(...x.lm)?' to '+Math.max(...x.lm).toLocaleString():''):''}</td><td>${[...x.cct].sort().map(c=>c+'K').join(', ')}</td></tr>`).join('')}</tbody></table></div>
+  <h3>Recurring products</h3><div class="scroll"><table><thead><tr><th>Product</th><th class="num">Projects</th><th>Type marks</th><th>Lumens seen</th><th>CCT</th></tr></thead><tbody>${top.slice(0,60).map(([k,x])=>`<tr><td><b>${esc(k)}</b><div class="cs">${csLink(specSheet({sp:x.sp,m:rank(x.sp)}))}</div></td><td class="num">${x.p.size} of ${P.length}</td><td>${esc([...x.t].sort().join(', '))}</td><td class="num">${x.lm.length?Math.min(...x.lm).toLocaleString()+(Math.min(...x.lm)!=Math.max(...x.lm)?' to '+Math.max(...x.lm).toLocaleString():''):''}</td><td>${[...x.cct].sort().map(c=>c+'K').join(', ')}</td></tr>`).join('')}</tbody></table></div>
   <h3>Type by type</h3><div class="scroll"><table class="cmp"><thead><tr><th>Type</th>${P.map(s=>`<th>${esc(s.project)}</th>`).join('')}</tr></thead><tbody>${rows.map(t=>`<tr><td class="tag">${esc(t)}</td>${P.map((_,i)=>cell(Ls[i][t],t)).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function cmpCsv(){const P=S.filter(s=>s.uploaded),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',out=[['Project','Type','Manufacturer','Series','Ordering code','Lumens','Lumens per ft','CCT','CRI','Category','Mounting','Status','Description'].map(q).join(',')];
@@ -696,10 +804,10 @@ function vSource(s,L){
   return `<div class="cards">${X.map(l=>{const sp=l.sp,alt=l.a.alt;
   return `<section class="card"><header><div><span class="tagbig">${esc(sp.tag)}</span><span class="st ${l.a.state}">${STATE[l.a.state]}</span></div>${st.k[l.k]?.ok?'<span class="raw">Decided</span>':''}</header>
   <div class="raw">${esc(l.a.why)}</div>
-  <div class="pair"><div class="${l.sel=='spec'?'pick':''}"><h3>Specified</h3><b>${esc(sp.specMfr||'No manufacturer')}</b> ${sp.cat?`<code>${esc(sp.cat)}</code>`:''}<div class="raw">${esc(sp.desc)}</div>${chips(sp)}${vOrder(l)}</div>
-  <div class="${alt&&l.sel==alt.f.id?'pick':''}"><h3>${l.a.state=='swap'?'Recommended swap':'Closest in archive'}</h3>${alt?`<b>${esc(alt.f.mfr)} ${esc(alt.f.family)}</b>${alt.f.sample?' <span class="raw">(sample product)</span>':''} <span class="score ${alt.score<70?'lo':''}">${alt.score}</span><div class="raw"><code>${esc(code(alt.f,sp))}</code></div>${whyList(alt)}`:'<div class="raw">Nothing in the archive is in this category.</div>'}</div></div>
+  <div class="pair"><div class="${l.sel=='spec'?'pick':''}"><h3>Specified</h3><b>${esc(sp.specMfr||'No manufacturer')}</b> ${sp.cat?`<code>${esc(sp.cat)}</code>`:''}<div class="raw">${esc(sp.desc)}</div>${csCell({...l,pick:null})}${chips(sp)}${vOrder(l)}</div>
+  <div class="${alt&&l.sel==alt.f.id?'pick':''}"><h3>${l.a.state=='swap'?'Recommended swap':'Closest in archive'}</h3>${alt?`<b>${esc(alt.f.mfr)} ${esc(alt.f.family)}</b>${alt.f.sample?' <span class="raw">(sample product)</span>':''} <span class="score ${alt.score<70?'lo':''}">${alt.score}</span><div class="raw"><code>${esc(code(alt.f,sp))}</code></div><div class="cs">${csLink(alt.f.cs)}</div>${whyList(alt)}`:'<div class="raw">Nothing in the archive is in this category.</div>'}</div></div>
   <div class="opts">${alt?`<button type="button" class="small" data-choose="${esc(l.k)}" data-v="${esc(alt.f.id)}" aria-pressed="${l.sel==alt.f.id}">Use swap</button>`:''}${sp.specMfr?`<button type="button" class="small" data-choose="${esc(l.k)}" data-v="spec" aria-pressed="${l.sel=='spec'}">Source as specified</button>`:''}<button type="button" class="small" data-choose="${esc(l.k)}" data-v="" aria-pressed="${!l.pick}">Leave out</button><button type="button" class="small" data-ai="${esc(l.k)}" aria-expanded="${aiOn(l.k)}">${aiOn(l.k)?'Hide alternatives':'Ask AI for alternatives'}</button></div>
-  <div class="links">${sp.specMfr?`<a href="${srch(sp.specMfr+' '+(sp.cat||sp.desc)+' spec sheet pdf')}" target="_blank" rel="noopener">Find the specified cut sheet</a><a href="${srch(sp.specMfr+' lighting manufacturer rep agency')}" target="_blank" rel="noopener">Find the ${esc(sp.specMfr)} rep</a>`:''}<a href="${srch((sp.desc||'').slice(0,80)+' LED fixture spec sheet')}" target="_blank" rel="noopener">Search for equals</a></div>
+  <div class="links">${sp.specMfr?`<a href="${srch(sp.specMfr+' lighting manufacturer rep agency')}" target="_blank" rel="noopener">Find the ${esc(sp.specMfr)} rep</a>`:''}<a href="${srch((sp.desc||'').slice(0,80)+' LED fixture spec sheet')}" target="_blank" rel="noopener">Search for equals</a></div>
   ${aiOn(l.k)?vAlts(s,l):''}
   </section>`}).join('')||'<div class="empty">Nothing to source. Go on to price requests.</div>'}</div>`;
 }
@@ -731,24 +839,24 @@ function aiPrompt(s,l,X){
 function vAlts(s,l){
   const X=altsFor(l),svc=st.ai[l.k].svc,P=aiPrompt(s,l,X),u=encodeURIComponent(P);
   return `<div class="ai"><p><b>Alternatives for ${esc(l.sp.tag)}.</b> ${esc(altNote(l.sp,X))}</p>
-  ${X.length?`<ol class="alts">${X.map(x=>`<li><div><b>${esc(x.f.mfr)} ${esc(x.f.family)}</b>${x.f.sample?' <span class="raw">(sample product)</span>':''} <span class="score ${x.score<70?'lo':''}">${x.score}</span>${x.f.id==l.a.alt?.f.id?'<span class="raw">current swap</span>':''}<div class="raw"><code>${esc(code(x.f,l.sp))}</code>${/^https?:/.test(x.f.url||'')?` · <a href="${esc(x.f.url)}" target="_blank" rel="noopener">Cut sheet</a>`:''}</div>${whyList(x)}</div><button type="button" class="small" data-choose="${esc(l.k)}" data-v="${esc(x.f.id)}" aria-pressed="${l.sel==x.f.id}">${l.sel==x.f.id?'In the bid':'Use this'}</button></li>`).join('')}</ol>`:''}
+  ${X.length?`<ol class="alts">${X.map(x=>`<li><div><b>${esc(x.f.mfr)} ${esc(x.f.family)}</b>${x.f.sample?' <span class="raw">(sample product)</span>':''} <span class="score ${x.score<70?'lo':''}">${x.score}</span>${x.f.id==l.a.alt?.f.id?'<span class="raw">current swap</span>':''}<div class="raw"><code>${esc(code(x.f,l.sp))}</code> · ${csLink(x.f.cs)}</div>${whyList(x)}</div><button type="button" class="small" data-choose="${esc(l.k)}" data-v="${esc(x.f.id)}" aria-pressed="${l.sel==x.f.id}">${l.sel==x.f.id?'In the bid':'Use this'}</button></li>`).join('')}</ol>`:''}
   ${svc?`<p class="raw" style="white-space:pre-line">${esc(svc)}</p>`:''}
   <p class="raw">To look beyond the archive, ask a free AI chat. The prompt carries the full spec and these results.</p>
   <div class="links"><button type="button" class="small" data-aiprompt="${esc(l.k)}">Copy the prompt</button><a href="https://claude.ai/new?q=${u}" target="_blank" rel="noopener">Ask Claude</a><a href="https://chatgpt.com/?q=${u}" target="_blank" rel="noopener">Ask ChatGPT</a></div></div>`;
 }
 function reqText(s,M,ls){
-  const sc=ls.filter(l=>l.pick.from=='spec');
+  const cs=ls.map(l=>({l,c:bidSheet(l)})),sc=cs.filter(x=>x.c.kind!='pdf').map(x=>x.l),have=cs.filter(x=>x.c.kind=='pdf');
   return `Subject: Price request, ${s.project}${s.bid?', bid '+fmtD(s.bid):''}\n\nHello ${M} team,\n\nPlease quote the fixtures below for ${s.project}${s.architect?' ('+s.architect+')':''}.${s.bid?' Bid date is '+fmtD(s.bid)+'.':''}\n\n`+
   ls.map(l=>{const o=readOrder(l),asSpec=l.pick.from=='spec'||l.pick.x?.bod,opt=asSpec?o.d.segs.filter(g=>g.val&&g.key!='series').map(g=>g.val):[],unk=asSpec?o.d.segs.filter(g=>g.key=='unknown').map(g=>g.t):[];
     return `Type ${l.sp.tag}: ${l.qty||'TBD'} ${l.sp.unit}, ${l.ocode}\n   ${l.pick.family}. ${l.basis}.${l.sp.notes?' Note: '+l.sp.notes+'.':''}`+(opt.length?`\n   As specified: ${opt.join('; ')}.`:'')+(asSpec&&o.drivers.length?`\n   Please show any upcharge for: ${o.drivers.join('; ')}.`:'')+(unk.length?`\n   Please confirm what ${unk.join(', ')} ${unk.length>1?'mean':'means'} in this catalog number.`:'')+o.conf.filter(c=>/separate|Required/.test(c)).map(c=>`\n   ${c}.`).join('')}).join('\n')+
   `\n\nPlease include unit pricing, lead time and freight terms, and flag any option in the codes above that you would change.`+
-  (sc.length?`\n\nWe do not have current cut sheets for type${sc.length>1?'s':''} ${sc.map(l=>l.sp.tag).join(', ')}. Please send the spec sheet and ordering guide with your quote.`:'')+
-  ((cs=>cs.length?`\n\nCut sheets on file: ${cs.join(', ')}`:'')([...new Set(ls.filter(l=>l.pick.from=='archive').map(l=>l.pick.sheet).filter(Boolean))]))+`\n\nThank you`;
+  (sc.length?`\n\nWe do not have a cut sheet for type${sc.length>1?'s':''} ${sc.map(l=>l.sp.tag).join(', ')}. Please send the spec sheet and ordering guide with your quote.`:'')+
+  (have.length?`\n\nCut sheets we are working from. Please tell us if there is a newer one:\n${have.map(x=>`Type ${x.l.sp.tag}: ${x.c.url}`).join('\n')}`:'')+`\n\nThank you`;
 }
 function vReqs(s,bid){
   const by={};bid.forEach(l=>(by[l.pick.mfr]=by[l.pick.mfr]||[]).push(l));
   const M=Object.keys(by);
-  return `<div class="lede"><div><h2>${M.length} price request${M.length==1?'':'s'} for ${esc(s.project)}</h2><p>One email per manufacturer, built from steps 1 and 2. Sourced items ask for the cut sheet too. Copy one into your mail; later the project mailbox sends these after you approve them.</p></div></div>
+  return `<div class="lede"><div><h2>${M.length} price request${M.length==1?'':'s'} for ${esc(s.project)}</h2><p>One email per manufacturer, built from steps 1 and 2. Each one lists the cut sheets on file and asks for any that are missing. Copy one into your mail; later the project mailbox sends these after you approve them.</p></div></div>
   <div class="reqs">${M.map(m=>{const r=(st.rq||{})[s.project+':'+m]||{};return `<section class="req"><header><h2>${esc(m)}</h2><button type="button" data-copyreq="${esc(m)}">Copy email</button></header>
   <div class="opts" style="margin:0 0 8px"><button type="button" class="small" data-rq="${esc(m)}" data-f="sent" aria-pressed="${!!r.sent}">${r.sent?'Sent '+esc(fmtD(r.sent)):'Mark sent'}</button><button type="button" class="small" data-rq="${esc(m)}" data-f="recv" aria-pressed="${!!r.recv}">${r.recv?'Quote in '+esc(fmtD(r.recv)):'Mark quote received'}</button>${r.sent&&!r.recv?`<span class="raw" style="align-self:center">Waiting ${Math.max(0,Math.round((Date.now()-new Date(r.sent+'T12:00').getTime())/864e5))} days</span>`:''}</div><pre>${esc(reqText(s,m,by[m]))}</pre></section>`}).join('')||'<div class="empty">Nothing is in the bid yet.</div>'}</div>`;
 }
@@ -764,12 +872,12 @@ function vBid(s,L){
   return `<div class="lede"><div><h2>Pricing and bid package</h2><p>Enter the manufacturer's cost per unit and lead time as quotes come in. Markup turns cost into the sell price on the quote; freight is added as one line. Cost and margin stay on this screen and never go on the quote.</p></div></div>
   <div class="pd"><label>Markup %<input id="mk" inputmode="decimal" value="${o.mk||''}" placeholder="0" style="width:6em"></label><label>Freight $<input id="fr" inputmode="decimal" value="${o.fr||''}" placeholder="0" style="width:8em"></label><label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px"><input type="checkbox" id="lot" ${o.lot?'checked':''} style="width:22px;height:22px;min-height:0"> Quote as one lot price</label>
   <span class="raw">Cost ${money(T.cost)} · Sell ${money(T.sell)} · Margin ${money(T.margin)}${T.sell?' ('+T.pct.toFixed(1)+'%)':''}</span></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Manufacturer and code</th><th class="num">Qty</th><th class="num">Unit cost</th><th>Lead time</th><th class="num">Unit sell</th><th class="num">Extended sell</th></tr></thead><tbody>${B.map(b=>`<tr><td class="tag" data-l="Type">${esc(b.sp.tag)}</td><td data-l="Product">${esc(b.pick.mfr)}<div class="raw"><code>${esc(b.ocode)}</code></div></td><td class="num" data-l="Qty">${b.qty||'—'}<span class="unit">${b.sp.unit}</span></td>
+  <div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Manufacturer and code</th><th class="num">Qty</th><th class="num">Unit cost</th><th>Lead time</th><th class="num">Unit sell</th><th class="num">Extended sell</th></tr></thead><tbody>${B.map(b=>`<tr><td class="tag" data-l="Type">${esc(b.sp.tag)}</td><td data-l="Product">${esc(b.pick.mfr)}<div class="raw"><code>${esc(b.ocode)}</code></div><div class="cs">${csLink(bidSheet(b))}</div></td><td class="num" data-l="Qty">${b.qty||'—'}<span class="unit">${b.sp.unit}</span></td>
   <td class="num" data-l="Unit price"><input inputmode="decimal" data-price="${esc(b.k)}" value="${isFinite(b.price)?b.price:''}" aria-label="Unit cost for ${esc(b.sp.tag)}"></td><td data-l="Lead time"><input class="lead" data-lead="${esc(b.k)}" value="${esc(b.lead)}" aria-label="Lead time for ${esc(b.sp.tag)}"></td><td class="num" data-l="Unit sell">${money(b.sell)||'—'}</td><td class="num" data-l="Extended sell">${money(b.ext)||'—'}</td></tr>`).join('')}</tbody></table></div>
   <div class="sheet">
     <div class="hd"><div><span>Lighting fixture quotation</span><strong>${esc(s.project)}</strong></div><div><span>Architect</span>${esc(s.architect||'Not given')}</div><div><span>Bid date</span>${esc(fmtD(s.bid)||'Not set')}</div><div><span>Quote</span>${esc(quoteNo(s))}<br>${esc(today)}</div></div>
     <div class="scroll"><table><thead><tr><th>Type</th><th>Description</th><th>Manufacturer</th><th>Catalog number</th><th class="num">Qty</th>${T.lot?'':'<th class="num">Unit</th><th class="num">Extended</th>'}<th>Lead</th><th>Basis</th></tr></thead><tbody>
-    ${B.map(b=>`<tr><td><b>${esc(b.sp.tag)}</b></td><td>${esc(b.pick.family)}</td><td>${esc(b.pick.mfr)}</td><td><code>${esc(b.ocode)}</code></td><td class="num">${b.qty||'—'} ${b.sp.unit}</td>${T.lot?'':`<td class="num">${money(b.sell)||'—'}</td><td class="num">${money(b.ext)||'—'}</td>`}<td style="white-space:nowrap">${esc(b.lead)}</td><td>${esc(b.basis)}</td></tr>`).join('')}
+    ${B.map(b=>`<tr><td><b>${esc(b.sp.tag)}</b></td><td>${esc(b.pick.family)}</td><td>${esc(b.pick.mfr)}</td><td>${(c=>c.kind=='pdf'?`<a href="${esc(c.url)}" target="_blank" rel="noopener"><code>${esc(b.ocode)}</code></a>`:`<code>${esc(b.ocode)}</code>`)(bidSheet(b))}</td><td class="num">${b.qty||'—'} ${b.sp.unit}</td>${T.lot?'':`<td class="num">${money(b.sell)||'—'}</td><td class="num">${money(b.ext)||'—'}</td>`}<td style="white-space:nowrap">${esc(b.lead)}</td><td>${esc(b.basis)}</td></tr>`).join('')}
     ${T.fr&&!T.lot?`<tr><td></td><td colspan="${T.lot?4:6}">Freight</td><td class="num">${money(T.fr)}</td><td colspan="2"></td></tr>`:''}
     <tr class="tot"><td colspan="${T.lot?4:6}">${T.lot?'Lot price, all types above'+(T.fr?', freight included':''):'Total'}${miss?` (${miss} line${miss==1?'':'s'} not priced yet)`:''}</td><td class="num">${money(T.grand)}</td><td colspan="2"></td></tr></tbody></table></div>
     <div class="terms"><div><h3>Not included</h3><ul>${ex.map(l=>`<li>Type ${esc(l.sp.tag)}: ${esc(l.sp.flags.byOwner?'by owner':'not in this bid')}</li>`).join('')||'<li>Nothing excluded</li>'}</ul></div>
@@ -777,15 +885,15 @@ function vBid(s,L){
   </div>
   <div class="acts"><button class="solid" type="button" id="cpX">Copy for Excel</button><button type="button" id="cpT">Copy as email text</button></div>`;
 }
-let AF={q:'',cat:'',brand:'',src:''};
+let AF={q:'',cat:'',brand:'',src:'',cs:''};
 function archParts(){
   const w=AF.q.toLowerCase().split(/\s+/).filter(Boolean);
-  const R=LIB.filter(f=>(!AF.src||(AF.src=='sample')==!!f.sample)&&(!AF.cat||f.cat==AF.cat)&&(!AF.brand||f.mfr==AF.brand)&&w.every(x=>f.text.includes(x)));
+  const R=LIB.filter(f=>(!AF.src||(AF.src=='sample')==!!f.sample)&&(!AF.cat||f.cat==AF.cat)&&(!AF.brand||f.mfr==AF.brand)&&(!AF.cs||(AF.cs=='miss'?f.cs.kind=='none'||f.cs.kind=='page':f.cs.kind==AF.cs))&&w.every(x=>f.text.includes(x)));
   const cats=[...new Set(LIB.map(f=>f.cat))].sort(),brands=[...new Set(LIB.map(f=>f.mfr))].sort();
   const sh=R.slice(0,300);
-  return {lede:`<div class="lede"><div><h2>Fixture archive: ${arch.n??LIB.length} catalog products${arch.ns?' and '+arch.ns+' sample products':''} from ${brands.length} brands</h2><p>${esc(arch.src||'')}${arch.updated?', updated '+esc(fmtD(arch.updated)):''}. ${esc(arch.note||'')} Uploaded schedules are matched against this list.</p></div></div>`,afl:`<div class="afl"><input id="aq" class="big" type="search" value="${esc(AF.q)}" placeholder="Search fixtures and schedules: brand, catalog number, family, project, spec" aria-label="Search fixtures and schedules">
+  return {lede:`<div class="lede"><div><h2>Fixture archive: ${arch.n??LIB.length} catalog products${arch.ns?' and '+arch.ns+' sample products':''} from ${brands.length} brands</h2><p>${esc(arch.src||'')}${arch.updated?', updated '+esc(fmtD(arch.updated)):''}. ${esc(arch.note||'')} Uploaded schedules are matched against this list. ${(r=>`${r.filter(f=>f.cs.kind=='pdf').length} of ${r.length} catalog products have a cut sheet; the rest open the maker's product page or are marked.`)(LIB.filter(f=>!f.sample))}</p></div></div>`,afl:`<div class="afl"><input id="aq" class="big" type="search" value="${esc(AF.q)}" placeholder="Search fixtures and schedules: brand, catalog number, family, project, spec" aria-label="Search fixtures and schedules">
   <select id="acat" aria-label="Category"><option value="">All categories</option>${cats.map(c=>`<option ${AF.cat==c?'selected':''}>${esc(c)}</option>`).join('')}</select><select id="asrc" aria-label="Source"><option value="">Catalog and sample</option><option value="real" ${AF.src=='real'?'selected':''}>Catalog only</option><option value="sample" ${AF.src=='sample'?'selected':''}>Samples only</option></select>
-  <select id="abr" aria-label="Brand"><option value="">All brands</option>${brands.map(c=>`<option ${AF.brand==c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>`,tbl:`<div class="scroll"><table class="stack"><thead><tr><th>Code</th><th>Manufacturer</th><th>Family</th><th>Category</th><th>Mounting</th><th class="num">Lumens</th><th>CCT</th><th>Dimming</th><th>Status</th><th>Cut sheet</th></tr></thead><tbody>${sh.map(f=>`<tr><td data-l="Code"><b>${esc(f.code)}</b></td><td data-l="Manufacturer">${esc(f.mfr)}</td><td data-l="Family">${esc(f.family)}${f.sample?' <span class="raw">(sample)</span>':''}</td><td data-l="Category">${esc(f.cat)}</td><td data-l="Mounting">${esc(f.mount.join(', '))}</td><td class="num" data-l="Lumens">${f.lmax?f.lmin.toLocaleString()+' to '+f.lmax.toLocaleString()+(f.lunit=='lm/ft'?' /ft':''):'<span class="raw">not read</span>'}</td><td data-l="CCT">${esc(f.ccts.join(', '))}</td><td data-l="Dimming">${esc(f.dim.join(', '))}</td><td data-l="Status">${f.status=='discontinued'?`<span class="st swap">Discontinued</span>${f.repl?`<div class="raw">Use ${esc(f.repl)}</div>`:''}`:'Active'}</td><td data-l="Cut sheet">${/^https?:/.test(f.url)?`<a href="${esc(f.url)}" target="_blank" rel="noopener">Open</a>`:esc(f.sheet||'')}</td></tr>`).join('')}</tbody></table></div>
+  <select id="abr" aria-label="Brand"><option value="">All brands</option>${brands.map(c=>`<option ${AF.brand==c?'selected':''}>${esc(c)}</option>`).join('')}</select><select id="acs" aria-label="Cut sheet"><option value="">Any cut sheet</option><option value="pdf" ${AF.cs=='pdf'?'selected':''}>Has a cut sheet</option><option value="miss" ${AF.cs=='miss'?'selected':''}>Needs a cut sheet</option></select></div>`,tbl:`<div class="scroll"><table class="stack"><thead><tr><th>Code</th><th>Manufacturer</th><th>Family</th><th>Category</th><th>Mounting</th><th class="num">Lumens</th><th>CCT</th><th>Dimming</th><th>Status</th><th>Cut sheet</th></tr></thead><tbody>${sh.map(f=>`<tr><td data-l="Code"><b>${esc(f.code)}</b></td><td data-l="Manufacturer">${esc(f.mfr)}</td><td data-l="Family">${esc(f.family)}${f.sample?' <span class="raw">(sample)</span>':''}</td><td data-l="Category">${esc(f.cat)}</td><td data-l="Mounting">${esc(f.mount.join(', '))}</td><td class="num" data-l="Lumens">${f.lmax?f.lmin.toLocaleString()+' to '+f.lmax.toLocaleString()+(f.lunit=='lm/ft'?' /ft':''):'<span class="raw">not read</span>'}</td><td data-l="CCT">${esc(f.ccts.join(', '))}</td><td data-l="Dimming">${esc(f.dim.join(', '))}</td><td data-l="Status">${f.status=='discontinued'?`<span class="st swap">Discontinued</span>${f.repl?`<div class="raw">Use ${esc(f.repl)}</div>`:''}`:'Active'}</td><td data-l="Cut sheet">${csLink(f.cs)}</td></tr>`).join('')}</tbody></table></div>
   ${R.length>sh.length?`<p class="raw">Showing 300 of ${R.length}. Narrow the search to see the rest.</p>`:''}${R.length?'':'<div class="empty">Nothing in the archive matches.</div>'}`};
 }
 function vArchive(){const a=archParts();return a.lede+a.afl+a.tbl}
@@ -793,7 +901,7 @@ function vSearch(){
   const w=AF.q.toLowerCase().split(/\s+/).filter(Boolean),hits=[];
   if(w.length)S.forEach((x,i)=>{for(const l of lines(x)){const t=(x.project+' '+l.row.cells.join(' ')+' '+tagList(l.sp).map(y=>y[1]).join(' ')+' '+(l.pick?l.pick.mfr+' '+l.pick.family:'')).toLowerCase();if(w.every(y=>t.includes(y)))hits.push({x,i,l})}});
   const a=archParts();
-  return `${a.afl}${w.length?`<h2>${hits.length} line${hits.length==1?'':'s'} in your schedules</h2>${hits.length?`<div class="scroll"><table class="stack hits"><thead><tr><th>Project</th><th>Type</th><th>Architect's spec</th><th>Specified</th><th>In the bid as</th></tr></thead><tbody>${hits.slice(0,60).map(h=>`<tr><td data-l="Project"><button type="button" class="link" data-open="${h.i}|${esc(h.l.sp.tag)}">${esc(h.x.project)}</button></td><td class="tag" data-l="Type">${esc(h.l.sp.tag)}</td><td data-l="Spec">${esc(h.l.sp.desc)}</td><td data-l="Specified">${esc([h.l.sp.mfr,h.l.sp.cat].filter(Boolean).join(' '))}</td><td data-l="In bid as"><span class="st ${h.l.state}">${STATE[h.l.state]}</span> ${h.l.pick?esc(h.l.pick.mfr+' '+h.l.pick.family):''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="raw">No schedule lines match.</p>'}`:''}${a.lede}${a.tbl}`;
+  return `${a.afl}${w.length?`<h2>${hits.length} line${hits.length==1?'':'s'} in your schedules</h2>${hits.length?`<div class="scroll"><table class="stack hits"><thead><tr><th>Project</th><th>Type</th><th>Architect's spec</th><th>Specified</th><th>In the bid as</th></tr></thead><tbody>${hits.slice(0,60).map(h=>`<tr><td data-l="Project"><button type="button" class="link" data-open="${h.i}|${esc(h.l.sp.tag)}">${esc(h.x.project)}</button></td><td class="tag" data-l="Type">${esc(h.l.sp.tag)}</td><td data-l="Spec">${esc(h.l.sp.desc)}</td><td data-l="Specified">${esc([h.l.sp.mfr,h.l.sp.cat].filter(Boolean).join(' '))}${csCell(h.l,1)}</td><td data-l="In bid as"><span class="st ${h.l.state}">${STATE[h.l.state]}</span> ${h.l.pick?esc(h.l.pick.mfr+' '+h.l.pick.family):''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="raw">No schedule lines match.</p>'}`:''}${a.lede}${a.tbl}`;
 }
 const dDiff=d=>{if(!d)return NaN;const [y,m,dd]=d.split('-').map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,dd)-t)/864e5)};
 function followDue(){
@@ -837,7 +945,7 @@ function vSvc(){
 /* ---------- actions ---------- */
 function bidCopy(asText){
   const s=S[pi],B=bidRows(lines(s),s),T=bidTot(B,s),terms=st.terms??TERMS;
-  if(!asText){const r=[['Type','Description','Manufacturer','Catalog number','Qty','Unit',...(T.lot?[]:['Unit price','Extended']),'Lead time','Basis'],...B.map(b=>[b.sp.tag,b.pick.family,b.pick.mfr,b.ocode,b.qty,b.sp.unit,...(T.lot?[]:[isFinite(b.sell)?b.sell:'',isFinite(b.ext)?b.ext:'']),b.lead,b.basis]),...(T.fr&&!T.lot?[['','Freight','','','','','',T.fr]]:[]),T.lot?['','','','','','Lot price',T.grand]:['','','','','','','Total',T.grand]];
+  if(!asText){const r=[['Type','Description','Manufacturer','Catalog number','Qty','Unit',...(T.lot?[]:['Unit price','Extended']),'Lead time','Basis','Cut sheet'],...B.map(b=>[b.sp.tag,b.pick.family,b.pick.mfr,b.ocode,b.qty,b.sp.unit,...(T.lot?[]:[isFinite(b.sell)?b.sell:'',isFinite(b.ext)?b.ext:'']),b.lead,b.basis,(c=>c.kind=='pdf'||c.kind=='page'?c.url:'')(bidSheet(b))]),...(T.fr&&!T.lot?[['','Freight','','','','','',T.fr]]:[]),T.lot?['','','','','','Lot price',T.grand]:['','','','','','','Total',T.grand]];
     return `${s.project} lighting quotation ${quoteNo(s)}\n`+r.map(x=>x.join('\t')).join('\n')+'\n\n'+terms}
   return `${s.project}: lighting fixture quotation ${quoteNo(s)}\nArchitect: ${s.architect||'Not given'}. Bid date: ${fmtD(s.bid)||'Not set'}.\n\n`+B.map(b=>`Type ${b.sp.tag}: ${b.qty} ${b.sp.unit}, ${b.pick.mfr} ${b.ocode}`+(T.lot?'':`, ${money(b.sell)||'TBD'} each, ${money(b.ext)||'TBD'}`)+`, lead ${b.lead||'TBD'}`).join('\n')+(T.fr&&!T.lot?`\n\nFreight: ${money(T.fr)}`:'')+`\n\n${T.lot?'Lot price':'Total'}: ${money(T.grand)}\n\n${terms}`;
 }
@@ -955,13 +1063,18 @@ $('out').addEventListener('change',e=>{const t=e.target,d=t.dataset;
   else if(d.crm){const c=crm(d.crm);c[d.f]=t.type=='checkbox'?(t.checked?'show':'hide'):t.value;if(d.f=='qurl'&&t.value&&!/^https:\/\//i.test(t.value))toast('Clients only see links that start with https://');if(d.f=='status'&&/submitted/i.test(t.value)&&!c.subm)c.subm=new Date().toLocaleDateString('en-CA');touch(d.crm);render()}
   else if(d.intake){intakeStatus(d.intake,t.value)}
   else if(t.id=='skey'){KEY=t.value.trim();PORTAL.codes=PORTAL.intake=null;try{localStorage.setItem('lbd1key',KEY)}catch(x){}render();if(KEY)sync('pull')}
-  else if(t.id=='acat'){AF.cat=t.value;render()}else if(t.id=='abr'){AF.brand=t.value;render()}else if(t.id=='asrc'){AF.src=t.value;render()}});
+  else if(t.id=='acat'){AF.cat=t.value;render()}else if(t.id=='abr'){AF.brand=t.value;render()}else if(t.id=='acs'){AF.cs=t.value;render()}
+  else if(t.id=='csurl'){const v=t.value.trim();if(!/^https:\/\/hook\.[a-z0-9.-]+\/\w+$/i.test(v)){toast('That is not a Make webhook address');return}CSURL=v;try{localStorage.setItem('lbd1cs',v)}catch(x){}render();csLoad();toast('Cut sheet finder connected')}else if(t.id=='asrc'){AF.src=t.value;render()}});
 let atm;
 $('out').addEventListener('input',e=>{const t=e.target;if(t.id=='terms'){st.terms=t.value;save()}
   if(t.id=='aq'){AF.q=t.value;clearTimeout(atm);atm=setTimeout(()=>{const p=t.selectionStart;render();const n=$('aq');n.focus();n.setSelectionRange(p,p)},150)}});
 $('out').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.choose!=null){setK(d.choose,'pick',d.v);setK(d.choose,'ok',true);render()}
   if(d.ai)askAi(d.ai);
+  if(d.csset)csSet(d.csset);
+  if(d.csfind){const h=lineAt(d.csfind);if(h&&!csBusy){csBusy=specSheet(h.l).k;render();csFind(h.l).then(c=>toast(c?'Cut sheet found':'Nothing found that is clearly this product'),e=>toast(e.name=='AbortError'?'The finder did not answer':e.message)).finally(()=>{csBusy=null;render()})}}
+  if(t.id=='csAll')csFindAll(S[pi]);
+  if(t.id=='csCopy')copy(csList(S[pi],lines(S[pi])),'Cut sheet list copied');
   if(d.cmpcsv!=null)copy(cmpCsv(),'Comparison copied as CSV. Paste it into a sheet.');
   if(d.aiprompt){for(const x of S){const l=lines(x).find(z=>z.k==d.aiprompt);if(l){copy(aiPrompt(x,l,altsFor(l)),'Prompt copied. Paste it into any AI chat.');break}}}
   if(t.id=='pdX'){const s=S[pi];S.splice(pi,1);saveUp();pi=Math.max(0,pi-1);toast('Removed '+s.project);render()}
@@ -994,13 +1107,14 @@ async function addFiles(files){
   log(msgs.join('<br>')+(n?'<br>Uploads are kept in this browser until you remove them.':''));
   if(n){pi=S.length-1;st.pi=pi;tab='types';area='bid';st.area='bid';save()}
   render();
+  if(n&&CSURL)(async()=>{for(const s of S.slice(-n))await csFindAll(s,true)})();
 }
 $('pgo').addEventListener('click',()=>{
   const t=$('ptext').value;if(!t.trim()){toast('Paste the schedule rows first');return}
   const s=toSchedule(parseDelim(t),{project:uniqName($('pname').value.trim()||'Pasted schedule'),file:'pasted rows',reader:'Pasted',uploaded:true,at:new Date().toISOString()});
   if(!s||!s.rows.length){toast('No rows found. Include the header row.');return}
   S.push(s);saveUp();pi=S.length-1;$('ptext').value='';$('pastebox').open=false;const L=lines(s),c=x=>L.filter(l=>l.state==x).length;
-  log(`<b>${esc(s.project)}</b>: ${L.length} types, ${c('archive')} in archive, ${c('swap')} swaps, ${c('source')} to source.`);st.pi=pi;go('bid','types')});
+  log(`<b>${esc(s.project)}</b>: ${L.length} types, ${c('archive')} in archive, ${c('swap')} swaps, ${c('source')} to source.`);st.pi=pi;go('bid','types');csFindAll(s,true)});
 $('files').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
 let dc=0;
 addEventListener('dragenter',e=>{if(e.dataTransfer?.types?.includes('Files')){dc++;$('drop').classList.add('on')}});
@@ -1010,7 +1124,7 @@ addEventListener('drop',e=>{e.preventDefault();dc=0;$('drop').classList.remove('
 
 const arr=v=>Array.isArray(v)?v:String(v??'').split(/[\s,;]+/).filter(Boolean);
 function fromArchive(a){
-  return {id:a.id||a.model_prefix,code:a.model_prefix||a.id,mfr:a.brand||a.manufacturer,parent:a.manufacturer,family:a.family||'',cat:String(a.category||'other').toLowerCase(),mount:arr(a.mounting).map(x=>x.toLowerCase()),lmin:+a.lumens_min||0,lmax:+a.lumens_max||0,lunit:a.lumens_unit||'lm',ccts:arr(a.cct).map(Number).filter(Boolean),cri:arr(a.cri).map(Number).filter(Boolean),volt:arr(a.voltage),dim:arr(a.dimming),em:a.emergency===true||a.emergency==='true'?true:a.emergency===false||a.emergency==='false'?false:null,wet:a.wet_location||'',url:a.cutsheet_url||a.drive_url||a.product_url||'',sheet:(a.cutsheet_url||'').split('/').pop()||'',status:a.status||'active',repl:a.replaced_by||'',options:Array.isArray(a.options)?a.options:[],sample_code:a.ordering_sample||'',prefixes:arr(a.code_prefixes),series:a.series||'',parts:Array.isArray(a.components)?a.components:[],seen:+a.spec_count||0};
+  return {id:a.id||a.model_prefix,code:a.model_prefix||a.id,mfr:a.brand||a.manufacturer,parent:a.manufacturer,family:a.family||'',cat:String(a.category||'other').toLowerCase(),mount:arr(a.mounting).map(x=>x.toLowerCase()),lmin:+a.lumens_min||0,lmax:+a.lumens_max||0,lunit:a.lumens_unit||'lm',ccts:arr(a.cct).map(Number).filter(Boolean),cri:arr(a.cri).map(Number).filter(Boolean),volt:arr(a.voltage),dim:arr(a.dimming),em:a.emergency===true||a.emergency==='true'?true:a.emergency===false||a.emergency==='false'?false:null,wet:a.wet_location||'',url:a.cutsheet_url||a.drive_url||a.product_url||'',page:a.product_url||'',sheet:(a.cutsheet_url||'').split('/').pop()||'',status:a.status||'active',repl:a.replaced_by||'',options:Array.isArray(a.options)?a.options:[],sample_code:a.ordering_sample||'',prefixes:arr(a.code_prefixes),series:a.series||'',parts:Array.isArray(a.components)?a.components:[],seen:+a.spec_count||0};
 }
 /* browser cache for the live archive feed (IndexedDB: too big for localStorage) */
 function feedCache(op,val){return new Promise(res=>{try{const q=indexedDB.open('lbd-cache',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>res(null);
@@ -1031,6 +1145,7 @@ async function boot(){
       const old=await feedCache('get');if(old&&useFeed(old,true))redraw();
       try{const r=await fetch(meta.archive_live,{credentials:'omit'});if(r.ok){const A=await r.json();if(useFeed(A,false)){redraw();feedCache('put',A)}}}catch(x){}
     },0);
+    try{const r=await fetch('schedules/cutsheets.json');if(r.ok)CSM=(await r.json()).sheets||[]}catch(x){}
     buildLib(parts);
     finishLib();
     for(const e of meta.schedules||[]){try{const s=toSchedule(parseDelim(await (await fetch('schedules/'+e.file)).text()),e);if(s)S.push(s)}catch(x){}}
@@ -1043,15 +1158,21 @@ function buildLib(parts){
     if(parts.length){
       // seed first (keeps ordering options and specs); the live feed updates links and status and adds new products
       const key=f=>norm(f.mfr)+':'+norm(f.code),by=new Map(),live=parts.find(p=>p.src=='live');
-      for(const p of parts.filter(p=>p.src!='live'))for(const f of p.F)if(!by.has(key(f)))by.set(key(f),f);
+      for(const p of parts.filter(p=>p.src!='live'))for(const f of p.F){const k=key(f),o=by.get(k);if(!o)by.set(k,f);else if(o.id!=f.id&&norm(o.family)!=norm(f.family)&&p.src!='live')by.set(k+':'+norm(f.family),f)}
       let added=0,upd=0;
-      if(live)for(const f of live.F){const o=by.get(key(f));if(o){if(f.url)o.url=f.url;if(f.sheet)o.sheet=f.sheet;if(f.status)o.status=f.status;if(f.repl)o.repl=f.repl;upd++}else{by.set(key(f),f);added++}}
+      // a live record refreshes a seed one when it is the same product (id, or brand + prefix + family, or the only one with that prefix);
+      // otherwise it is its own product, so TROV L50 and TROV L60 each keep their own cut sheet
+      if(live){const ids=new Map([...by.values()].map(f=>[f.id,f])),fam=new Map([...by.values()].map(f=>[key(f)+':'+norm(f.family),f])),cnt={};for(const f of live.F)cnt[key(f)]=(cnt[key(f)]||0)+1;
+        for(const f of live.F){const k=key(f),kf=k+':'+norm(f.family),o=ids.get(f.id)||fam.get(kf)||(cnt[k]==1&&f.code?by.get(k):null);
+          if(o){if(f.url&&(CSL.kind(f.url)=='pdf'||CSL.kind(o.url)!='pdf')){o.url=f.url;if(f.sheet)o.sheet=f.sheet}if(f.page)o.page=f.page;if(f.status)o.status=f.status;if(f.repl)o.repl=f.repl;upd++}
+          else{by.set(by.has(k)?by.has(kf)?kf+':'+f.id:kf:k,f);ids.set(f.id,f);if(!fam.has(kf))fam.set(kf,f);added++}}}
       LIB=[...by.values()];const seed=parts.find(p=>p.src!='live'&&!p.A.sample)||parts[0];
       arch={src:live?`Seed archive plus live feed${live.cached?' (copy kept in this browser, refreshing)':''} (${live.F.length} crawled, ${added} new, ${upd} refreshed)`:meta.archive_live?'Seed archive (live feed not reachable from here)':'Archive file',updated:String((live&&live.F.length?live.A.updated:seed.A.updated)||'').slice(0,10),note:seed.A.note||'',n:LIB.filter(f=>!f.sample).length,ns:LIB.filter(f=>f.sample).length}}
     else{LIB=[];arch={src:'No archive file found'}}
 }
 function finishLib(){
     LIB.forEach(f=>{const z=f.family.match(/\b(\d{1,2})\b(?!\s*v)/i);if(z&&/downlight|cylinder|pendant/.test(f.cat))f.size=+z[1];const h=f.family.toLowerCase().match(/\b(round|square)\b/);if(h)f.shape=h[1]});
+    csMemo=new Map();csBrand=new Map();LIB.forEach(f=>{f.cs=fixSheet(f)});
     LIB.forEach(f=>f.text=[f.code,f.mfr,f.parent,f.family,f.cat,f.mount.join(' '),f.ccts.join(' '),f.dim.join(' '),f.status].join(' ').toLowerCase());
     if($('ver'))$('ver').textContent=LIB.length?`${arch.n??LIB.length} catalog products in the archive${arch.updated?', updated '+fmtD(arch.updated):''}`:'';
 }
@@ -1062,6 +1183,7 @@ function boot2(){
   area=AREAS.some(a=>a[0]==st.area)?st.area:st.tab=='source'?'source':st.tab=='archive'?'search':'search';
   render();
   if(REG&&KEY)sync('pull');
+  if(CSURL)csLoad();
 }
 boot();
 }

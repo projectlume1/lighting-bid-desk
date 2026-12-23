@@ -30,10 +30,22 @@ The bid desk is published encrypted behind a team password; the client portal is
 - Rows can also be pasted straight from Excel, a PDF or an email.
 - Scanned or drawing-sheet PDFs need the optional AI reader service (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
 
+## Cut sheets
+
+Every fixture type shows its cut sheet wherever it appears: search, reading, sourcing, compare, pricing, the quote and the price requests. The app looks in this order:
+
+1. a link someone added by hand (**Change link**),
+2. the checked list in `schedules/cutsheets.json`,
+3. the fixture archive, skipping installation guides and info sheets,
+4. sheets the finder has found before, then the maker's product page.
+
+When nothing is found the type is marked **No cut sheet**, counted above the schedule, and asked for in the price request. Links marked *confirm it matches* are close but not certain. The optional finder is a Make webhook that searches the web; its address is typed once per browser and must never be committed, because this repository is public. An upload uses at most 8 searches, one per product, and a product not found is left alone for 14 days.
+
 ## Data
 
 - `schedules/archive.json`: fixture archive seed (manufacturer catalog data, ordering guides for some families).
 - `schedules/archive-specs.json`: product families that recur on architects' schedules (maker, series, catalog prefixes, components, and the lumens/CCT seen on schedules). Catalog facts only, no project or client data.
+- `schedules/cutsheets.json`: cut sheet link for each product series, with notes and the date checked. Links only.
 - `schedules/index.json`: sample projects, plus the addresses of the live archive feed and the sync service.
 - `schedules/*.csv`: sample schedules. **Projects, schedules and the products marked "sample" are made up for demonstration.**
 - Prices, statuses and notes are never stored in this repository. They stay in each user's browser and, when connected with a key, in the team's private register.
@@ -47,10 +59,11 @@ The source runs unlocked locally. Serve the folder with any static server, for e
 ```
 index.html            the app
 lib/decode.js         ordering-guide decoder for catalog numbers
+lib/cutsheets.js      matches a product to its cut sheet, checks finder answers
 schedules/            archive, sample schedules, configuration
 portal/        client portal (public, no data)
 tools/         lock.mjs and lock-page.html: the password-locked build
-tests/         register tests: node tests/register.test.mjs
+tests/         node tests/register.test.mjs, node tests/cutsheets.test.mjs
 register/BidDesk.gs   Google Apps Script for the optional register sync
 docs/                 architecture and deployment notes
 ```
