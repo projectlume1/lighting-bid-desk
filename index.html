@@ -622,13 +622,26 @@ function libSheet(q){
   const o=best?{...best.cs,conf:n==w.length?best.cs.conf:'check',note:best.cs.note||(n==w.length?'':'Archive sheet for '+best.family)}:null;
   csMemo.set(mk,o);return o;
 }
+// a catalog prefix alone is weak evidence: the maker has to agree, and a named series has to be that product
+function bodSheet(q,bod){
+  if(!bod||bod.f.cs.kind=='none'||!brandIs(q.maker,bod.f))return null;const c=bod.f.cs;if(c.kind!='pdf')return c.kind=='sample'||!q.series?c:null;
+  if(!q.series)return {...c,conf:'check',note:c.note||'Matched by catalog number to '+bod.f.family};
+  const has=new Set(csWords(q.series));return csWords(bod.f.family).every(x=>has.has(x))?c:null;
+}
+// warm dim, tunable and color sheets are separate editions of the same product
+const CSED=[['warm dim',/warm.?dim/i],['tunable white',/tunable|variable.?white|\d_?VW_/i],['color changing',/rgb/i]];
+function csEdition(c,q){
+  if(!c||c.kind!='pdf')return c;let f=c.url;try{f=decodeURIComponent(f)}catch(e){}f=f.split('/').pop()+' '+(c.note||'');
+  for(const [n,re] of CSED){const s=re.test(f),w=re.test(q.series);if(s&&!w)return {...c,conf:'check',note:`This is the ${n} edition`};if(w&&!s)return {...c,conf:'check',note:`The schedule asks for the ${n} version`}}
+  return c;
+}
 // the product the architect specified
 function specSheet(l){
   const sp=l.sp;if(sp.flags.byOwner||sp.flags.omit)return {kind:'na'};
   const q=csSpec(sp),k=CSL.key(q),mine=st.cs[k],bod=l.m.find(x=>x.bod);
   if(!q.maker)return bod?{...bod.f.cs,k}:{kind:'nomfr'};
   if(mine&&mine.conf=='yours')return {...mine,kind:mine.kind||'pdf',k};
-  const e=CSL.lookup(CSM,q),a=e?csEntry(e):bod&&bod.f.cs.kind!='none'?bod.f.cs:libSheet(q);
+  const e=CSL.lookup(CSM,q),a=csEdition(e?csEntry(e):bodSheet(q,bod)||libSheet(q),q);
   if(a&&(a.kind=='pdf'||a.kind=='sample'))return {...a,k};
   if(mine)return {...mine,k};
   return a?{...a,k}:{kind:'none',k};

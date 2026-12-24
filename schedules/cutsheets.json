@@ -283,6 +283,26 @@
   {
    "maker": "Cosine Lighting",
    "match": [
+    "cubist insert"
+   ],
+   "url": "https://cosineltg.com/wp-content/uploads/2024/04/CS-Cubist-Insert-48V-V3.pdf",
+   "page": "https://cosineltg.com/composition-system/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Cosine Lighting",
+   "match": [
+    "cubist adjustable"
+   ],
+   "url": "https://cosineltg.com/wp-content/uploads/2024/06/CS-CubistAdjustable-48V.pdf",
+   "page": "https://cosineltg.com/composition-system/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Cosine Lighting",
+   "match": [
     "composition continuous linear"
    ],
    "url": "https://cosineltg.com/wp-content/uploads/dlm_uploads/2024/03/CS-Linear-Insert-Continuous-48V-V3.pdf",
