@@ -32,6 +32,8 @@ ok(['1.530', '2.2-30', '3.030', '4.430', '6.0-27'].every(w => url('Acolyte', '',
 ok(/-3-Koto-MAX/.test(url('ELCO Lighting', '3″ Koto Max')) && /-2-Koto-MAX/.test(url('ELCO Lighting', '2″ Koto Max')), 'Koto MAX by aperture');
 ok(/ATOM-FLAT__01__STATIC/.test(url('QTL', 'Micro 5 Atom-Flat (01) Static White')) && /WALA_STATIC/.test(url('QTL', 'Q-Cap WALA')), 'static white QTL gets the static white sheet');
 ok(/MUDIN-SW-HE/.test(url('QTL', 'QUOVA Performance Smooth Mud-In Knife Edge Cove')) && /MDIN-TW/.test(url('QTL', 'QUOVA Performance Smooth Mud-In Knife Edge Cove Tunable')), 'QUOVA static and tunable differ');
+const sheetFor = (...a) => { const e = look(...a); return !!e && (e.kind || C.kind(e.url)) == 'pdf'; };
+ok([['CB2', 'Tennant Polished Nickel Pendant Light 24'], ['Marine Breynaert', 'Gioiello Table Lamp'], ['Coronet', 'Full Round', 'FLRD-LENGTH-30'], ['Visplay', 'XERO'], ['Studio Henry Wilson', 'Pill'], ['Pinch', 'Soren Globe Light 950'], ['Tegan', 'Kore EX5 IP65 Cable Mount', 'EX5-K-C-P15'], ['Blue Green Works', 'Wood Sconce Full'], ['RBW', 'Mori Nut Pendant'], ['SIN', 'Shayd Warm Dim Pendant', 'SIN1440470'], ['Visual Comfort', 'Precision Short Monopoint Flush Mount'], ['Delta Light', 'OONO P', 'ONB-4-SP']].every(x => sheetFor(...x)), 'fixtures that only had a product page now open a sheet');
 ok(!/hook\.[a-z0-9]+\.make\.com/.test(JSON.stringify(list)), 'the finder address is not in the list');
 
 ok(C.kind('https://x.com/a/Acolyte_InstallationGuide_AT4.pdf') == 'doc' && C.kind('https://x.com/Acolyte_InfoSheet_TM66.pdf') == 'doc', 'install and info sheets are not cut sheets');
