@@ -710,7 +710,7 @@ function csChecked(sp,q){
   const e=CSL.lookup(CSM,{maker:mk,series:'',codes:[q.code]})||(lead?CSL.lookup(CSM,{maker:mk,series,codes:[q.code]}):null);if(!e)return null;
   const pdf=(e.kind||CSL.kind(e.url))=='pdf';if(!pdf)return {page:e.url,title:e.note||'Product page'};
   let conf=e.conf=='check'?'family':'exact',title=e.note||(e.match||[''])[0].replace(/^=/,'');
-  for(const [n,re] of CSED)if(re.test(series)&&!re.test(e.url)){conf='family';title='The schedule asks for the '+n+' version'}
+  for(const [n,re] of CSED)if(re.test(series)&&!re.test(e.url+' '+(e.match||[]).join(' '))){conf='family';title='The schedule asks for the '+n+' version'}
   return {url:e.url,title,conf,page:e.page||''};
 }
 // a library product: the checked sheet, else its own link when that really is a cut sheet, else its product page
