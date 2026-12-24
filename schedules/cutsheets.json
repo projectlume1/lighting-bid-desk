@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-22",
+ "updated": "2026-12-24",
  "note": "Cut sheet for each product series, found on the makers' own sites where possible. conf \"check\" means confirm the sheet matches before it goes in a submittal. \"match\": every word must be in the series or family; a leading = means the whole name. Links only, no project or client data.",
  "sheets": [
   {
@@ -398,16 +398,16 @@
    "match": [
     "beam square 2 perimeter"
    ],
-   "url": "https://www.axislighting.com/products/beam-2-square-perimeter",
+   "url": "https://cdn2.axislighting.com/Documentation/Spec-Sheets/Beam-2-Square/Beam2-Perimeter.SPEC.pdf",
    "aliases": [
     "Axis"
    ],
    "prefixes": [
     "B2SQPRLED"
    ],
-   "note": "Specification sheets are listed on this page",
    "conf": "exact",
-   "checked": "2026-12-22"
+   "checked": "2026-12-24",
+   "page": "https://www.axislighting.com/products/beam-2-square-perimeter"
   },
   {
    "maker": "Axis Lighting",
@@ -452,7 +452,7 @@
    "match": [
     "beam square 2 surface"
    ],
-   "url": "https://www.axislighting.com/products/beam-2-square-surface",
+   "url": "https://cdn2.axislighting.com/Documentation/Spec-Sheets/Beam-2-Square/B2SQS.LED.SPEC.pdf",
    "aliases": [
     "Axis"
    ],
@@ -460,20 +460,22 @@
     "B2SQS"
    ],
    "conf": "exact",
-   "checked": "2026-12-22"
+   "checked": "2026-12-24",
+   "page": "https://www.axislighting.com/products/beam-2-square-surface"
   },
   {
    "maker": "Axis Lighting",
    "match": [
     "=beam square 2"
    ],
-   "url": "https://www.axislighting.com/products/beam-2-square-perimeter",
+   "url": "https://cdn2.axislighting.com/Documentation/Spec-Sheets/Beam-2-Square/Beam2-Perimeter.SPEC.pdf",
    "aliases": [
     "Axis"
    ],
    "note": "The schedule does not name the mounting. Confirm perimeter",
    "conf": "check",
-   "checked": "2026-12-22"
+   "checked": "2026-12-24",
+   "page": "https://www.axislighting.com/products/beam-2-square-perimeter"
   },
   {
    "maker": "i2 Systems",
@@ -810,6 +812,1531 @@
    "note": "Warm dim edition. The static white sheet is on the product page",
    "conf": "check",
    "checked": "2026-12-22"
+  },
+  {
+   "maker": "USAI Lighting",
+   "match": [
+    "little twos nxt high output"
+   ],
+   "url": "https://www.usailighting.com/site/download.php?id=53296",
+   "aliases": [
+    "USAI"
+   ],
+   "prefixes": [
+    "SL2RD"
+   ],
+   "page": "https://www.usailighting.com/2-inch-recessed-round-led-downlights-littletwos-nxt-sl2rd-ho",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "USAI Lighting",
+   "match": [],
+   "url": "https://www.usailighting.com/site/download.php?id=53294",
+   "aliases": [
+    "USAI"
+   ],
+   "prefixes": [
+    "SL2RC",
+    "SL2-RC"
+   ],
+   "page": "https://www.usailighting.com/2-inch-recessed-round-comfort-led-downlights-littletwos-nxt-sl2rc-ho",
+   "note": "LittleTwos NXT deep regress, high output. Confirm single or double head",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "USAI Lighting",
+   "match": [],
+   "url": "https://www.usailighting.com/site/download.php?id=34739",
+   "aliases": [
+    "USAI"
+   ],
+   "prefixes": [
+    "M1RD"
+   ],
+   "page": "https://www.usailighting.com/littleones-micro-1-25-inch-recessed-led-downlights",
+   "note": "High output, one driver per fixture. Standard output has its own sheet",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "USAI Lighting",
+   "match": [
+    "beveled mini complete b3rc"
+   ],
+   "url": "https://www.usailighting.com/site/download.php?id=17462",
+   "aliases": [
+    "USAI"
+   ],
+   "prefixes": [
+    "B3RCF",
+    "B3RCL",
+    "B3RCM"
+   ],
+   "page": "https://www.usailighting.com/beveled-mini-complete-3-inch-recessed-led-ceiling-lights",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "USAI Lighting",
+   "match": [
+    "small in one mini"
+   ],
+   "url": "https://www.usailighting.com/site/download.php?id=55038",
+   "aliases": [
+    "USAI"
+   ],
+   "prefixes": [
+    "N3M"
+   ],
+   "page": "https://www.usailighting.com/small-in-one-mini-3-inch-recessed-lighting",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Zaniboni Lighting",
+   "match": [
+    "=luna 1"
+   ],
+   "url": "https://zanibonilighting.com/productpdf/download/file/id/52605/name/Luna_1.pdf/",
+   "prefixes": [
+    "LUNA1",
+    "D1-LUNA1"
+   ],
+   "page": "https://zanibonilighting.com/luna-1.html",
+   "note": "Current sheet offers 90 CRI only (code C). Confirm if the schedule calls for 80 CRI (code A)",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Zaniboni Lighting",
+   "match": [
+    "=luna 2"
+   ],
+   "url": "https://zanibonilighting.com/productpdf/download/file/id/52607/name/Luna_2.pdf/",
+   "prefixes": [
+    "LUNA2",
+    "D2-LUNA2"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Zaniboni Lighting",
+   "match": [
+    "luna 2 nc"
+   ],
+   "url": "https://zanibonilighting.com/productpdf/download/file/id/52612/name/Luna_2_NC.pdf/",
+   "prefixes": [
+    "LU2NC",
+    "D2-LU2NC"
+   ],
+   "page": "https://zanibonilighting.com/luna-2-nc.html",
+   "note": "Current sheet offers 90 CRI only (code C). Confirm if the schedule calls for 80 CRI (code A)",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Zaniboni Lighting",
+   "match": [
+    "luna 3 a"
+   ],
+   "url": "https://zanibonilighting.com/productpdf/download/file/id/52616/name/Luna_3_A.pdf/",
+   "prefixes": [
+    "D2-LUN3A",
+    "D2-LUNA3A",
+    "LUN3A"
+   ],
+   "page": "https://zanibonilighting.com/luna-3-a.html",
+   "note": "Current sheet offers 90 CRI only (code C). Confirm if the schedule calls for 80 CRI (code A)",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Mark Architectural Lighting",
+   "match": [
+    "markcove 102"
+   ],
+   "url": "https://www.acuitybrands.com/api/products/getasset/mark-architectural-lighting/1380740/f6b0f6ba-b8d5-4320-90a8-689b77029a0c/mcv102_stwh_stclr.pdf?DOC_Type=SPEC_SHEET",
+   "prefixes": [
+    "MCV102"
+   ],
+   "not": [
+    "tunable",
+    "rgbw"
+   ],
+   "page": "https://www.acuitybrands.com/products/detail/1380740/mark-architectural-lighting/markcove-102/markcove-102-cove-lighting-solution-with-static-white-tunable-white-static-color-dynamic-color-and-warm-dimming",
+   "note": "Static white and static color version",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Axis Lighting",
+   "match": [
+    "dia 2x4"
+   ],
+   "url": "https://cdn2.axislighting.com/Documentation/Spec-Sheets/Dia/DIA24.LED-B3.SPEC.pdf",
+   "aliases": [
+    "Axis"
+   ],
+   "prefixes": [
+    "DIALED-24"
+   ],
+   "note": "Current sheet offers 90 CRI. Confirm if the schedule calls for 80 CRI",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Axis Lighting",
+   "match": [
+    "dia 2x2"
+   ],
+   "url": "https://cdn2.axislighting.com/Documentation/Spec-Sheets/Dia/DIA22.LED-B3.SPEC.pdf",
+   "aliases": [
+    "Axis"
+   ],
+   "prefixes": [
+    "DIALED-22"
+   ],
+   "note": "Current sheet offers 90 CRI. Confirm if the schedule calls for 80 CRI",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Axis Lighting",
+   "match": [
+    "skyescape 2x2"
+   ],
+   "url": "https://cdn2.axislighting.com/Documentation/Spec-Sheets/Skyescape/SkyeScape.22.LED-B4.SPEC.pdf",
+   "aliases": [
+    "Axis"
+   ],
+   "prefixes": [
+    "SKSLED-22"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Axis Lighting",
+   "match": [
+    "cove perfekt wall"
+   ],
+   "url": "https://cdn2.axislighting.com/Documentation/Spec-Sheets/Cove/CCW-B4.SPEC.pdf",
+   "aliases": [
+    "Axis"
+   ],
+   "prefixes": [
+    "CCW"
+   ],
+   "page": "https://www.axislighting.com/products/cove-perfekt-wall",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Rich Brilliant Willing",
+   "match": [
+    "crisp sconce"
+   ],
+   "url": "https://cdn.prod.website-files.com/62142194645ba0175352e254/69097725d163c102564b1b64_Buy%20Crisp%20Sconce%20From%20RBW%20%7C%20Top%20Designer%20LED%20Lighting%20Manufacturer%20Company%20in%20New%20York.pdf",
+   "aliases": [
+    "RBW"
+   ],
+   "prefixes": [
+    "CR-WS"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Rich Brilliant Willing",
+   "match": [
+    "queue sconce"
+   ],
+   "url": "https://cdn.prod.website-files.com/64f02417bcc8e4125cac3af3/668d4b73f8996bb0f133552e_Queue-Sconce-_-Top-Designer-LED-Lighting-Manufacturer-Company-in-New-York.pdf",
+   "aliases": [
+    "RBW"
+   ],
+   "prefixes": [
+    "QS-24",
+    "QS-44"
+   ],
+   "note": "2024 copy",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Eclipse Lighting",
+   "match": [
+    "=polaris"
+   ],
+   "url": "https://eclipselightinginc.com/resources/Cutsheets/Galileo/Galileo_Slim.pdf",
+   "prefixes": [
+    "SM-PLA"
+   ],
+   "note": "Galileo Slim family sheet. Polaris A is SM-PLA",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Eclipse Lighting",
+   "match": [
+    "avian"
+   ],
+   "url": "https://eclipselightinginc.com/resources/Cutsheets/Sconces-In-Out/Avian.pdf",
+   "prefixes": [
+    "AV-XL"
+   ],
+   "page": "https://eclipselightinginc.com/resources/cutsheets.php",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "KKDC",
+   "match": [
+    "timi micro rs07"
+   ],
+   "url": "https://kkdc.lighting/media/product-attachments/TIMI%20Micro%20RS07%20Spec.pdf",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Ecosense",
+   "match": [
+    "=oxygen 3"
+   ],
+   "url": "https://www.ecosenselighting.com/spec-download-files/products/lumium/oxygen/spec-sheets/Oxygen-3-Spec-Sheet.pdf",
+   "aliases": [
+    "Lumium"
+   ],
+   "prefixes": [
+    "O3-CS"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "DMF Lighting",
+   "match": [
+    "m series cylinder"
+   ],
+   "url": "https://dmflighting.s3.us-west-1.amazonaws.com/wp-content/uploads/DMFLighting_True4Cylinder_SurfaceMount_SpecSheet.pdf",
+   "prefixes": [
+    "DC4-SM",
+    "DC4SM"
+   ],
+   "not": [
+    "pendant",
+    "wall"
+   ],
+   "note": "Renamed 4\" Cylinder in 2026. Confirm the ordering code",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Boca Lighting",
+   "match": [
+    "nano x",
+    "nanox"
+   ],
+   "url": "https://boca.lighting/downloads/m-496/aebb41c6a63c4a52adff0d22302f9449/nanox-spec-sheet",
+   "prefixes": [
+    "NANO X"
+   ],
+   "not": [
+    "tw",
+    "warm"
+   ],
+   "page": "https://boca.lighting/lex-cms/product/118826-nanox",
+   "note": "Sheet lists 120 V and 277 V only. Confirm the 24 V option",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Sonneman",
+   "match": [],
+   "url": "https://www.hvlgroup.com/SpecSheet/3831.25/",
+   "prefixes": [
+    "3831.25"
+   ],
+   "note": "22 in satin black",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Sonneman",
+   "match": [
+    "meclisse 9"
+   ],
+   "url": "https://www.hvlgroup.com/SpecSheet/3110.01E/",
+   "prefixes": [
+    "3110.01E"
+   ],
+   "note": "Polished chrome, etched glass",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Lumenpulse",
+   "match": [
+    "lumenfacade inground"
+   ],
+   "url": "https://ecc.villalighting.com/docs/1180733_Spec-Sheet.pdf",
+   "prefixes": [
+    "LOI ASHRAE",
+    "LOI RO",
+    "LOI HO"
+   ],
+   "not": [
+    "color",
+    "colour",
+    "dynamic"
+   ],
+   "note": "2014 preliminary edition, distributor copy. Ask the maker for the current one",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "ANDlight",
+   "match": [
+    "pipeline 125 2"
+   ],
+   "url": "https://website-craft.s3.amazonaws.com/spec-sheets/ANDlight-Pipeline-125.2-Pendant-Spec-Sheet.pdf",
+   "aliases": [
+    "AND",
+    "A-N-D"
+   ],
+   "prefixes": [
+    "PIP-V2-125.2",
+    "PIP-125.2"
+   ],
+   "note": "2019 sheet, before V2. Confirm with the maker",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Flos",
+   "match": [
+    "running magnet recessed"
+   ],
+   "url": "https://flospro.s3.eu-central-1.amazonaws.com/tech-spec/tech-spec-the-running-magnet-recessed-feed-unit-profile-06.1640.14.pdf",
+   "prefixes": [
+    "06.RECESSED",
+    "RUNNING MAGNET 2.0 RECESSED"
+   ],
+   "note": "Shows the 2 m black feed profile. Confirm length, finish and US version",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Tegan",
+   "match": [
+    "exton powerspan cable"
+   ],
+   "url": "https://teganlighting.com/wp-content/uploads/2022/04/tegan-lighting-exterior-exton-pendant-direct-tensionedsystem-spec-sheet-453-1.pdf",
+   "prefixes": [
+    "POWERSPAN CABLE"
+   ],
+   "note": "Tension mounted system",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Tegan",
+   "match": [
+    "kore ex5"
+   ],
+   "url": "https://teganlighting.com/wp-content/uploads/2022/04/tegan-lighting-exterior-exton-pendant-direct-tensionedsystem-spec-sheet-453-1.pdf",
+   "prefixes": [
+    "EX5-K"
+   ],
+   "note": "Cable system sheet. The pendant module has its own sheet",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "page"
+  },
+  {
+   "maker": "Coronet",
+   "match": [
+    "full round"
+   ],
+   "url": "https://coronetled.com/full-round/",
+   "aliases": [
+    "Coronet LED"
+   ],
+   "prefixes": [
+    "FLRD"
+   ],
+   "note": "Series page. The spec sheet is listed there",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "page"
+  },
+  {
+   "maker": "Metalumen",
+   "match": [
+    "rail 4wet",
+    "rail 4 wet"
+   ],
+   "url": "https://www.metalumen.com/wp-content/uploads/S4WD_PR_SPEC_SHEET.pdf",
+   "prefixes": [
+    "S4WD"
+   ],
+   "not": [
+    "mullion",
+    "surface",
+    "stem"
+   ],
+   "page": "https://www.metalumen.com/products/s4wd_pr/",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "AND",
+   "match": [
+    "pipeline v2 125 2"
+   ],
+   "url": "https://static1.squarespace.com/static/5f640175ce6e39523e4b802b/t/69e7bcd4d49cfe289d770142/1776794836969/A-N-D_2026_Cutsheets_PIPELINE+V2+PENDANT_125.2.pdf",
+   "aliases": [
+    "A-N-D"
+   ],
+   "prefixes": [
+    "PIP-V2-125.2"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "AND",
+   "match": [
+    "vector cw"
+   ],
+   "url": "https://files.diezcompany.mx/fotos/producto/2001128357.pdf",
+   "aliases": [
+    "A-N-D"
+   ],
+   "prefixes": [
+    "VEC-CW"
+   ],
+   "note": "Maker sheet, distributor copy",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "AND",
+   "match": [
+    "column 300 vertical"
+   ],
+   "url": "https://cdn.prod.website-files.com/64f02417bcc8e4125cac3af3/695b9245a38586845552e7ad_A-N-D_2025_Cutsheets_COLUMN-PENDANT_175_and_300_VERTICAL.pdf",
+   "aliases": [
+    "A-N-D"
+   ],
+   "page": "https://a-n-d.com/COLUMN-PENDANT",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "AND",
+   "match": [
+    "column 300 horizontal"
+   ],
+   "url": "https://drive.google.com/file/d/1qTpkIfkJsUL-uwE1oWecLoIX_meY00Ez/view",
+   "aliases": [
+    "A-N-D"
+   ],
+   "page": "https://a-n-d.com/COLUMN-PENDANT",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Scout Lighting",
+   "match": [
+    "optic fixture",
+    "=Optic"
+   ],
+   "url": "https://scoutlighting.com/wp-content/2024/products/optic/optic_spec_2024.pdf",
+   "prefixes": [
+    "SS-O"
+   ],
+   "page": "https://scoutlighting.com/fixture/optic/",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Organic Lighting",
+   "match": [
+    "orgarail"
+   ],
+   "url": "https://organiclighting.com/wp-content/uploads/2025/09/2025_OLS_Spec_Orgarail-1.6_V18_072525.pdf",
+   "prefixes": [
+    "HR1"
+   ],
+   "note": "1.6 in round handrail",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Lodes",
+   "match": [
+    "vinyl large"
+   ],
+   "url": "https://www.lodes.com/en/generazione-scheda-tecnica/?prodID=19943&variantID=8600&code=us&lng=en",
+   "prefixes": [
+    "50822"
+   ],
+   "page": "https://www.lodes.com/en/products/vinyl/",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Kooij",
+   "match": [
+    "fresnel"
+   ],
+   "url": "https://api.kooij.com/uploads/Datasheets-2023-may-Fresnel.pdf",
+   "note": "All Fresnel sizes, pendant and wall",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Kooij",
+   "match": [
+    "buitenhuis"
+   ],
+   "url": "https://website-craft.s3.amazonaws.com/spec-sheets/Kooij-Buitenhuis-Chandelier-Spec-Sheet_2021-07-13-182129.pdf",
+   "page": "https://haute-living.com/products/buitenhuis-chandelier",
+   "note": "Covers the 120 and 160",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "RBW",
+   "match": [
+    "print sconce"
+   ],
+   "url": "https://cdn.prod.website-files.com/62142194645ba0175352e254/642e758785af6b7c2ce24822_Print%20Sconce%20%7C%20RBW%20%7C%20Spec%20Sheet.pdf",
+   "aliases": [
+    "Rich Brilliant Willing"
+   ],
+   "prefixes": [
+    "PRS-A"
+   ],
+   "note": "2023 sheet, small and large",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "RBW",
+   "match": [
+    "branch sconce"
+   ],
+   "url": "https://files.diezcompany.mx/fotos/producto/06373464e8b043a3a9a52de93a96fd88_15072025120004.pdf",
+   "aliases": [
+    "Rich Brilliant Willing"
+   ],
+   "prefixes": [
+    "BRES"
+   ],
+   "page": "https://rbw.com/products/branch-sconce/m-aa04-27-1_triac_120v",
+   "note": "Maker sheet, distributor copy. Covers small, medium and large",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "RBW",
+   "match": [
+    "mori nut"
+   ],
+   "url": "https://rbw.com/products/mori-pendant-nut/n-27-10_triac_120v",
+   "aliases": [
+    "Rich Brilliant Willing"
+   ],
+   "prefixes": [
+    "MP-N"
+   ],
+   "note": "RBW builds the tear sheet on this page",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "page"
+  },
+  {
+   "maker": "SkLO",
+   "match": [
+    "twin 2 0"
+   ],
+   "url": "https://www.sklo.com/wp-content/uploads/2020/03/SkLO_Twin2.0_Sconce_Ceiling_LTM08_2.pdf",
+   "prefixes": [
+    "LTM08"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "KKDC",
+   "match": [
+    "mimi sl r014",
+    "mmi sl r014"
+   ],
+   "url": "https://kkdc.lighting/media/product-attachments/MIMI_SL_R014_Spec.pdf",
+   "prefixes": [
+    "SL-SA-X-S-R014"
+   ],
+   "note": "KKDC calls it MIMI SL R014. Confirm the schedule means this one",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Insight Lighting",
+   "match": [
+    "structure graze"
+   ],
+   "url": "https://insightlighting.com/download/structure-graze-wl-specification/",
+   "prefixes": [
+    "MI-LO",
+    "MI-SO",
+    "MI-HO"
+   ],
+   "page": "https://insightlighting.com/products/struture-graze-mi-wl/",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Verpan",
+   "match": [
+    "spiegel"
+   ],
+   "url": "https://l11.scene7.com/is/content/L11/PDF/84aaff4816afb9efe33dfb8755ebca18.pdf",
+   "aliases": [
+    "Verner Panton"
+   ],
+   "note": "Verpan makes this Verner Panton design",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Verpan",
+   "match": [
+    "hive pendant"
+   ],
+   "url": "https://l11.scene7.com/is/content/L11/PDF/b5bf7dbac00030d8af8d0e56bb3617ea.pdf",
+   "aliases": [
+    "Verner Panton"
+   ],
+   "note": "Verpan makes this Verner Panton design",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Marine Breynaert",
+   "match": [
+    "gioiello"
+   ],
+   "url": "https://en.marinebreynaert.com/gioiello-collection",
+   "prefixes": [
+    "WALGIO"
+   ],
+   "note": "Collection page with sizes. No sheet published; UL is on request",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "page"
+  },
+  {
+   "maker": "Visplay",
+   "match": [
+    "xero"
+   ],
+   "url": "https://visplay.com/en/systems/xero/downloads",
+   "note": "Drawings and instructions for the shelving system",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "page"
+  },
+  {
+   "maker": "Roll & Hill",
+   "match": [
+    "pillow sconce square"
+   ],
+   "url": "https://www.rollandhill.com/cdn/shop/files/Spec_PILLS2_15APR2024.pdf",
+   "page": "https://www.rollandhill.com/products/pillow-sconce-square",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Studio Henry Wilson",
+   "match": [
+    "=Pill",
+    "pill sconce"
+   ],
+   "url": "https://www.studiohenrywilson.com/en-us/products/pill-sconce",
+   "note": "Product page. Its downloads are listed there",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "page"
+  },
+  {
+   "maker": "Pinch",
+   "match": [
+    "soren globe light 950"
+   ],
+   "url": "https://www.thefutureperfect.com/product/lighting/ceiling-lighting/soren-globe-light-950/",
+   "note": "Dealer page with specs and a tear sheet download",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "page"
+  },
+  {
+   "maker": "Blue Green Works",
+   "match": [
+    "wood sconce full"
+   ],
+   "url": "https://www.thefutureperfect.com/product/lighting/wall-sconces/wood-sconce-full/",
+   "note": "Dealer page with specs and a tear sheet download",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "page"
+  },
+  {
+   "maker": "ILP",
+   "match": [
+    "qwiklink"
+   ],
+   "url": "https://www.homelectrical.com/sites/default/files/ILP-QL2122025LUCCTSSpec_0.pdf",
+   "prefixes": [
+    "QL2",
+    "QL4"
+   ],
+   "page": "https://www.ilp-inc.com/product-category/qwiklink/",
+   "note": "Maker sheet, distributor copy",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Feelux",
+   "match": [
+    "tunelight 2"
+   ],
+   "url": "https://www.hmlighting.com/files/a2b15531-29a6-4dd3-88cb-46b974149c6d.pdf",
+   "prefixes": [
+    "TUN"
+   ],
+   "page": "https://www.feeluxlighting.com/products/tunelight-2",
+   "note": "Spot Free version, distributor copy",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Vode",
+   "match": [
+    "box rail 907",
+    "boxrail 907"
+   ],
+   "url": "https://www.vode.com/files/view-file/supportfiles/0ce9229b31d01abbab68909f6f0db03b/219/locale_file/vode-specguide-907-bx-cp-oct2026",
+   "prefixes": [
+    "907-BX"
+   ],
+   "page": "https://www.vode.com/products/101/boxrail-907",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "LZF",
+   "match": [
+    "lens super oval"
+   ],
+   "url": "https://www.bonaldo.ca/wp-content/uploads/2021/01/LENS-SOV-A-LED-UL.pdf",
+   "prefixes": [
+    "LENS SOV A"
+   ],
+   "page": "https://lzf-lamps.com/products/lens-super-oval-wall",
+   "note": "Maker sheet, dealer copy",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "SIN",
+   "match": [
+    "shayd warm dim pendant"
+   ],
+   "url": "https://www.lightology.com/index.php?module=prod_detail&prod_id=1440470",
+   "prefixes": [
+    "SIN1440470"
+   ],
+   "note": "Dealer page with full specs",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "page"
+  },
+  {
+   "maker": "SIN",
+   "match": [
+    "field square sconce"
+   ],
+   "url": "https://cdn.shopify.com/s/files/1/0167/7700/files/SIN_FieldSquareSconceFlushMount_SPECSHEET.pdf",
+   "not": [
+    "mini"
+   ],
+   "page": "https://virginiasin.com/products/field-square-sconce-graphite",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Visual Comfort",
+   "match": [
+    "precision short monopoint"
+   ],
+   "url": "https://www.visualcomfort.com/us/p/precision-short-monopoint-flush-mount-kw4053",
+   "prefixes": [
+    "KW 4053",
+    "KW4053"
+   ],
+   "note": "Product page. Its spec sheet download could not be opened to check",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "page"
+  },
+  {
+   "maker": "MP Lighting",
+   "match": [
+    "=L07"
+   ],
+   "url": "https://mplighting.com/wp-content/uploads/L07_spec.pdf",
+   "prefixes": [
+    "L07"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "LLI",
+   "match": [
+    "static white led neon 24v"
+   ],
+   "url": "https://llialighting.com/wp-content/uploads/LLI-N5.5W-68-SXSS-square-XL-static-white-spec-sheet-REV_24.06.pdf",
+   "prefixes": [
+    "LLI-N5.5W-68-SXSS",
+    "LLI-NSX",
+    "END CAP LLI-NSX",
+    "CHANNEL LLI-NSX"
+   ],
+   "page": "https://llialighting.com/product/lli-n5-5w-68-sxxs-xxk/",
+   "note": "Side bending",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Delta Light",
+   "match": [
+    "oono p"
+   ],
+   "url": "https://deltalight.com/en/products/oono/oono-p",
+   "prefixes": [
+    "ONB-4"
+   ],
+   "note": "Lists the 220-240 V models. Ask for the 120 V sheet",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "page"
+  },
+  {
+   "maker": "Flos",
+   "match": [
+    "running magnet spot"
+   ],
+   "url": "https://flosweb.s3.eu-central-1.amazonaws.com/dom29644/wp-content/uploads/tech-spec-pdf/arch_product/site-1/tech-spec-spot-module-on-board-dimmer-03.6302.14a.pdf",
+   "prefixes": [
+    "03.6302.14",
+    "RUNNING MAGNET 2.0 SPOT"
+   ],
+   "note": "Sheet is the black 14 degree spot at 3000K. Confirm beam and version",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "CB2",
+   "match": [
+    "tennant pendant 24"
+   ],
+   "url": "https://www.cb2.com/tennant-polished-nickel-pendant-light-24/s671837",
+   "note": "Product page. On clearance when checked",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "page"
+  },
+  {
+   "maker": "Lost Profile Studio",
+   "match": [
+    "colossal vertical"
+   ],
+   "url": "https://www.thespecified.com/wp-content/uploads/2025/10/LOST-PROFILE_SPECIFICATION-SHEET_COLOSSAL-900-VERTICAL3-1-2.pdf",
+   "aliases": [
+    "Lost Profile"
+   ],
+   "page": "https://www.thespecified.com/product/colossal-vertical-pendant-2/",
+   "note": "Sheet is the 900 size. The 1250 and 1800 need their own",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "B-TD",
+   "match": [
+    "reflector 450"
+   ],
+   "url": "https://static1.squarespace.com/static/53eb63a5e4b0a66dcbef5691/t/6ab4a838ef79a86700be2fa1/1790224440414/Reflector_WallSconce450_Techsheet.pdf",
+   "page": "https://www.b-td.com/reflector-wall-sconce-450",
+   "note": "3000K LED on this sheet",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [
+    "1 5 static white series 2"
+   ],
+   "url": "https://genledbrands.com/wp-content/uploads/2021/04/Aco_spec_rb_Series2SW_1.5_03AUG26.pdf",
+   "prefixes": [
+    "RB-90-SWS220-1.5",
+    "RB-90-SWS220-1.518",
+    "RB-90-SWS220-1.520",
+    "RB-90-SWS220-1.522",
+    "RB-90-SWS220-1.524",
+    "RB-90-SWS220-1.527",
+    "RB-90-SWS220-1.530",
+    "RB-90-SWS220-1.535",
+    "RB-90-SWS220-1.540",
+    "RB-90-SWS220-1.560",
+    "RB-90-SWS265-1.5",
+    "RB-90-SWS265-1.518",
+    "RB-90-SWS265-1.520",
+    "RB-90-SWS265-1.522",
+    "RB-90-SWS265-1.524",
+    "RB-90-SWS265-1.527",
+    "RB-90-SWS265-1.530",
+    "RB-90-SWS265-1.535",
+    "RB-90-SWS265-1.540",
+    "RB-90-SWS265-1.560",
+    "RB-90-SWS268-1.5",
+    "RB-90-SWS268-1.518",
+    "RB-90-SWS268-1.520",
+    "RB-90-SWS268-1.522",
+    "RB-90-SWS268-1.524",
+    "RB-90-SWS268-1.527",
+    "RB-90-SWS268-1.530",
+    "RB-90-SWS268-1.535",
+    "RB-90-SWS268-1.540",
+    "RB-90-SWS268-1.560",
+    "RB-90-SWS269-1.5",
+    "RB-90-SWS269-1.518",
+    "RB-90-SWS269-1.520",
+    "RB-90-SWS269-1.522",
+    "RB-90-SWS269-1.524",
+    "RB-90-SWS269-1.527",
+    "RB-90-SWS269-1.530",
+    "RB-90-SWS269-1.535",
+    "RB-90-SWS269-1.540",
+    "RB-90-SWS269-1.560"
+   ],
+   "note": "1.5 W/ft static white LED tape",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [
+    "2 2 static white series 2"
+   ],
+   "url": "https://genledbrands.com/wp-content/uploads/2021/04/Aco_spec_rb_Series2SW_2.2_03AUG26.pdf",
+   "prefixes": [
+    "RB-90-SWS220-2.2",
+    "RB-90-SWS220-2.218",
+    "RB-90-SWS220-2.220",
+    "RB-90-SWS220-2.222",
+    "RB-90-SWS220-2.224",
+    "RB-90-SWS220-2.227",
+    "RB-90-SWS220-2.230",
+    "RB-90-SWS220-2.235",
+    "RB-90-SWS220-2.240",
+    "RB-90-SWS220-2.260",
+    "RB-90-SWS265-2.2",
+    "RB-90-SWS265-2.218",
+    "RB-90-SWS265-2.220",
+    "RB-90-SWS265-2.222",
+    "RB-90-SWS265-2.224",
+    "RB-90-SWS265-2.227",
+    "RB-90-SWS265-2.230",
+    "RB-90-SWS265-2.235",
+    "RB-90-SWS265-2.240",
+    "RB-90-SWS265-2.260",
+    "RB-90-SWS268-2.2",
+    "RB-90-SWS268-2.218",
+    "RB-90-SWS268-2.220",
+    "RB-90-SWS268-2.222",
+    "RB-90-SWS268-2.224",
+    "RB-90-SWS268-2.227",
+    "RB-90-SWS268-2.230",
+    "RB-90-SWS268-2.235",
+    "RB-90-SWS268-2.240",
+    "RB-90-SWS268-2.260",
+    "RB-90-SWS269-2.2",
+    "RB-90-SWS269-2.218",
+    "RB-90-SWS269-2.220",
+    "RB-90-SWS269-2.222",
+    "RB-90-SWS269-2.224",
+    "RB-90-SWS269-2.227",
+    "RB-90-SWS269-2.230",
+    "RB-90-SWS269-2.235",
+    "RB-90-SWS269-2.240",
+    "RB-90-SWS269-2.260"
+   ],
+   "note": "2.2 W/ft static white LED tape",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [
+    "3 0 static white series 2"
+   ],
+   "url": "https://genledbrands.com/wp-content/uploads/2021/04/Aco_spec_rb_Series2SW_3.0_03AUG26.pdf",
+   "prefixes": [
+    "RB-90-SWS220-3.0",
+    "RB-90-SWS220-3.018",
+    "RB-90-SWS220-3.020",
+    "RB-90-SWS220-3.022",
+    "RB-90-SWS220-3.024",
+    "RB-90-SWS220-3.027",
+    "RB-90-SWS220-3.030",
+    "RB-90-SWS220-3.035",
+    "RB-90-SWS220-3.040",
+    "RB-90-SWS220-3.060",
+    "RB-90-SWS265-3.0",
+    "RB-90-SWS265-3.018",
+    "RB-90-SWS265-3.020",
+    "RB-90-SWS265-3.022",
+    "RB-90-SWS265-3.024",
+    "RB-90-SWS265-3.027",
+    "RB-90-SWS265-3.030",
+    "RB-90-SWS265-3.035",
+    "RB-90-SWS265-3.040",
+    "RB-90-SWS265-3.060",
+    "RB-90-SWS268-3.0",
+    "RB-90-SWS268-3.018",
+    "RB-90-SWS268-3.020",
+    "RB-90-SWS268-3.022",
+    "RB-90-SWS268-3.024",
+    "RB-90-SWS268-3.027",
+    "RB-90-SWS268-3.030",
+    "RB-90-SWS268-3.035",
+    "RB-90-SWS268-3.040",
+    "RB-90-SWS268-3.060",
+    "RB-90-SWS269-3.0",
+    "RB-90-SWS269-3.018",
+    "RB-90-SWS269-3.020",
+    "RB-90-SWS269-3.022",
+    "RB-90-SWS269-3.024",
+    "RB-90-SWS269-3.027",
+    "RB-90-SWS269-3.030",
+    "RB-90-SWS269-3.035",
+    "RB-90-SWS269-3.040",
+    "RB-90-SWS269-3.060"
+   ],
+   "note": "3.0 W/ft static white LED tape",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [
+    "4 4 static white series 2"
+   ],
+   "url": "https://genledbrands.com/wp-content/uploads/2021/04/Aco_spec_rb_SeriesSW_4.4_03AUG26.pdf",
+   "prefixes": [
+    "RB-90-SWS220-4.4",
+    "RB-90-SWS220-4.418",
+    "RB-90-SWS220-4.420",
+    "RB-90-SWS220-4.422",
+    "RB-90-SWS220-4.424",
+    "RB-90-SWS220-4.427",
+    "RB-90-SWS220-4.430",
+    "RB-90-SWS220-4.435",
+    "RB-90-SWS220-4.440",
+    "RB-90-SWS220-4.460",
+    "RB-90-SWS265-4.4",
+    "RB-90-SWS265-4.418",
+    "RB-90-SWS265-4.420",
+    "RB-90-SWS265-4.422",
+    "RB-90-SWS265-4.424",
+    "RB-90-SWS265-4.427",
+    "RB-90-SWS265-4.430",
+    "RB-90-SWS265-4.435",
+    "RB-90-SWS265-4.440",
+    "RB-90-SWS265-4.460",
+    "RB-90-SWS268-4.4",
+    "RB-90-SWS268-4.418",
+    "RB-90-SWS268-4.420",
+    "RB-90-SWS268-4.422",
+    "RB-90-SWS268-4.424",
+    "RB-90-SWS268-4.427",
+    "RB-90-SWS268-4.430",
+    "RB-90-SWS268-4.435",
+    "RB-90-SWS268-4.440",
+    "RB-90-SWS268-4.460",
+    "RB-90-SWS269-4.4",
+    "RB-90-SWS269-4.418",
+    "RB-90-SWS269-4.420",
+    "RB-90-SWS269-4.422",
+    "RB-90-SWS269-4.424",
+    "RB-90-SWS269-4.427",
+    "RB-90-SWS269-4.430",
+    "RB-90-SWS269-4.435",
+    "RB-90-SWS269-4.440",
+    "RB-90-SWS269-4.460"
+   ],
+   "note": "4.4 W/ft static white LED tape",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [
+    "6 0 static white series 2"
+   ],
+   "url": "https://genledbrands.com/wp-content/uploads/2021/04/Aco_spec_rb_Series2SW_6.0_03AUG26.pdf",
+   "prefixes": [
+    "RB-90-SWS220-6.0",
+    "RB-90-SWS220-6.018",
+    "RB-90-SWS220-6.020",
+    "RB-90-SWS220-6.022",
+    "RB-90-SWS220-6.024",
+    "RB-90-SWS220-6.027",
+    "RB-90-SWS220-6.030",
+    "RB-90-SWS220-6.035",
+    "RB-90-SWS220-6.040",
+    "RB-90-SWS220-6.060",
+    "RB-90-SWS265-6.0",
+    "RB-90-SWS265-6.018",
+    "RB-90-SWS265-6.020",
+    "RB-90-SWS265-6.022",
+    "RB-90-SWS265-6.024",
+    "RB-90-SWS265-6.027",
+    "RB-90-SWS265-6.030",
+    "RB-90-SWS265-6.035",
+    "RB-90-SWS265-6.040",
+    "RB-90-SWS265-6.060",
+    "RB-90-SWS268-6.0",
+    "RB-90-SWS268-6.018",
+    "RB-90-SWS268-6.020",
+    "RB-90-SWS268-6.022",
+    "RB-90-SWS268-6.024",
+    "RB-90-SWS268-6.027",
+    "RB-90-SWS268-6.030",
+    "RB-90-SWS268-6.035",
+    "RB-90-SWS268-6.040",
+    "RB-90-SWS268-6.060",
+    "RB-90-SWS269-6.0",
+    "RB-90-SWS269-6.018",
+    "RB-90-SWS269-6.020",
+    "RB-90-SWS269-6.022",
+    "RB-90-SWS269-6.024",
+    "RB-90-SWS269-6.027",
+    "RB-90-SWS269-6.030",
+    "RB-90-SWS269-6.035",
+    "RB-90-SWS269-6.040",
+    "RB-90-SWS269-6.060"
+   ],
+   "note": "6.0 W/ft static white LED tape",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [
+    "6 0 static white double row"
+   ],
+   "url": "https://genledbrands.com/wp-content/uploads/2022/04/Aco_Spec_Ribbon_DoubleRowSW_6.0_03AUG26.pdf",
+   "prefixes": [
+    "RB-90-SWDR20-6.0",
+    "RB-90-SWDR20-6.018",
+    "RB-90-SWDR20-6.020",
+    "RB-90-SWDR20-6.022",
+    "RB-90-SWDR20-6.024",
+    "RB-90-SWDR20-6.027",
+    "RB-90-SWDR20-6.030",
+    "RB-90-SWDR20-6.035",
+    "RB-90-SWDR20-6.040",
+    "RB-90-SWDR20-6.060"
+   ],
+   "note": "6.0 W/ft double row LED tape",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [
+    "4 4 rgbw series 2"
+   ],
+   "url": "https://genledbrands.com/wp-content/uploads/2022/04/Aco_spec_rb_Series2RGBW_4.4_29JUN26.pdf",
+   "prefixes": [
+    "RB-0-RGBWS220"
+   ],
+   "note": "4.4 W/ft color changing LED tape",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [
+    "as13"
+   ],
+   "url": "https://genledbrands.com/wp-content/uploads/2021/04/Aco_spec_ch_AS13_04NOV26.pdf",
+   "prefixes": [
+    "CHAS13"
+   ],
+   "page": "https://genledbrands.com/acolyte/product/as13/",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Scout Lighting",
+   "match": [
+    "corner fixture",
+    "=Corner"
+   ],
+   "url": "https://scoutlighting.com/wp-content/2024/products/corner/corner_spec_2024.pdf",
+   "prefixes": [
+    "SS-C"
+   ],
+   "not": [
+    "suspended",
+    "grid",
+    "industrial"
+   ],
+   "page": "https://scoutlighting.com/fixture/corner/",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "QTL",
+   "match": [
+    "micro 5 pop encapsulated"
+   ],
+   "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/micro-5-pop-encapsulated-03-master-ordering-guide-set-static-white-476.pdf",
+   "prefixes": [
+    "POP-03-SW"
+   ],
+   "not": [
+    "tunable",
+    "rgb"
+   ],
+   "page": "https://www.qtl.lighting/products/pop-encapsulated-03/",
+   "note": "Static white ordering guide",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "QTL",
+   "match": [
+    "micro 5 pop mud static white"
+   ],
+   "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/SPEC_SHEET/QTL_POP_MUD-IN-ENCAPSULATED__03__STATIC_WHITE.pdf",
+   "prefixes": [
+    "POP-MD-03-SW",
+    "POP-MD-FCN"
+   ],
+   "page": "https://www.qtl.lighting/products/pop-mud-in-encapsulated-03/",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "QTL",
+   "match": [
+    "anybend static white"
+   ],
+   "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/SPEC_SHEET/QTL_ANYBEND_STATIC_WHITE.pdf",
+   "prefixes": [
+    "ANBD-SW"
+   ],
+   "page": "https://www.qtl.lighting/products/anybend/",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [
+    "3 koto max"
+   ],
+   "url": "https://assets.elcolighting.com/s3fs-public/Elco-3-Koto-MAX-System-New-Spec-Sheet_01.pdf",
+   "aliases": [
+    "Elco"
+   ],
+   "prefixes": [
+    "E-3CKT",
+    "ECKT35",
+    "EKCL3663"
+   ],
+   "not": [
+    "multiples"
+   ],
+   "page": "https://elcolighting.com/systems/koto-max-system/3-koto-max",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Original BTC",
+   "match": [
+    "a w h wall light",
+    "awh wall light"
+   ],
+   "url": "https://originalbtc.sharepoint.com/:b:/s/O.BTCFiles/IQCFpvmOFLg5Qab_pAlE5KEGASYccL0Vqa_ZLpScITbSG6Y",
+   "prefixes": [
+    "US-DP8455"
+   ],
+   "page": "https://originalbtc.com/products/awh-wall-light-us?country=us",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Lemieux",
+   "match": [
+    "cleor large"
+   ],
+   "url": "https://lemieuxetcie.com/products/cleor-large-led-sconce",
+   "aliases": [
+    "Lemieux et Cie"
+   ],
+   "note": "Product page, not opened to check",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "page"
+  },
+  {
+   "maker": "RBW",
+   "match": [
+    "ripple sconce"
+   ],
+   "url": "https://www.triodedesign.com/docs/fiches/ripplesconce_topdesignerledlightingmanufacturercompanyinnewyork-6a422e079c4c4.pdf",
+   "aliases": [
+    "Rich Brilliant Willing"
+   ],
+   "prefixes": [
+    "RP-S24"
+   ],
+   "note": "2024 dealer copy. The maker page has the current version",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "QTL",
+   "match": [
+    "vers asymmetric static white"
+   ],
+   "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/SPEC_SHEET/QTL_LINEAR-VERS-ASYMMETRIC__09__STATIC_WHITE.pdf",
+   "prefixes": [
+    "VERS-09-SW"
+   ],
+   "page": "https://www.qtl.lighting/products/vers-led-fixtures/",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "QTL",
+   "match": [
+    "shield he24 3 0"
+   ],
+   "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/shield-sw-he2430-master-ordering-guide-set-static-white-high-efficacy-746.pdf",
+   "prefixes": [
+    "SHLD-SW-HE24/3.0"
+   ],
+   "page": "https://www.qtl.lighting/products/linear-led-strips-shield-sw-he2430/",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "QTL",
+   "match": [
+    "shield he24 1 5"
+   ],
+   "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/shield-sw-he2415-master-ordering-guide-set-static-white-high-efficacy-745.pdf",
+   "prefixes": [
+    "SHLD-SW-HE24/1.5"
+   ],
+   "page": "https://www.qtl.lighting/products/linear-led-strips-shield-sw-he2415/",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
   }
  ]
 }
