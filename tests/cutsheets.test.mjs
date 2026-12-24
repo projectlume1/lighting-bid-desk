@@ -27,6 +27,8 @@ ok(!look('SIN', 'Field Square Mini Sconce') && look('SIN', 'Field Square Sconce'
 ok(/corner/.test(url('Scout Lighting', '', 'SS-C-FF-M-30')) && /optic/.test(url('Scout Lighting', '', 'SS-O-ASYM 25')), 'Scout Optic does not claim the angled SS-C');
 ok(['1.530', '2.2-30', '3.030', '4.430', '6.0-27'].every(w => url('Acolyte', '', 'RB-90-SWS265-' + w).includes('_' + w.slice(0, 3) + '_')) && /DoubleRow/.test(url('Acolyte', '', 'RB-90-SWDR20-6.030')), 'Acolyte tape goes to the sheet for its wattage');
 ok(/-3-Koto-MAX/.test(url('ELCO Lighting', '3″ Koto Max')) && /-2-Koto-MAX/.test(url('ELCO Lighting', '2″ Koto Max')), 'Koto MAX by aperture');
+ok(/ATOM-FLAT__01__STATIC/.test(url('QTL', 'Micro 5 Atom-Flat (01) Static White')) && /WALA_STATIC/.test(url('QTL', 'Q-Cap WALA')), 'static white QTL gets the static white sheet');
+ok(/MUDIN-SW-HE/.test(url('QTL', 'QUOVA Performance Smooth Mud-In Knife Edge Cove')) && /MDIN-TW/.test(url('QTL', 'QUOVA Performance Smooth Mud-In Knife Edge Cove Tunable')), 'QUOVA static and tunable differ');
 ok(!/hook\.[a-z0-9]+\.make\.com/.test(JSON.stringify(list)), 'the finder address is not in the list');
 
 ok(C.kind('https://x.com/a/Acolyte_InstallationGuide_AT4.pdf') == 'doc' && C.kind('https://x.com/Acolyte_InfoSheet_TM66.pdf') == 'doc', 'install and info sheets are not cut sheets');

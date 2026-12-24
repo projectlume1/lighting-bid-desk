@@ -1233,7 +1233,6 @@
     "A-N-D"
    ],
    "prefixes": [
-    "PIP-V2-125.2",
     "PIP-125.2"
    ],
    "note": "2019 sheet, before V2. Confirm with the maker",
@@ -2335,6 +2334,65 @@
    ],
    "page": "https://www.qtl.lighting/products/linear-led-strips-shield-sw-he2415/",
    "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "QTL",
+   "match": [
+    "wala"
+   ],
+   "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/SPEC_SHEET/QTL_WALA_STATIC_WHITE.pdf",
+   "not": [
+    "warm",
+    "rgb",
+    "rgbw",
+    "tunable"
+   ],
+   "note": "Static white WALA. The part number says ZALA, but its wattage is only made in WALA. Confirm with the designer",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "QTL",
+   "match": [
+    "atom flat 01 static white"
+   ],
+   "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/SPEC_SHEET/QTL_ATOM-FLAT__01__STATIC_WHITE.pdf",
+   "prefixes": [
+    "ATOM-01-SW"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "QTL",
+   "match": [
+    "quova performance smooth"
+   ],
+   "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/SPEC_SHEET/QUOVA-PERFORMANCE-SMOOTH-MUDIN-SW-HE.pdf",
+   "page": "https://www.qtl.lighting/products/led-lighting-quova-smooth-mudin/",
+   "not": [
+    "warm",
+    "rgb",
+    "rgbw",
+    "tunable"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "QTL",
+   "match": [
+    "quova performance smooth tunable"
+   ],
+   "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/SPEC_SHEET/ORD-EXT-QUOVA-SM_MDIN-TW.pdf",
+   "page": "https://www.qtl.lighting/products/led-lighting-quova-smooth-mudin/",
+   "note": "Tunable white sheet. Confirm the 4.0HE, 2700K to 5500K option",
+   "conf": "check",
    "checked": "2026-12-24",
    "kind": "pdf"
   }
