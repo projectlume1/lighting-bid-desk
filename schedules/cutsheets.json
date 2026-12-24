@@ -530,7 +530,7 @@
    "match": [
     "stream2"
    ],
-   "url": "http://www.prulite.com/wp-content/uploads/2016/04/Stream2-LED-Spec.pdf",
+   "url": "https://www.prulite.com/wp-content/uploads/2016/04/Stream2-LED-Spec.pdf",
    "aliases": [
     "Prudential"
    ],
@@ -2395,6 +2395,33 @@
    "conf": "check",
    "checked": "2026-12-24",
    "kind": "pdf"
+  },
+  {
+   "maker": "A-N-D",
+   "match": [
+    "pipeline 125"
+   ],
+   "url": "https://cdn.prod.website-files.com/64f02417bcc8e4125cac3af3/695b8d90ed62ac8a5b93ecef_A-N-D_2025_Cutsheets_PIPELINE-PENDANT_125-Versions.pdf",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "prefixes": [
+    "PIP-V2-125"
+   ],
+   "note": "Covers the 125 versions",
+   "aliases": [
+    "AND",
+    "ANDlight"
+   ]
+  },
+  {
+   "maker": "Flos",
+   "match": [
+    "running magnet"
+   ],
+   "url": "https://arch.flosusa.com/systems/running-magnet-2-0/",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "page"
   }
  ]
 }
