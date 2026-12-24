@@ -29,9 +29,9 @@ The bid desk is published encrypted behind a team password; the client portal is
 - PDF schedules with a text layer are read by a built-in table reader. It handles rotated sheets, centred headings and cells that run over many lines (fixture rows are grouped around their type mark), and manufacturer cells that carry the series and ordering codes (`MAKER` / `"Series"` / `COMPONENT: CODE` lines), which are split into maker, series and each ordering component. Rows marked not used or omitted are left out; owner-furnished rows are kept out of the bid.
 - Rows can also be pasted straight from Excel, a PDF or an email. Text copied out of a PDF without tabs is put back into its columns.
 - Every part number in a manufacturer or catalog cell is kept, decoded and carried into the price request and quote, and every schedule column is kept as written. The capture check on each upload counts types and part numbers and lists anything that did not land in a column.
-- Every fixture shows the same fields (lumens, CCT, CRI, watts, dimming, driver, voltage, beam, finish, category, mounting, location rating), read from the schedule's own columns and part numbers. When the sheet gives no value the field says so. Rows written as "same as" take the missing fields from the row they name. Contradictions inside a schedule (for example a 3000K column beside a 2700K part number) are flagged and go into the price request.
+- Every fixture shows the same fields (lumens, CCT, CRI, watts, dimming, driver, voltage, beam, finish, category, mounting, location rating), read from the schedule's own columns and part numbers. When the sheet gives no value the field says so. Finish and voltage limits are also picked up from part numbers and notes, and the field says where they came from. Rows written as "same as" take the missing fields, and the notes, from the row they name. Contradictions inside a schedule (for example a 3000K column beside a 2700K part number) are flagged and go into the price request.
 - The archive table fills lumens, CCT and dimming from your schedules until a cut sheet is read.
-- Scanned or drawing-sheet PDFs need the optional AI reader service (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
+- Scanned PDFs and drawing sheets are read by an AI reader once the Make address is entered in the browser. It copies the table, marks characters it cannot read with `[?]`, and the upload says to check it against the sheet (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
 
 ## Data
 
@@ -50,11 +50,12 @@ The source runs unlocked locally. Serve the folder with any static server, for e
 ```
 index.html            the app
 lib/decode.js         ordering-guide decoder for catalog numbers
+lib/scan.js           cuts scanned sheets for the AI reader and joins its answers
 schedules/            archive, sample schedules, configuration
 portal/        client portal (public, no data)
 tools/         lock.mjs and lock-page.html: the password-locked build
 lib/cutsheets.js      matches a product to its checked cut sheet (schedules/cutsheets.json)
-tests/         node tests/reader.test.mjs (schedule reading), tests/cutsheets.test.mjs and tests/register.test.mjs
+tests/         node tests/reader.test.mjs (schedule reading), tests/scan.test.mjs, tests/cutsheets.test.mjs and tests/register.test.mjs
 register/BidDesk.gs   Google Apps Script for the optional register sync
 docs/                 architecture and deployment notes
 ```

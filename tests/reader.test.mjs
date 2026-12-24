@@ -25,4 +25,16 @@ lt('LED 3000K 90 CRI L80 @ 50,000 Hours 184 DELIVERED LUMENS PER FOOT','2.3W/SQ 
 lt('LED 2700K and 3000K, 188 delivered lumens/ft, +90 CRI','2W/ft',[188,' lm/ft','2700K and 3000K',90,2,'/ft']);
 lt('LED 2700K, 711 (x6) = 4266 delivered lumens, +90 CRI','12W (X6) = 72',[4266,' lm',2700,90,12,'']);
 lt('LED 3000K, 505 delivered lumens/ft (down) 151 delivered lumens. Ft (up) = 656 delivered lumens/ft (total) +90 CRI','8W/FT',[656,' lm/ft',3000,90,8,'/ft']);
+const finishFrom=new Function(cut('const FINCODE=','function readLight(')+';return finishFrom')();
+const FC=new RegExp(h.match(/const FC=\/(.+?)\/,fi=/)[1]);
+const fin=(mfr,code,notes,want)=>{const sp={mfr,notes,parts:code?[{code}]:[]};finishFrom(sp,code,FC);ok((sp.finish||'')==want,'finish: '+(code||notes),sp.finish)};
+fin('Maker','AB4T-RD-30K-WHT','','white');
+fin('Maker','AB4T-FINISH-MXM','','to be chosen');
+fin('Scout','SCT-30-M','','mill');
+fin('Scout','SCT-M-30','','');
+fin('Maker','AB-WH-30','','');
+fin('Acolyte','CH-SV-8','','silver');
+fin('Maker','','- Finish to be black, architect to confirm.','black, to be confirmed');
+fin('Maker','','- Standard finish options are white or black.','');
+fin('Maker','','- Finish TBD by architect.','to be chosen');
 console.log(bad?bad+' failed':'all read correctly');

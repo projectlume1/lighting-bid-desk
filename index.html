@@ -203,7 +203,7 @@ summary{cursor:pointer;font-weight:500;font-size:18px;min-height:44px;display:fl
     <div class="scroll"><table id="nom"></table></div>
   </details>
   <details id="setup">
-    <summary>Reader and sourcing service</summary>
+    <summary>How files are read</summary>
     <div id="svc"></div>
   </details>
   <p class="note" id="note"></p>
@@ -214,6 +214,7 @@ summary{cursor:pointer;font-weight:500;font-size:18px;min-height:44px;display:fl
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script src="lib/decode.js"></script>
 <script src="lib/cutsheets.js"></script>
+<script src="lib/scan.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -232,15 +233,15 @@ const NOM=[
  ['dim','0-10V','0-10V dimming',/0-10/,'0-10V, DIM'],['dim','DALI','DALI',/\bdali\b/,'DALI'],['dim','ELV','ELV / reverse phase',/\belv\b|reverse phase/,'ELV, REVERSE PHASE'],['dim','none','Non-dimming',/non\s?-?\s?dim/,'NON-DIM'],
  ['volt','UNV','Universal 120-277V',/\bunv\b|mvolt|120\s*[-\/]\s*277/,'UNV, MVOLT, 120/277V, 120-277'],['volt','24V','24V DC',/24\s*v/,'24V'],['volt','120','120V',/\b120\s*v?\b/,'120V'],['volt','277','277V',/\b277\s*v?\b/,'277V'],
  ['flag','em','Emergency battery',/\bem\b|emergency|battery/,'EM, EMERGENCY, BATTERY PACK'],['flag','orEqual','Or approved equal',/or (approved )?equal/,'OR EQUAL, OR APPROVED EQUAL'],['flag','noSub','No substitutions',/no substitution/,'NO SUBSTITUTIONS'],
- ['flag','omit','Not used on this project',/omitted from project|^\s*not used|\|\s*not used\b/,'NOT USED, OMITTED FROM PROJECT'],['flag','byOwner','By owner, not in bid',/by owner|owner furnished|\bofci\b|\bofoi\b/,'BY OWNER, OWNER FURNISHED, OFCI'],['flag','pc','Photocell',/photocell|\bpc\b/,'PHOTOCELL, PC'],['flag','wet','Wet or damp location',/\bwet\b|\bdamp\b/,'WET, DAMP LABEL']
+ ['flag','omit','Not used on this project',/omitted from project|^\s*not used|\|\s*not used\b/,'NOT USED, OMITTED FROM PROJECT'],['flag','byOwner','By owner, not in bid',/by owner|owner furnished|\bofci\b|\bofoi\b/,'BY OWNER, OWNER FURNISHED, OFCI'],['flag','pc','Photocell',/photocell|\bpc\b/,'PHOTOCELL, PC'],['flag','wet','Wet or damp location',/\bwet\b|\bdamp\b|\bip\s?-?6[5-9]k?\b|\bsteam[- ]?(?:room|rated|shower)s?\b/,'WET, DAMP LABEL, IP65 AND UP, STEAM ROOM']
 ];
 const NOMX=[['40K, 35K, 4000K','Color temperature in kelvin'],['80 CRI, 90+ CRI','Color rendering index'],['LM, LM/FT','Lumens, lumens per foot'],['AFF','Above finished floor'],['SAME AS TYPE A1','Copies type A1, then applies the differences']];
 const STATE={archive:'In archive',swap:'Swap recommended',source:'Needs sourcing',owner:'By owner',out:'Left out'};
-let LIB=[],S=[],st={},tab='types',area='search',pi=0,meta={},arch={},READER='';
+let LIB=[],S=[],st={},tab='types',area='search',pi=0,meta={},arch={};
 try{st=JSON.parse(localStorage.getItem('lbd1'))||{}}catch(e){}
 st.k=st.k||{};st.ai=st.ai||{};
 const save=()=>{try{localStorage.setItem('lbd1',JSON.stringify(st))}catch(e){}};
-const UK=['project','file','title','headers','rows','reader','architect','issue','designer','issued','bid','uploaded','at','missed'];
+const UK=['project','file','title','headers','rows','reader','architect','issue','designer','issued','bid','uploaded','at','missed','aiErr'];
 const saveUp=()=>{try{localStorage.setItem('lbd1u',JSON.stringify(S.filter(x=>x.uploaded).map(x=>Object.fromEntries(UK.map(k=>[k,x[k]])))))}catch(e){toast('This browser would not keep the upload; it stays until you close the tab')}};
 const uniqName=n=>{let m=n,i=2;while(S.some(x=>x.project==m))m=n+' ('+i+++')';return m};
 
@@ -371,11 +372,12 @@ async function readFile(f){
   const ni=nameInfo(f.name),info={project:ni.project,file:f.name,issue:ni.issue,designer:ni.designer,architect:ni.designer||'',issued:ni.date,uploaded:true};
   if(/\.pdf$/i.test(f.name)){
     const buf=await f.arrayBuffer();
-    if(READER){try{return [await aiRead(f,buf,info)]}catch(e){log(`AI reader failed for ${f.name}, using the built-in reader.`)}}
-    const g=await pdfGrid(buf),s=toSchedule(g,{...info,reader:'Built-in PDF reader'});if(s){s.missed=g.missed.slice(0,200);const k=s.headers.indexOf('TYPE MARK NOTE');if(k>0&&!s.rows.some(r=>r.cells[k])){s.headers.splice(k,1);s.rows.forEach(r=>r.cells.splice(k,1))}}
+    const g=await pdfGrid(buf.slice(0)),s=toSchedule(g,{...info,reader:'Built-in PDF reader'});if(s){s.missed=g.missed.slice(0,200);const k=s.headers.indexOf('TYPE MARK NOTE');if(k>0&&!s.rows.some(r=>r.cells[k])){s.headers.splice(k,1);s.rows.forEach(r=>r.cells.splice(k,1))}}
     if(s){let sec='';s.rows=s.rows.filter(r=>{const c=r.cells;if(c.slice(1).every(x=>!x)&&!/^[A-Z]{1,4}\d/.test(c[0])){sec=c[0];return false}if(sec)r.section=sec;return true})}
     if(s&&s.rows.length&&s.rows.some(r=>/^[a-z]{1,4}[-\d]*[a-z]?\d*$/i.test(r.cells[0])))return [s];
-    return [{...info,title:'Lighting fixture schedule',headers:['Type'],rows:[],reader:'needs-ai'}];
+    const none={...info,title:'Lighting fixture schedule',headers:['Type'],rows:[],reader:'needs-ai'};
+    if(!HOOK)return [none];
+    try{return [await scanRead(f,buf,{...info,named:!!ni.issue})]}catch(e){report('AI schedule reader',e);return [{...none,aiErr:e.message||'no answer'}]}
   }
   if(/\.xlsx?$/i.test(f.name)){
     if(!window.XLSX)throw new Error('Excel reader did not load. Save the sheet as CSV.');
@@ -385,14 +387,45 @@ async function readFile(f){
   }
   const s=toSchedule(parseDelim(await f.text()),{...info,reader:'Text'});return s&&s.rows.length?[s]:[];
 }
-// AI reader: a small service (Make webhook or worker) holds the API key. The page never does.
-async function aiRead(f,buf,info){
-  let bin='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)bin+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
-  const r=await fetch(READER.replace(/\/$/,'')+'/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:f.name,pdf_base64:btoa(bin)})});
-  if(!r.ok)throw new Error(r.status);
-  const j=await r.json(),H=['Type','Description','Manufacturer','Catalog number','Lumens','CCT','Voltage','Dimming','Mounting','Qty','Remarks'],K=['type','description','manufacturer','catalog','lumens','cct','voltage','dimming','mounting','qty','remarks'];
-  return {...info,project:j.project||info.project,architect:j.architect||info.architect,bid:j.bid_date||'',title:j.title||'Lighting fixture schedule',headers:H,rows:(j.fixtures||[]).map((x,i)=>({cells:K.map(k=>String(x[k]??'')),line:i+1})),reader:'AI reader'};
+// Scanned and drawing-sheet PDFs: the sheets go to the team's Make webhook, which holds the Claude connection (lib/scan.js).
+// Only used when the built-in reader finds no table, so ordinary PDFs never cost anything.
+async function scanRead(f,buf,{named,...info}){
+  await loadPdf();
+  const pdf=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise,L=[];
+  for(let n=1;n<=pdf.numPages;n++){const tc=await (await pdf.getPage(n)).getTextContent();L.push({n,text:tc.items.map(i=>i.str+(i.hasEOL?'\n':' ')).join('')})}
+  const P=SCAN.pages(L),got=[],missed=P.skip.length?[`Sheets not sent to the AI reader, ${SCAN.MAX_PAGES} is the most for one file: ${P.skip.join(', ')}`]:[];let last=null;
+  if(!P.send.length)throw new Error('no sheet in this file mentions a lighting or fixture schedule');
+  for(const [i,n] of P.send.entries()){
+    log(`Reading <b>${esc(f.name)}</b> with AI, sheet ${i+1} of ${P.send.length}. This can take a minute or two a sheet.`);
+    try{got.push(SCAN.answer(await hook({action:'read',blocks:SCAN.blocks(await sheetTiles(await pdf.getPage(n)),L[n-1].text)},200)))}
+    catch(e){last=e;missed.push(`Row mark: sheet ${n} was not read, ${e.message}`)}}
+  if(!got.length)throw last;
+  const G=SCAN.grid(got),s=G.grid.length?toSchedule(G.grid,{...info,project:named?info.project:G.project||info.project,reader:'AI reader'}):null;
+  if(!s||!s.rows.length)throw last||new Error('no lighting fixture schedule on the sheets it looked at');
+  if(last)report('AI schedule reader',last);
+  s.missed=[...missed,...G.odd.map(x=>'Row mark: '+x),...G.notes.map(x=>'Sheet note: '+x)];return s;
 }
+async function sheetTiles(pg){
+  const v=pg.getViewport({scale:1}),T=SCAN.tiles(v.width,v.height),cs=[];
+  for(const t of T.tiles){const c=document.createElement('canvas');c.width=t.w;c.height=t.h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,t.w,t.h);
+    await pg.render({canvasContext:x,viewport:pg.getViewport({scale:T.dpi/72,offsetX:-t.x,offsetY:-t.y})}).promise;cs.push(c)}
+  // Make takes 5 MB a request, and form encoding adds a little to the base64
+  for(const q of [.8,.6,.45,.3]){const im=T.tiles.map((t,i)=>({...t,data:cs[i].toDataURL('image/jpeg',q).split(',')[1]}));if(im.reduce((n,x)=>n+encodeURIComponent(x.data).length,0)<4.7e6)return im}
+  throw new Error('the sheet is too detailed to send');
+}
+/* ---------- error alerts ---------- */
+// Failures on the site go to the Errors tab of the Register, which the morning digest reads. No project, client or file names.
+const ERRS={n:0};
+function report(where,e){
+  try{const msg=String(e&&e.message||e||'').replace(/https?:\/\/\S+/g,'(link)').slice(0,300),day=new Date().toISOString().slice(0,10),k=where+'|'+msg;
+    if(!HOOK||!msg||navigator.onLine===false||ERRS.n>=10)return;
+    let sent={};try{sent=JSON.parse(localStorage.getItem('lbd1err'))||{}}catch(x){}
+    if(sent.day!=day)sent={day,k:[]};if(sent.k.includes(k))return;sent.k.push(k);ERRS.n++;try{localStorage.setItem('lbd1err',JSON.stringify(sent))}catch(x){}
+    hook({action:'error',rows:JSON.stringify({values:[[new Date().toISOString(),'Bid Desk website',where,e&&e.name||'Error',msg,location.origin+location.pathname,'OPEN']]})}).catch(()=>{});
+  }catch(x){}
+}
+addEventListener('error',e=>{if(e.message&&!/^Script error|ResizeObserver/.test(e.message)&&!/^(chrome|moz|safari)[\w-]*:/.test(e.filename||''))report('Page, line '+(e.lineno||'?'),e.error||e.message)});
+addEventListener('unhandledrejection',e=>report('Page',e.reason));
 
 /* ---------- decoding and matching ---------- */
 function num(s){const m=String(s??'').replace(/,/g,'').match(/\d*\.?\d+/);return m?+m[0]:NaN}
@@ -423,6 +456,8 @@ function parse(s,row,seen){
   if(R.mount==null){ // the first way of mounting the description names; "wall, recessed" is recessed, "wall surface mounted" is wall
     const jb=x=>x.replace(/recessed\s+j(unction)?[- ]?box/g,'box'),D=jb((c('desc')||full).toLowerCase()),at=x=>NOM.filter(n=>n[0]=='mount').map(n=>[n[1],x.search(n[3])]).filter(z=>z[1]>=0).sort((a,b)=>a[1]-b[1]),A=at(D),main=A.filter(z=>!/wall|cove|ground|pole|universal/.test(z[0]));
     let m0=main[0]?.[0]||A[0]?.[0];if(m0=='surface'&&/^\s*(wall|column)\b/.test(D)||!main.length&&sp.category=='sconce')m0='wall';if(!m0&&!/same as/.test(D))m0=/ceiling/.test(D)?'surface':(at(jb(full))[0]||[])[0];if(m0)sp.mount=m0}
+  const WET=NOM.find(n=>n[1]=='wet')[3];if(!sp.flags.wet&&/\bip\s?-?6[5-9]/i.test((sp.mfrRaw||'')+' '+(c('cat')||'')))sp.flags.wet=true;sp.wetIf=!sp.flags.wet&&WET.test(full);
+  sp.ip=(full.match(/\bip\s?-?(\d\d)k?\b/)||[])[1]||'';
   if(sp.category=='exit')sp.flags.em=false;
   // driver: the POWER SUPPLY column says where it sits and whether it dims; the part numbers often say how
   const ps=s.headers.map((h,i)=>/power|driver|supply|dimm/i.test(h)&&!/watt/i.test(h)?row.cells[i]||'':'').filter(Boolean).join(' ').replace(/\s+/g,' ');sp.ps=ps;
@@ -430,6 +465,7 @@ function parse(s,row,seen){
   sp.dimmable=/non\s?-?\s?dim/i.test(ps)?'no':/dimm|0\s?-\s?10|elv|triac|dali|dmx|lutron/i.test(ps)?'yes':'';
   const pc=(sp.parts||[]).map(x=>x.code+' '+(x.part||'')).concat((sp.tbd||[]).map(x=>x.part+' '+(x.note||''))).join(' | ').toUpperCase();
   if(!sp.dim||sp.dim=='none'&&sp.dimmable!='no')for(const [v,re] of [['DMX',/\bDMX/],['DALI',/\bDAL(I|\/|-|\b)/],['0-10V',/0-10V|1_10V|\b010V?\b|DIM10\b|0015-10V|0115-10V|\bD10\b/]])if(re.test(pc)){sp.dim=v;sp.dimFrom='part number';break}
+  if(!sp.volt){const m=full.match(/\b(120|277|24)\s*v(?:olts?|ac|dc)?\s+(?:input\s+)?only\b|\bonly\s+(?:available\s+)?(?:in|at|with)\s+(120|277|24)\s*v/);if(m){const v=m[1]||m[2];sp.volt=v=='24'?'24V':v;sp.voltFrom='note'}}
   if(!sp.volt)for(const [v,re] of [['UNV',/\bUNV\b|MVOLT|120\/277|120277|_UNV\b/],['24V',/\b24V(AC|DC)?\b/],['120',/\b120V?\b(?!X)/],['277',/\b277V?\b/]])if(re.test(pc)){sp.volt=v;sp.voltFrom='part number';break}
   sp.voltText=R.volt!=null?c('volt'):'';
   readLight(s,row,R,sp,c,full);
@@ -441,19 +477,34 @@ function parse(s,row,seen){
   const sh=(sp.desc||'').toLowerCase().match(/\b(round|square)\b/);if(sh)sp.shape=sh[1];
   // finish: its own column, or words the description ties to a finish (an aluminum housing is not a finish)
   const FC=/\b(matte black|matte white|flat black|satin black|black|white|dark bronze|decorative bronze|bronze|satin aluminum|brushed aluminum|polished aluminum|aluminum|silver|brushed nickel|satin nickel|polished nickel|polished chrome|chrome|gold|brass|copper|raw steel|gr[ae]y|custom colou?r|ral ?\d{4})\b/,fi=s.headers.findIndex(h=>/finish/i.test(h));
-  if(fi>=0&&row.cells[fi])sp.finish=row.cells[fi].replace(/\s+/g,' ').trim();
+  if(fi>=0&&row.cells[fi])sp.finish=row.cells[fi].replace(/[~\s]+/g,' ').trim();
   else for(const x of String(sp.desc||'').toLowerCase().split(/[.;,]\s*/)){const m=x.match(FC);if(m&&(/finish|painted|\bcolou?r\b/.test(x)||new RegExp(m[1]+'\\s+(trim|housing|shade|bevel|baffle|reflector)').test(x))){sp.finish=m[1]+(/bevel/.test(x)?' bevel':/reflector/.test(x)?' reflector':'');break}}
+  if(!sp.finish)finishFrom(sp,pc,FC);
   const qt=R.qty!=null?c('qty'):'';sp.qty=num(qt);sp.unit=/ft/i.test(qt)||sp.perFt||sp.category=='tape'?'ft':'ea';
   // "Same as L1, except ...": whatever this row does not say comes from that row
   if(from&&from!==sp){for(const g of [['cct','ccts','cctAll'],['cri','criPlus'],['watts','wU','wAll']])if(sp[g[0]]==null)for(const k of g)sp[k]=from[k];
     for(const k of ['category','mount','volt','dim','drv','beam','size','shape','finish','mfr','series'])if(sp[k]==null||sp[k]==='')sp[k]=from[k];
-    if(!sp.lm&&!/lumens|\blm\b/.test(full))for(const k of ['lm','perFt','lmU','lmAll'])sp[k]=from[k];sp.wPerFt=sp.wU=='/ft';if(!sp.dimmable)sp.dimmable=from.dimmable;sp.flags={...from.flags,omit:sp.flags.omit,byOwner:sp.flags.byOwner,...sp.flags};for(const k in sp.flags)if(!sp.flags[k])delete sp.flags[k];sp.base=from.tag}
+    if(!sp.lm&&!/lumens|\blm\b/.test(full))for(const k of ['lm','perFt','lmU','lmAll'])sp[k]=from[k];sp.wPerFt=sp.wU=='/ft';if(!sp.dimmable)sp.dimmable=from.dimmable;sp.flags={...from.flags,omit:sp.flags.omit,byOwner:sp.flags.byOwner,...sp.flags};for(const k in sp.flags)if(!sp.flags[k])delete sp.flags[k];sp.base=from.tag;if(!sp.finFrom&&sp.finish==from.finish)sp.finFrom=from.finFrom;if(sp.volt==from.volt&&!sp.voltFrom)sp.voltFrom=from.voltFrom;if(!sp.flags.wet&&from.wetIf)sp.wetIf=true;if(!sp.ip)sp.ip=from.ip;
+    const N=[from.notes,from.baseNotes].filter(x=>x&&x.trim()).join('\n');if(N&&/same as/.test(String(sp.notes||'').toLowerCase()+(sp.notes?'':'same as')))sp.baseNotes=N}
   const m=String(sp.mfr||'').replace(/\s+or\s+(approved\s+)?equal.*/i,'').trim();
   sp.specMfr=/^(any|by owner|owner|n\/?a|tbd|-+)?$/i.test(m)||sp.flags.byOwner?'':m;
   return sp;
 }
 // lumens, CCT, CRI and watts, read from the light-source and watts columns first, with every value and unit the cell gives
 const N1='\\d[\\d,]*(?:\\.\\d+)?',LMR=new RegExp('('+N1+')(?:\\s*[-\\/]\\s*('+N1+'))?\\s*(?:deliver\\w*\\s+|source\\s+)?(?:lm|lumens?)\\b\\.?(?:\\s*(?:\\/|per\\b)?\\s*(sq\\.?\\s*\\/?\\s*(?:ft|foot|feet)|(?:ft|lf|lft|foot)\\b))?','gi');
+// no finish column and none in the description: the part number or the notes may still say it
+const FINCODE={BLK:'black',BLACK:'black',WHT:'white',WHITE:'white',BRZ:'bronze',BRONZE:'bronze',SLV:'silver',SILVER:'silver'};
+const FINMAKER=[[/acolyte/i,{SV:'silver',WH:'white',BK:'black'}],[/scout/i,{M:'mill'},/^(27|30|35|40)$/],[/kuzco/i,{WH:'white',BK:'black'}]]; // the third entry: the code only counts right after this one
+function finishFrom(sp,pc,FC){
+  const seg=(sp.parts||[]).flatMap(x=>x.code.toUpperCase().split(/[-_\/\s]+/).map((t,i,a)=>[t,a[i-1]||'']));
+  const mk=FINMAKER.find(m=>m[0].test(sp.mfr||''))||[];
+  // "-FINISH-" or "(FINISH TBD)" in an ordering code is a blank the owner still has to fill
+  if(/\bFINISH\b(?!ED)/.test(pc)){sp.finish='to be chosen';sp.finFrom='part number';return}
+  for(const [t,p] of seg){const v=FINCODE[t]||mk[1]&&(!mk[2]||mk[2].test(p))&&mk[1][t];if(v){sp.finish=v;sp.finFrom='part number';return}}
+  for(const x of String(sp.notes||'').toLowerCase().split(/[.;\n]\s*/)){if(!/finish/.test(x)||/ceiling finish|adjacent|paint/.test(x))continue;
+    const m=x.match(FC);if(m&&!/option|standard|available|\bor\b/.test(x)){sp.finish=m[1]+(/confirm|verify/.test(x)?', to be confirmed':'');sp.finFrom='notes';return}
+    if(/\btbd\b|to be (selected|determined|chosen)/.test(x)){sp.finish='to be chosen';sp.finFrom='notes';return}}
+}
 function readLight(s,row,R,sp,c,full){
   const li=s.headers.findIndex(h=>/lamp|source/i.test(h)),lc=li>=0?row.cells[li]||'':'',own=(R.lm!=null?c('lm')+(/^[\d,. ]+$/.test(c('lm').trim())?' lm':''):'')||lc,T=(own||full).replace(/\s+/g,' ');
   let L=[...T.matchAll(LMR)];if(!L.length&&own)L=[...full.replace(/\s+/g,' ').matchAll(LMR)];
@@ -659,7 +710,7 @@ function readOrder(l){
     else if(L.length&&/(^|[-\s])K\d?$/.test(sp.tag)&&!L.includes(2700)&&s_k(sp))conf.push(`Type ${sp.tag} looks like a 2700K type, the light source column says ${L.map(k=>k+'K').join(' and ')}. Ask the architect`)}
   for(const m of d.missing||[])conf.push(`Required option not written: ${m}`);
   for(const it of d.items||[])conf.push(`The ${it} is ordered as a separate catalog number and is not in this one`);
-  if(sp.finish&&!d.segs.some(g=>g.key=='finish'))conf.push(`Finish "${sp.finish}" is in the description but not in the catalog number`);
+  if(sp.finish&&!sp.finFrom&&!d.segs.some(g=>g.key=='finish'))conf.push(`Finish "${sp.finish}" is in the description but not in the catalog number`);
   const drivers=d.segs.filter(g=>g.adder).map(g=>g.val).concat(sp.flags.em&&!d.segs.some(g=>g.key=='em')?['Emergency battery']:[],sp.finish&&/custom|ral/i.test(sp.finish)?['Custom finish']:[]);
   return {s1,s2,d,comp,conf,drivers,unk:d.segs.filter(g=>g.key=='unknown').length};
 }
@@ -723,7 +774,7 @@ async function csSet(d){
   const rec={k:d.csset,url:u,title:'Added by hand',conf:'exact',at:new Date().toISOString().slice(0,10)};CS[d.csset]=rec;csSave();render();
   if(HOOK)try{await hook({action:'sheet',rows:JSON.stringify({values:[[d.m,d.s,d.r,u,rec.title,JSON.stringify(rec),rec.conf,rec.at]]})})}catch(e){toast('Saved in this browser; the shared list did not answer');return}
   toast('Cut sheet saved')}
-const hook=async o=>{const x=await fetch(HOOK,{method:'POST',credentials:'omit',body:new URLSearchParams(o)});if(!x.ok)throw new Error('finder answered '+x.status);return x.text()};
+const hook=async (o,sec=60)=>{const x=await fetch(HOOK,{method:'POST',credentials:'omit',body:new URLSearchParams(o),signal:AbortSignal.timeout(sec*1000)}).catch(e=>{throw e.name=='TimeoutError'?new Error('no answer in time'):e});if(!x.ok)throw new Error('finder answered '+x.status);return x.text()};
 const csSave=()=>{try{localStorage.setItem('lbd1cs',JSON.stringify(CS))}catch(e){}};
 function csPick(text,sp,root){ // best result: the maker's own sheet that names this part
   const [a,b]=text.replace(/^RESULTS\s*/,'').split(/\n?TITLES\n?/),L=(a||'').split('\n'),T=(b||'').split('\n'),mk=mk1(sp.mfr),sw=serW(sp.series);let best=null,bs=0;
@@ -746,7 +797,7 @@ async function csRun(s){
       await hook({action:'sheet',rows:JSON.stringify({values:[[q.maker||sp.mfr,(q.maker?q.series:sp.series)||'',root.toUpperCase(),b?b.url:'',b?b.title:'',JSON.stringify(rec),b?b.conf:'not found',rec.at]]})})}
     await partsSave(s);
     if(!/limit/.test(csMsg))csMsg=(n?`${found} of ${n} new cut sheets found. `:'')+(K.length>40?`${K.length-40} more next time this project opens. `:'');
-  }catch(e){csMsg='Cut sheet finder not reached: '+(e.message||'no answer')}
+  }catch(e){csMsg='Cut sheet finder not reached: '+(e.message||'no answer');report('Cut sheet finder',e)}
   csBusy=false;render();
 }
 // every part number, with its whole schedule row, saved once per schedule to the Register (tab Fixture_Parts)
@@ -810,9 +861,9 @@ function fields(sp){
   const way=gd?gd+' (per part number)':sp.dimmable=='no'?'Non-dimming':sp.dim&&sp.dim!='none'?nm('dim',sp.dim)||sp.dim:sp.dimmable=='yes'?'Dimming, type per E.E.':'';
   return [['Lumens',sp.lm?lmText(sp):sp.lmNote||none],['CCT',sp.cctAll||(sp.cct?sp.cct+'K':none)],['CRI',sp.cri?sp.cri+(sp.criPlus?'+':''):none],['Watts',sp.watts?sp.wAll||sp.watts+'W'+(sp.wU||''):/confirm/i.test((sp.cols||[]).filter(x=>/watt/i.test(x[0])).map(x=>x[1]).join())?'Maker to confirm':none],
     ['Dimming',way||(sp.noLight?none:'Not on schedule')],['Driver',sp.drv?sp.drv[0].toUpperCase()+sp.drv.slice(1):t(sp.ps)&&!/^(-+|dimming|non.?dimming)$/i.test(t(sp.ps))?t(sp.ps):none],
-    ['Voltage',(sp.volt?nm('volt',sp.volt)||sp.volt:gvolt)+(ee?(sp.volt||gvolt?', E.E. to confirm':'Per E.E.'):'')||t(sp.voltText)||none],['Beam',sp.beam?sp.beam+'°':'Not on schedule'],['Finish',sp.finish?sp.finish[0].toUpperCase()+sp.finish.slice(1):'Not on schedule'],
-    ['Category',nm('category',sp.category)||'Other'],['Mounting',nm('mount',sp.mount)||'Not on schedule'],['Location rating',t((sp.cols||[]).filter(x=>/listing|rating/i.test(x[0])).map(x=>x[1]).join(' '))||(sp.flags.wet?'Wet or damp':'Not on schedule')]]}
-const fieldHtml=sp=>`<dl class="flds">${fields(sp).map(([k,v])=>`<div class="${/^(not on|no light|tbd|n\/a)/i.test(v)?'na':''}"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`+(sp.base?`<div class="raw">Fields not repeated on this row come from ${esc(sp.base)}</div>`:'');
+    ['Voltage',(sp.volt?nm('volt',sp.volt)||sp.volt:gvolt)+(sp.voltFrom=='note'?' only, from the notes':ee?(sp.volt||gvolt?', E.E. to confirm':'Per E.E.'):'')||t(sp.voltText)||none],['Beam',sp.beam?sp.beam+'°':'Not on schedule'],['Finish',sp.finish?sp.finish[0].toUpperCase()+sp.finish.slice(1)+(sp.finFrom?', from the '+sp.finFrom:''):'Not on schedule'],
+    ['Category',nm('category',sp.category)||'Other'],['Mounting',nm('mount',sp.mount)||'Not on schedule'],['Location rating',t((sp.cols||[]).filter(x=>/listing|rating/i.test(x[0])).map(x=>x[1]).join(' '))||(sp.flags.wet?'Wet or damp'+(sp.ip?', IP'+sp.ip:''):sp.wetIf?'Wet or damp only where the notes say so':sp.ip?'IP'+sp.ip:'Not on schedule')]]}
+const fieldHtml=sp=>`<dl class="flds">${fields(sp).map(([k,v])=>`<div class="${/^(not on|no light|tbd|n\/a)/i.test(v)?'na':''}"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`+(sp.base?`<div class="raw">Fields not repeated on this row come from ${esc(sp.base)}</div>${sp.baseNotes?`<div class="raw">Notes carried over from ${esc(sp.base)}: ${esc(sp.baseNotes)}</div>`:''}`:'');
 function tagList(sp){
   const t=[];if(sp.base)t.push(['','Same as '+sp.base]);
   for(const n of NOM){if(n[0]=='category'&&sp.category==n[1]||n[0]=='mount'&&sp.mount==n[1])t.push(['',n[2]])}
@@ -865,7 +916,7 @@ function vDetails(s){
   return `<div class="pd"><label>Architect or designer<input id="pdA" value="${esc(s.architect||'')}"></label><label>Bid date<input id="pdB" type="date" value="${esc(s.bid||'')}"></label><span class="raw">Uploaded ${esc(s.file||'')}${s.at?' on '+esc(new Date(s.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})):''}</span><button type="button" class="small" id="pdX">Remove this upload</button></div>`;
 }
 function vNeedsAi(s){
-  return `${vDetails(s)}<div class="lede"><div><h2>${esc(s.file)}</h2><p>The built-in reader could not find a fixture table in this PDF. Drawing-sheet and scanned schedules need the AI reader, which is not connected yet${READER?'':' (see Reader and sourcing service below)'}. For now, export the schedule from Revit or Excel as CSV, or use "Or paste schedule rows" above.</p></div></div>
+  return `${vDetails(s)}<div class="lede"><div><h2>${esc(s.file)}</h2><p>${s.aiErr?`The built-in reader found no fixture table in this PDF, and the AI reader could not read it either: ${esc(s.aiErr)}. Remove this upload and drop the file again to retry`:'The built-in reader found no fixture table in this PDF, so it is probably a scan or a drawing sheet. Add the Make address under Follow-up and clients, then remove this upload and drop the file again to have AI read it'}. Or export the schedule from Revit or Excel as CSV, or use "Or paste schedule rows" above.</p></div></div>
   ${s.issue||s.designer?`<p class="raw">From the file name: project ${esc(s.project)}${s.issue?', '+esc(s.issue):''}${s.designer?', designer '+esc(s.designer):''}${s.issued?', issued '+esc(fmtD(s.issued)):''}.</p>`:''}`;
 }
 function selectFor(l){
@@ -881,11 +932,12 @@ function audit(s){
     if(!(sp.parts||[]).length)A.noPart.push(sp.tag);
     A.tbd+=(sp.tbd||[]).length;const have=norm((sp.parts||[]).map(x=>x.part+x.code+(x.series||'')).join(' ')+(sp.series||'')+(sp.tbd||[]).map(x=>x.part+x.note).join(' ')),txt=String(sp.mfrRaw||'').split('\n').filter(x=>!PRICE.test(x)&&!/^rep\b|@|\bL x\b/i.test(x.trim())).join('\n').replace(/\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}/g,'').replace(/(?<![-\w.])\d+[\d./ -]*\s?"/g,'');
     for(const w of txt.match(codeTok)||[])if(/\d/.test(w)&&!have.includes(norm(w)))A.loose.push(sp.tag+': '+w)}
-  A.lost=A.missed.filter(x=>/^Row mark/.test(x)).map(x=>x.replace(/^Row mark:\s*/,''));A.missed=A.missed.filter(x=>!/^Row mark/.test(x));A.ok=!A.lost.length&&!A.loose.length&&!A.dup.length;return A;
+  A.lost=A.missed.filter(x=>/^Row mark/.test(x)).map(x=>x.replace(/^Row mark:\s*/,''));A.missed=A.missed.filter(x=>!/^Row mark/.test(x));A.unread=s.rows.filter(r=>r.cells.some(c=>c.includes('[?]'))).map(r=>r.cells[0]);A.ok=!A.lost.length&&!A.loose.length&&!A.dup.length&&!A.unread.length;return A;
 }
 function vAudit(s){if(!s.uploaded||!s.rows.length)return '';const A=audit(s),li=(h,a)=>a.length?`<li><b>${h}</b> ${esc(a.join(', '))}</li>`:'';
-  return `<div class="audit ${A.ok?'':'look'}"><b>Capture check${A.ok?': every part number captured':': look at these before bidding'}</b><div>${A.types} types, ${A.parts} part numbers${A.tbd?' plus '+A.tbd+' components called for without one':''}, ${A.cols} columns kept. Cut sheets: ${A.cut} of ${A.need}${csBusy?', finding the rest now':''}.</div>${csMsg||!HOOK?`<div>${esc(csMsg||'Add the cut sheet finder address under Follow-up and clients to find the rest automatically.')}</div>`:''}
-  <ul>${li('Text in the type column that did not become a row:',A.lost)}${li('Named by product only, the architect gives no part number:',A.noPart)}${li('Code in the manufacturer cell not read as a part number:',A.loose)}${li('Type mark used twice:',[...new Set(A.dup)])}</ul>
+  return `<div class="audit ${A.ok?'':'look'}"><b>Capture check${A.ok?': every part number captured':': look at these before bidding'}</b><div>${A.types} types, ${A.parts} part numbers${A.tbd?' plus '+A.tbd+' components called for without one':''}, ${A.cols} columns kept. Cut sheets: ${A.cut} of ${A.need}${csBusy?', finding the rest now':''}.</div>${csMsg||!HOOK?`<div>${esc(csMsg||'Add the Make address under Follow-up and clients to find the rest automatically.')}</div>`:''}
+  ${s.reader=='AI reader'?'<div><b>Read by AI from a picture of the sheet.</b> Check every part number against the original before sending requests.</div>':''}
+  <ul>${li('Did not become a row, or may have slipped a column:',A.lost)}${li('Has characters the AI reader could not make out, marked [?]:',A.unread)}${li('Named by product only, the architect gives no part number:',A.noPart)}${li('Code in the manufacturer cell not read as a part number:',A.loose)}${li('Type mark used twice:',[...new Set(A.dup)])}</ul>
   ${A.missed.length?`<details class="cols"><summary>${A.missed.length} piece${A.missed.length==1?'':'s'} of text on the sheet outside the table</summary><ul>${A.missed.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}</div>`}
 function vTypes(s,L){const U=usual(s);
   return `${vDetails(s)}<div class="lede"><div><h2>${esc(s.title)}</h2><p>${esc(s.file)}${s.reader?', read by '+esc(s.reader):''}. Each line is read in order: manufacturer, then fixture, then every point of the catalog nomenclature (lumens, CCT, CRI, finish, optic, voltage, driver, mounting, length, emergency, controls), because each point changes price and sourcing. Types the archive does not carry get a swap or a sourcing step in step 2.</p><div class="links"><button type="button" class="small" data-partscsv>Copy all part numbers as CSV</button></div>${vAudit(s)}</div></div>
@@ -984,10 +1036,9 @@ function aiPrompt(s,l,X){
   `Please give up to 5 alternatives from established manufacturers, including ones not listed above. For each: manufacturer, product family, a full catalog number built from its ordering guide, how it compares on every point above (lumens, CCT, CRI, mounting, voltage, dimming, size, finish, emergency, wet location), anything that does not match, and a link to the spec sheet. Say clearly where you are unsure and do not invent catalog numbers.`;
 }
 function vAlts(s,l){
-  const X=altsFor(l),svc=st.ai[l.k].svc,P=aiPrompt(s,l,X),u=encodeURIComponent(P);
+  const X=altsFor(l),P=aiPrompt(s,l,X),u=encodeURIComponent(P);
   return `<div class="ai"><p><b>Alternatives for ${esc(l.sp.tag)}.</b> ${esc(altNote(l.sp,X))}</p>
   ${X.length?`<ol class="alts">${X.map(x=>`<li><div><b>${esc(x.f.mfr)} ${esc(x.f.family)}</b>${x.f.sample?' <span class="raw">(sample product)</span>':''} <span class="score ${x.score<70?'lo':''}">${x.score}</span>${x.f.id==l.a.alt?.f.id?'<span class="raw">current swap</span>':''}<div class="raw"><code>${esc(code(x.f,l.sp))}</code>${/^https?:/.test(x.f.url||'')?` · <a href="${esc(x.f.url)}" target="_blank" rel="noopener">Cut sheet</a>`:''}</div>${whyList(x)}</div><button type="button" class="small" data-choose="${esc(l.k)}" data-v="${esc(x.f.id)}" aria-pressed="${l.sel==x.f.id}">${l.sel==x.f.id?'In the bid':'Use this'}</button></li>`).join('')}</ol>`:''}
-  ${svc?`<p class="raw" style="white-space:pre-line">${esc(svc)}</p>`:''}
   <p class="raw">To look beyond the archive, ask a free AI chat. The prompt carries the full spec and these results.</p>
   <div class="links"><button type="button" class="small" data-aiprompt="${esc(l.k)}">Copy the prompt</button><a href="https://claude.ai/new?q=${u}" target="_blank" rel="noopener">Ask Claude</a><a href="https://chatgpt.com/?q=${u}" target="_blank" rel="noopener">Ask ChatGPT</a></div></div>`;
 }
@@ -995,7 +1046,7 @@ function reqText(s,M,ls){
   const cuts=l=>(l.sp.parts||[]).map(q=>[q,cutFor(l.sp,q)]),asS=l=>l.pick.from=='spec'||l.pick.x?.bod,sc=ls.filter(l=>l.pick.from=='spec'&&!(cuts(l).length&&cuts(l).every(x=>x[1]&&x[1].url)));
   return `Subject: Price request, ${s.project}${s.bid?', bid '+fmtD(s.bid):''}\n\nHello ${M} team,\n\nPlease quote the fixtures below for ${s.project}${s.architect?' ('+s.architect+')':''}.${s.bid?' Bid date is '+fmtD(s.bid)+'.':''}\n\n`+
   ls.map(l=>{const o=readOrder(l),asSpec=l.pick.from=='spec'||l.pick.x?.bod,opt=asSpec?o.d.segs.filter(g=>g.val&&g.key!='series'&&g.key!='open').map(g=>g.val):[],unk=asSpec?o.d.segs.filter(g=>g.key=='unknown').map(g=>g.t):[];
-    return `Type ${l.sp.tag}: ${l.qty||'TBD'} ${l.sp.unit}, ${asSpec&&l.sp.parts&&l.sp.parts.length>1?l.sp.parts.length+' components'+l.sp.parts.map(q=>`\n   - ${q.qty?'('+q.qty+') ':''}${q.part?q.part+': ':''}${q.code}`).join(''):l.ocode}\n   ${l.pick.family}. ${l.basis}.${l.sp.notes?' Note: '+l.sp.notes+'.':''}`+(asSpec&&(l.sp.lm||l.sp.cct||l.sp.cri||l.sp.watts)?`\n   Schedule calls for: ${[lmText(l.sp),l.sp.cct?l.sp.cct+'K':'',l.sp.cri?l.sp.cri+' CRI':'',l.sp.watts?l.sp.watts+'W'+(l.sp.wPerFt?'/ft':''):'',...(F=>[F.Dimming,F.Driver+' driver','voltage '+F.Voltage.replace(/\.$/,'')])(Object.fromEntries(fields(l.sp))).filter(x=>!/not on sch|no light/i.test(x))].filter(Boolean).join(', ')}.`:'')+(opt.length?`\n   As specified: ${opt.join('; ')}.`:'')+(asSpec&&l.sp.tbd&&l.sp.tbd.length?`\n   Also needed, no part number on the schedule, please specify: ${l.sp.tbd.map(q=>q.part+(q.note?' ('+q.note+')':'')).join('; ')}.`:'')+(o2=>asSpec&&o2.length?`\n   Options the schedule leaves open: ${[...new Set(o2)].join(', ')}.`:'')(o.d.segs.filter(g=>g.key=='open').map(g=>g.t))+(asSpec&&o.drivers.length?`\n   Please show any upcharge for: ${o.drivers.join('; ')}.`:'')+(unk.length?`\n   Please confirm what ${unk.join(', ')} ${unk.length>1?'mean':'means'} in this catalog number.`:'')+o.conf.filter(c=>/separate|Required|Factory|disagrees|Ask the architect|^Catalog says \d+K/.test(c)).map(c=>`\n   ${c}.`).join('')}).join('\n')+
+    return `Type ${l.sp.tag}: ${l.qty||'TBD'} ${l.sp.unit}, ${asSpec&&l.sp.parts&&l.sp.parts.length>1?l.sp.parts.length+' components'+l.sp.parts.map(q=>`\n   - ${q.qty?'('+q.qty+') ':''}${q.part?q.part+': ':''}${q.code}`).join(''):l.ocode}\n   ${l.pick.family}. ${l.basis}.${l.sp.notes?' Note: '+l.sp.notes+'.':''}${l.sp.baseNotes?' Notes of '+l.sp.base+', which also apply: '+l.sp.baseNotes+'.':''}`+(asSpec&&(l.sp.lm||l.sp.cct||l.sp.cri||l.sp.watts)?`\n   Schedule calls for: ${[lmText(l.sp),l.sp.cct?l.sp.cct+'K':'',l.sp.cri?l.sp.cri+' CRI':'',l.sp.watts?l.sp.watts+'W'+(l.sp.wPerFt?'/ft':''):'',...(F=>[F.Dimming,F.Driver+' driver','voltage '+F.Voltage.replace(/\.$/,'')])(Object.fromEntries(fields(l.sp))).filter(x=>!/not on sch|no light/i.test(x))].filter(Boolean).join(', ')}.`:'')+(opt.length?`\n   As specified: ${opt.join('; ')}.`:'')+(asSpec&&l.sp.tbd&&l.sp.tbd.length?`\n   Also needed, no part number on the schedule, please specify: ${l.sp.tbd.map(q=>q.part+(q.note?' ('+q.note+')':'')).join('; ')}.`:'')+(o2=>asSpec&&o2.length?`\n   Options the schedule leaves open: ${[...new Set(o2)].join(', ')}.`:'')(o.d.segs.filter(g=>g.key=='open').map(g=>g.t))+(asSpec&&o.drivers.length?`\n   Please show any upcharge for: ${o.drivers.join('; ')}.`:'')+(unk.length?`\n   Please confirm what ${unk.join(', ')} ${unk.length>1?'mean':'means'} in this catalog number.`:'')+o.conf.filter(c=>/separate|Required|Factory|disagrees|Ask the architect|^Catalog says \d+K/.test(c)).map(c=>`\n   ${c}.`).join('')}).join('\n')+
   `\n\nPlease include unit pricing, lead time and freight terms, and flag any option in the codes above that you would change.`+
   (sc.length?`\n\nWe do not have current cut sheets for type${sc.length>1?'s':''} ${sc.map(l=>l.sp.tag).join(', ')}. Please send the spec sheet and ordering guide with your quote.`:'')+
   ((u=>u.length?`\n\nCut sheets we are working from:\n${u.join('\n')}`:'')([...new Set(ls.filter(asS).flatMap(cuts).filter(x=>x[1]&&x[1].url).map(([q,c])=>`${q.code}: ${c.url}`))]))+
@@ -1085,9 +1136,9 @@ function vFollow(){
   ${vPortal()}`;
 }
 function vSvc(){
-  return `<p>Spreadsheets and CSV files are read in this page. Text PDFs are read by a built-in table reader. Drawing-sheet or scanned PDFs need a small reader service that holds the Claude API key, because a key can never sit in a public web page. "Ask AI for alternatives" works without it: it ranks the whole archive in the browser and builds a prompt for a free AI chat; the service, when connected, adds its own suggestions.</p>
-  <p><b>Status:</b> ${READER?'Connected to '+esc(READER):'Not connected. The app runs on its built-in reader and the archive.'}</p>
-  <p class="raw">The service has two endpoints: POST /read takes a PDF and returns the fixture rows, POST /source takes one fixture type and returns alternatives. It runs as a small webhook or worker; its address goes in schedules/index.json as reader.url.</p>`;
+  return `<p>Spreadsheets, CSV files and PDFs with a normal text table are read in this page and cost nothing. When a PDF has no readable table, as with scans and drawing sheets, its sheets go to the team's Make webhook, where Claude copies the table out; the page then reads that copy like any other schedule. It reads up to ${SCAN.MAX_PAGES} sheets a file. Always check AI-read part numbers against the sheet.</p>
+  <p><b>AI reader:</b> ${HOOK?'connected in this browser.':'not connected in this browser. Add the Make address under Follow-up and clients.'}</p>
+  <p class="raw">"Ask AI for alternatives" does not use it: it ranks the whole archive in the browser and builds a prompt for a free AI chat.</p>`;
 }
 
 /* ---------- actions ---------- */
@@ -1101,13 +1152,6 @@ async function askAi(k){
   let s=null,l=null;for(const x of S){const y=lines(x).find(z=>z.k==k);if(y){s=x;l=y;break}}if(!l)return;
   if(aiOn(k)){delete st.ai[k];save();render();return}
   st.ai[k]={open:1};save();render();
-  if(!READER)return;
-  st.ai[k].svc='Asking the reader service for more…';render();
-  try{const r=await fetch(READER.replace(/\/$/,'')+'/source',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project:s.project,type:l.sp.tag,specified:{manufacturer:l.sp.specMfr,catalog:l.sp.cat,description:l.sp.desc,remarks:l.sp.notes},decoded:{category:l.sp.category,mounting:l.sp.mount,lumens:l.sp.lm,per_ft:!!l.sp.perFt,cct:l.sp.cct,cri:l.sp.cri,voltage:l.sp.volt,dimming:l.sp.dim,flags:l.sp.flags},archive_candidates:altsFor(l).map(x=>x.f.id)})});
-    const j=await r.json(),t=(j.summary||'')+(j.candidates||[]).map(c=>`\n• ${c.manufacturer} ${c.family} ${c.catalog||''}: ${c.reason||''}`).join('');
-    if(aiOn(k))st.ai[k].svc=t?'From the reader service: '+t:''}
-  catch(e){if(aiOn(k))st.ai[k].svc='The reader service did not answer, so these come from the archive only.'}
-  save();render();
 }
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
 function log(m){$('log').innerHTML=m}
@@ -1137,7 +1181,7 @@ async function sync(action){
       st.rq=st.rq||{};for(const q of j.requests||[]){if(!q.project||!q.manufacturer)continue;const k=q.project+':'+q.manufacturer,r=st.rq[k]||{};if(q.updated_at&&q.updated_at>(r.u||'')){st.rq[k]={...r,sent:q.sent,recv:q.received,u:q.updated_at};n++}}
       st.sync={at:now(),msg:`Read the Register: ${n} change${n==1?'':'s'} brought in.`};save();render();sync('push');return}
     st.sync={at:now(),msg:`Saved to the Register: ${j.bids} bid row${j.bids==1?'':'s'} and ${j.requests} request row${j.requests==1?'':'s'} updated.`};
-  }catch(e){st.sync={...(st.sync||{}),msg:/Failed to fetch|NetworkError|Load failed/i.test(e.message)?'Could not reach the Register from here. Sync works on the GitHub Pages site; this preview blocks outside connections.':e.message}}
+  }catch(e){if(!/sync key/.test(e.message))report('Register sync',e);st.sync={...(st.sync||{}),msg:/Failed to fetch|NetworkError|Load failed/i.test(e.message)?'Could not reach the Register from here. Sync works on the GitHub Pages site; this preview blocks outside connections.':e.message}}
   save();paintSync();
 }
 /* ---------- client portal (access links and requests; clients only ever get client-safe fields) ---------- */
@@ -1191,7 +1235,7 @@ function paintSync(){const el=$('syncmsg');if(el)el.textContent=(st.sync?.msg||'
 function vSync(){
   return `<div class="pd" id="syncbox"><div style="flex:1 1 22em"><b>Sync with the team register</b><div class="raw">${REG?KEY?'Connected. Statuses, follow-ups and price-request dates save to the Register sheet a few seconds after each change, so chase emails can be drafted from it.':'Type the sync key once to connect this browser. It stays in this browser only.':'No Register address is set in schedules/index.json.'}</div><div class="raw" id="syncmsg"></div></div>
   ${REG?`<label>Sync key<input id="skey" type="password" value="${esc(KEY)}" autocomplete="off" style="width:12em"></label><button type="button" class="small" id="sgo">Sync now</button>`:''}
-  <label>Cut sheet finder address<input id="shook" type="password" value="${esc(HOOK)}" autocomplete="off" style="width:16em"></label></div>`;
+  <label>Make address (cut sheets, AI reader, error alerts)<input id="shook" type="password" value="${esc(HOOK)}" autocomplete="off" style="width:16em"></label></div>`;
 }
 
 $('areas').addEventListener('click',e=>{const b=e.target.closest('[data-area]');if(b)go(b.dataset.area)});
@@ -1211,7 +1255,7 @@ $('out').addEventListener('change',e=>{const t=e.target,d=t.dataset;
   else if(t.id=='srcOpen'){st.srcOpen=t.checked;save();render()}
   else if(d.crm){const c=crm(d.crm);c[d.f]=t.type=='checkbox'?(t.checked?'show':'hide'):t.value;if(d.f=='qurl'&&t.value&&!/^https:\/\//i.test(t.value))toast('Clients only see links that start with https://');if(d.f=='status'&&/submitted/i.test(t.value)&&!c.subm)c.subm=new Date().toLocaleDateString('en-CA');touch(d.crm);render()}
   else if(d.intake){intakeStatus(d.intake,t.value)}
-  else if(t.id=='shook'){const v=t.value.trim();if(v&&!/^https:\/\/hook\.[a-z0-9.]*make\.com\/\w+$/.test(v)){toast('That is not a Make webhook address');return}HOOK=v;try{localStorage.setItem('lbd1hook',HOOK)}catch(x){}toast(HOOK?'Cut sheet finder connected':'Cut sheet finder off');if(HOOK)(async()=>{for(const s of S.filter(x=>x.uploaded))await csRun(s)})()}
+  else if(t.id=='shook'){const v=t.value.trim();if(v&&!/^https:\/\/hook\.[a-z0-9.]*make\.com\/\w+$/.test(v)){toast('That is not a Make webhook address');return}HOOK=v;try{localStorage.setItem('lbd1hook',HOOK)}catch(x){}toast(HOOK?'Make connected: cut sheets, AI reader and error alerts are on':'Make disconnected');if(HOOK)(async()=>{for(const s of S.filter(x=>x.uploaded))await csRun(s)})()}
   else if(t.id=='skey'){KEY=t.value.trim();PORTAL.codes=PORTAL.intake=null;try{localStorage.setItem('lbd1key',KEY)}catch(x){}render();if(KEY)sync('pull')}
   else if(t.id=='acat'){AF.cat=t.value;render()}else if(t.id=='abr'){AF.brand=t.value;render()}else if(t.id=='asrc'){AF.src=t.value;render()}});
 let atm;
@@ -1246,7 +1290,7 @@ async function addFiles(files){
     log(`Reading <b>${esc(f.name)}</b>…`);
     try{const got=await readFile(f);
       for(const s of got){s.project=uniqName(s.project);s.at=new Date().toISOString();S.push(s);n++;const L=lines(s),c=x=>L.filter(l=>l.state==x).length;
-        msgs.push(s.reader=='needs-ai'?`<b>${esc(f.name)}</b>: no table found, needs the AI reader.`:`<b>${esc(s.project)}</b>: ${L.length} types, ${c('archive')} in archive, ${c('swap')} swaps, ${c('source')} to source.`)}
+        msgs.push(s.reader=='needs-ai'?`<b>${esc(f.name)}</b>: ${s.aiErr?'could not be read: '+esc(s.aiErr):'no table found, needs the AI reader'}.`:`<b>${esc(s.project)}</b>: ${L.length} types, ${c('archive')} in archive, ${c('swap')} swaps, ${c('source')} to source.`)}
       if(!got.length)msgs.push(`<b>${esc(f.name)}</b>: no fixture rows found.`);
     }catch(e){msgs.push(`<b>${esc(f.name)}</b>: ${esc(e.message||'could not be read')}`)}
   }
@@ -1318,7 +1362,7 @@ function feedCache(op,val){return new Promise(res=>{try{const q=indexedDB.open('
 async function boot(){
   try{
     meta=await (await fetch('schedules/index.json')).json();
-    READER=(meta.reader&&meta.reader.url)||'';REG=meta.register_url||'';
+    REG=meta.register_url||'';
     const parts=[],files=[].concat(meta.archive||[]);
     const get=async(u,src)=>{try{const r=await fetch(u,{credentials:'omit'});if(r.ok){const A=await r.json(),F=(Array.isArray(A)?A:A.fixtures||[]).map(fromArchive).filter(f=>f.id);if(A.sample)F.forEach(f=>f.sample=true);parts.push({src,A,F})}}catch(x){}};
     await Promise.all(files.map(f=>get('schedules/'+f,f)));
