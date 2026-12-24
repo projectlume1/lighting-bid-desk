@@ -167,6 +167,21 @@ summary{cursor:pointer;font-weight:500;font-size:18px;min-height:44px;display:fl
 </style>
 </head>
 <body>
+<!-- lume nav -->
+<style>
+.lnav{display:block;padding:0;margin:0;border-top:0;background:#111;color:#fff;border-bottom:1px solid #5a5a55}.lnav div{max-width:1320px;width:100%;margin:0 auto;padding-inline:max(3vw,16px);display:flex;flex-wrap:wrap}
+.lnav a{color:#fff;text-decoration:none;font-weight:500;font-size:15px;min-height:44px;padding:8px 16px;display:inline-flex;align-items:center;justify-content:center;border-right:1px solid #5a5a55}.lnav a:first-child{border-left:1px solid #5a5a55}
+.lnav a:hover{text-decoration:underline;text-underline-offset:4px}.lnav a[aria-current]{background:#ffe600;color:#111;font-weight:700}.lnav a:focus-visible{outline:3px solid #ffe600;outline-offset:-4px;box-shadow:none}.lnav a[aria-current]:focus-visible{outline-color:#111}
+#ltop{position:fixed;right:16px;bottom:16px;z-index:40;background:#111;color:#fff;border:1px solid #fff;min-height:44px;padding:8px 14px;font:inherit;font-weight:500;cursor:pointer}
+.emb .lnav,.emb #ltop,#ltop[hidden]{display:none!important}
+@media(max-width:640px){.lnav div{display:grid;grid-template-columns:repeat(3,1fr);padding:0}.lnav a{padding:6px 4px;font-size:14px;text-align:center;border:0;border-right:1px solid #5a5a55;border-bottom:1px solid #5a5a55}.lnav a:first-child{border-left:0}.lnav a:nth-child(3n){border-right:0}.lnav a:nth-child(n+4){border-bottom:0}}
+@media print{.lnav,#ltop{display:none!important}}
+</style>
+<nav class="lnav" aria-label="Lume tools"><div><a href="https://claude.ai/artifact/S5BMpPbi7kso13KTsTdjjh">Home</a><a href="https://projectlume1.github.io/lighting-bid-desk/" aria-current="page">Bid desk</a><a href="https://claude.ai/artifact/6vmzXLH2fMe3rAbgp8JKkN">CRM</a><a href="https://claude.ai/artifact/HtJNHB2YBLSDDg3FGcmwBC">Client series</a><a href="https://claude.ai/artifact/WVFidHFPNSiXqrJ67dafXy">Archive search</a><a href="https://projectlume1.github.io/lighting-bid-desk/portal/">Client portal</a></div></nav><button type="button" id="ltop" hidden>Back to top</button>
+<script>
+{const b=document.getElementById('ltop');addEventListener('scroll',()=>{b.hidden=scrollY<900},{passive:true});b.onclick=()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});document.querySelector('.lnav a[aria-current]').focus({preventScroll:true})}}
+</script>
+<!-- /lume nav -->
 <header class="band"><div class="wrap">
   <div class="tb">
     <h1>Lighting bid desk</h1>
