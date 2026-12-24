@@ -14,11 +14,20 @@ ok(list.every(e => /^https?:\/\/\S+$/.test(e.url) && C.kind(e.url) !== 'doc'), '
 
 ok(/SilhouettePlus/.test(url('Acolyte', 'Neon Silhouette Plus')) && /NeonSilhouette_/.test(url('ACOLYTE', '"Neon Silhouette"')), 'Neon Silhouette and Silhouette Plus stay apart');
 ok(/SilhouettePlus/.test(url('Acolyte', '', 'NLSP-4.527-1')) && /NeonSilhouette_/.test(url('Acolyte', '', 'NLS-3.030-1')), 'NLS does not claim NLSP');
-ok(!look('Acolyte', '', 'CHAS13-RM') && look('Acolyte', '', 'CHAS1-M'), 'AS1 does not claim AS13');
+ok(/AS13/.test(url('Acolyte', '', 'CHAS13-RM')) && /AS1_/.test(url('Acolyte', '', 'CHAS1-M')), 'AS1 does not claim AS13');
 ok(!look('Acolyte', 'Neon Apex Mini'), 'Neon Apex sheet is not used for Neon Apex Mini');
 ok(!look('Luminii', 'Scout Straight'), 'a series name alone never crosses makers');
 ok(new Set(['Channel Profile', 'Cylinder', 'Continuous Linear Insert'].map(x => url('Cosine Lighting', 'Composition System - ' + x))).size == 3, 'three Cosine products sharing the COCO prefix get three sheets');
-ok(/B2SQR\./.test(url('Axis', 'Beam SQUARE 2 Recessed Mount')) && /perimeter/.test(url('Axis Lighting', 'Beam SQUARE 2')), 'Axis Beam Square 2 variants');
+ok(/B2SQR\./.test(url('Axis', 'Beam SQUARE 2 Recessed Mount')) && /Perimeter/i.test(url('Axis Lighting', 'Beam SQUARE 2')), 'Axis Beam Square 2 variants');
+
+ok(look('USAI', '', 'SL2RD-F-L08H').url != look('USAI Lighting', '', 'SL2-RC-M-09V6M').url, 'USAI SL2RD and SL2-RC get their own sheets');
+ok(new Set(['Luna 1', 'Luna 2', 'Luna 2 NC'].map(x => url('Zaniboni Lighting', x))).size == 3, 'Zaniboni Luna variants stay apart');
+ok(/VERTICAL/.test(url('AND', 'Column 300 Vertical - P')) && /drive\.google/.test(url('AND', 'Column 300 Horizontal - P')), 'AND Column vertical and horizontal');
+ok(!look('SIN', 'Field Square Mini Sconce') && look('SIN', 'Field Square Sconce'), 'SIN Field Square sheet is not used for the Mini');
+ok(/corner/.test(url('Scout Lighting', '', 'SS-C-FF-M-30')) && /optic/.test(url('Scout Lighting', '', 'SS-O-ASYM 25')), 'Scout Optic does not claim the angled SS-C');
+ok(['1.530', '2.2-30', '3.030', '4.430', '6.0-27'].every(w => url('Acolyte', '', 'RB-90-SWS265-' + w).includes('_' + w.slice(0, 3) + '_')) && /DoubleRow/.test(url('Acolyte', '', 'RB-90-SWDR20-6.030')), 'Acolyte tape goes to the sheet for its wattage');
+ok(/-3-Koto-MAX/.test(url('ELCO Lighting', '3″ Koto Max')) && /-2-Koto-MAX/.test(url('ELCO Lighting', '2″ Koto Max')), 'Koto MAX by aperture');
+ok(!/hook\.[a-z0-9]+\.make\.com/.test(JSON.stringify(list)), 'the finder address is not in the list');
 
 ok(C.kind('https://x.com/a/Acolyte_InstallationGuide_AT4.pdf') == 'doc' && C.kind('https://x.com/Acolyte_InfoSheet_TM66.pdf') == 'doc', 'install and info sheets are not cut sheets');
 ok(C.kind('https://x.com/IRiS-P3ART-3-inch-Round-Install-from-Below-Adjustable-spec-sheet.pdf') == 'pdf', 'an install-from-below spec sheet is a cut sheet');

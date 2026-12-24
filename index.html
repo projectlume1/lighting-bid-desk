@@ -403,7 +403,7 @@ function parse(s,row,seen){
   const full=row.cells.join(' | ').toLowerCase(),sp={tag:c('tag'),desc:c('desc')||row.cells.filter((_,i)=>i!=R.tag).join(', '),mfr:c('mfr'),cat:c('cat'),notes:c('notes'),flags:{}};
   // "MANUFACTURER" cells that also carry series and ordering codes (no catalog column): maker, then "Series", then COMPONENT: CODE lines
   // every part number is kept: sp.parts holds them all, sp.order is the full order, sp.cat the first one (used to match the family)
-  sp.mfrRaw=sp.mfr;
+  sp.mfrRaw=sp.mfr;sp.mfr=inches(sp.mfr);
   if(/\n|\s\+\s|"|:\s*\S*\d|^[-_]+$|^spec/i.test(sp.mfr||'')){const P=mfrCell(sp.mfr);sp.mfr=P.maker;sp.series=P.series;sp.parts=P.parts;sp.rep=P.rep;sp.other=P.other}
   if(sp.cat){const P=/\n|\s\+\s|:\s*\S*\d/.test(sp.cat)?mfrCell(sp.cat,true):{parts:[{part:'',code:sp.cat}],other:[]};
     const had=new Set((sp.parts||[]).map(x=>norm(x.code)));sp.parts=P.parts.filter(x=>!had.has(norm(x.code))).concat(sp.parts||[]);sp.other=(sp.other||[]).concat(P.series?[P.series]:[],P.other)}
@@ -490,8 +490,14 @@ function label(l){
   for(const [i,n] of at){const a=l.slice(0,i).trim(),b=l.slice(i+n).trim();if(a&&b&&joints(a)<2&&!/^https?$/i.test(a)&&!NOTE.test(l)&&!PRICE.test(b)&&isPart(b.replace(/^\(\d+\)\s*/,''),true))return [a,b]}
   return null}
 const qtyOf=x=>{const m=x.match(/^\((\d+)\)\s*(.+)$/);return m?[+m[1],m[2]]:[0,x]};
+// 2" and 3" are sizes, not the end of a quoted name: "Stream2 - 2" Veiled Ambient Light", USAI - Small in One Mini 3"
+function inches(t){
+  t=String(t||'');const FT=/['’]\s*-?\s*\d+(?:\s\d+\/\d+)?["”]/g,u=t.replace(FT,''),q=(u.match(/["“”]/g)||[]).length,d=(u.match(/\d["”]/g)||[]).length;if(!d)return t; // 2'-0" in a length is left alone
+  const FI="(?<!['’]\\s*-?\\s*\\d*)";
+  if(d==q)return t.replace(new RegExp(FI+'(\\d)["”]','g'),'$1″');
+  return q%2?t.replace(new RegExp(FI+'(\\d)["”](?=\\s*[A-Za-z(])|'+FI+'(\\d)["”](?=\\s*$)'),(m,a,b)=>(a||b)+'″'):t}
 function mfrCell(t,codesOnly){
-  t=String(t).replace(/[“”]/g,'"');
+  t=inches(t).replace(/[“”]/g,'"');
   // the same cell flattened to one line (copied from Excel or a PDF): put the breaks back at "Series", + and LABEL:
   if(!/\n/.test(t))t=t.replace(/\s+("[^"]+")(?!\s*")\s*/g,'\n$1\n').replace(/\s+\+\s+/g,'\n+\n').replace(/\s+([A-Z][A-Z \/&]{2,40}:\s)/g,'\n$1');
   const out={maker:'',series:'',parts:[],rep:'',other:[]},I=[];let brk=false;
@@ -512,7 +518,7 @@ function mfrCell(t,codesOnly){
     if(!out.maker&&!codesOnly&&!out.parts.length){
       if(/^[-_]+$/.test(l))continue;
       const lb0=label(l);if(lb0&&out.other.length){add(lb0[0],lb0[1]);continue}
-      if(NOTE.test(l)||/^equal alternate by$/i.test(l)||/^[a-z]{3}/.test(l)||l.split(/\s+/).length>6&&/[a-z]/.test(l)){out.other.push(l);continue}
+      if(NOTE.test(l)||/^equal alternate by$/i.test(l)||/^[a-z]{3}/.test(l)||l.split(/\s+/).length>6&&/[a-z]/.test(l)&&!/^[^-]{2,30}\s-\s\S/.test(l)){out.other.push(l);continue}
       const m=l.replace(/^custom by\s+/i,'').match(/^([^"]+?)\s+"([^"]+)"$/);
       if(m){out.maker=m[1];sr=out.series=m[2]}else out.maker=name(l.replace(/^custom by\s+/i,''));mk=out.maker;continue}
     if(quoted(l)){last=null;if(!out.series&&!out.parts.length)sr=out.series=name(l);else if(mk!=out.maker||pend)sr=name(l);else out.other.push(l);continue}
@@ -688,7 +694,7 @@ function csChecked(sp,q){
   const [mk,series]=csSplit(q.maker||sp.mfr,q.maker?q.series:sp.series),lead=!(sp.parts||[]).length||sp.parts[0].code==q.code;
   const e=CSL.lookup(CSM,{maker:mk,series:'',codes:[q.code]})||(lead?CSL.lookup(CSM,{maker:mk,series,codes:[q.code]}):null);if(!e)return null;
   const pdf=(e.kind||CSL.kind(e.url))=='pdf';if(!pdf)return {page:e.url,title:e.note||'Product page'};
-  let conf=e.conf=='check'?'family':'exact',title=e.note||(e.match||[''])[0];
+  let conf=e.conf=='check'?'family':'exact',title=e.note||(e.match||[''])[0].replace(/^=/,'');
   for(const [n,re] of CSED)if(re.test(series)&&!re.test(e.url)){conf='family';title='The schedule asks for the '+n+' version'}
   return {url:e.url,title,conf,page:e.page||''};
 }

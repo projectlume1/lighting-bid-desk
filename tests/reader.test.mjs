@@ -17,6 +17,11 @@ cell('stray spaces','ACOLYTE\n"Neon Silhouette Plus"\nNLSP- 4.530 -Power Feed Di
 cell('prices are not part numbers','STUDIO\n"Vertical Pendant"\n(1) 900 Pendant: $6,270.00 less 15% = $5,329.50\nTOTAL: $27,428.00',[]);
 cell('quantities and lists','COOLEDGE\n"Tile Interior"\n(222) TILE: TILE-INT-300-27-R3\n+POWER: (2) EPSS-200-54V-UL\n+(4) EPSS-400-54V-UL\n+012048, 012079, HRGMB',['TILE-INT-300-27-R3','EPSS-200-54V-UL','EPSS-400-54V-UL','012048','012079','HRGMB'],{qty:r=>r.parts[0].qty==222&&r.parts[2].qty==4});
 cell('colon inside the code','USAI LIGHTING\n"Little Ones"\nREMOTE DRIVER: RPD:01-09X1M-UNV-D6E/F-ENC\nLEVEL 1: REMOTE DRIVER ENCLOSURE: RED- 3821-12-01-09X1M',['RPD:01-09X1M-UNV-D6E/F-ENC','RED-3821-12-01-09X1M']);
+cell('inch mark in a quoted name','PRUDENTIAL LIGHTING\n"Stream2 - 2" Veiled Ambient Light"\nSTR2-LED3-90-LO-LENGTH-TMW',['STR2-LED3-90-LO-LENGTH-TMW'],{series:r=>r.series=='Stream2 - 2″ Veiled Ambient Light'&&r.maker=='Prudential Lighting'});
+cell('inch mark, no quotes','USAI - Small in One Mini 3"',[],{'maker kept':r=>r.maker=='USAI - Small in One Mini 3″'&&!r.other.length});
+cell('inch mark mid name','USAI Lighting - Little Twos 2" Regress High Output',[],{'maker kept':r=>/^USAI Lighting - Little Twos/.test(r.maker)});
+cell('a quoted name ending in a number stays quoted','SKLO "Twin 2.0"',[],{series:r=>r.series=='Twin 2.0'});
+cell('feet and inches in a code','Scout Lighting - Straight Fixture\nSS-S-FM-L-30-M-FEED-1-E-Y-WIRE LENGTH-S-2\'-0"',['SS-S-FM-L-30-M-FEED-1-E-Y-WIRE LENGTH-S-2\'-0"']);
 const lt=(t,w,want)=>{const s={headers:['LAMPS/SOURCE','INPUT WATTS']},sp={};readLight(s,{cells:[t,w]},{},sp,()=>'',(t+' | '+w).toLowerCase());const got=[sp.lm,sp.lmU,sp.cctAll||sp.cct,sp.cri,sp.watts,sp.wU];ok(JSON.stringify(got)==JSON.stringify(want),t+' / '+w,got)};
 lt('LED\n3000K, 1000 delivered\nlumens,\n+95 CRI','10W',[1000,' lm',3000,95,10,'']);
 lt('LED 3000K, 156.8 delivered lumens/ft, +90 CRI','4.98W/FT',[156.8,' lm/ft',3000,90,4.98,'/ft']);
