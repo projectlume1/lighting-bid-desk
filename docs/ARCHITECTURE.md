@@ -3,7 +3,7 @@
 The Bid Desk is a static site. It holds no secrets and needs no server to run. It is published locked (see Password wall), next to a public client portal. Two optional services extend it; both live outside this repository and are reached by address only.
 
 ## Password wall
-`tools/lock.mjs` (run by `.github/workflows/pages.yml`) gzips `index.html`, `lib/decode.js` and `schedules/*` into one bundle and encrypts it with AES-256-GCM under a key derived from the `BIDDESK_PASSWORD` secret (PBKDF2-SHA256, 600,000 rounds, random salt per build). The published `index.html` is `tools/lock-page.html` with the ciphertext in it. On the right password the page decrypts the bundle, serves the app's `schedules/` requests from it, and writes the app into the page. "Keep me signed in" stores the derived key in that browser; the footer's Lock link clears it.
+`tools/lock.mjs` (run by `.github/workflows/pages.yml`) gzips `index.html`, the `lib/` scripts and `schedules/*` into one bundle and encrypts it with AES-256-GCM under a key derived from the `BIDDESK_PASSWORD` secret (PBKDF2-SHA256, 600,000 rounds, random salt per build). The published `index.html` is `tools/lock-page.html` with the ciphertext in it. On the right password the page decrypts the bundle, serves the app's `schedules/` requests from it, and writes the app into the page. "Keep me signed in" stores the derived key in that browser; the footer's Lock link clears it.
 
 ## Client portal
 `portal/index.html` is public and holds no data. A client opens it with a link `portal/#c=CODE` (the code stays in the address fragment, which is never sent to a server, and is removed from the address bar on arrival). The page sends `{action:"client_view", code}` to the Register, which answers with only these fields per bid: project, architect, bid date, stage (In preparation, Quotation sent, Awarded, Closed), date sent and quotation number once sent, the client note, an https quotation link, and the date last updated. The whitelist is `cpClientBid_` in `register/ClientPortal.gs`; costs, totals, margins, internal notes, follow-up dates, contacts and manufacturer requests are never read into an answer. A client sees bids whose "Bidding to" (or, when empty, architect) matches their name, plus any projects named on their code, minus bids set to hide.
@@ -36,7 +36,7 @@ A Make workflow behind a webhook. Its address is typed once per browser (Follow-
 - `action=sheet, rows`: remembers a cut sheet, or that none was found (not searched again for 30 days).
 - `action=parts, rows`: one row per part number with its whole schedule row (Register tab `Fixture_Parts`), once per schedule.
 
-Lookup order in the app: found before, `part_guide` in the archive, the maker's family sheet in the archive, then web search. `part_guide[]`: `{match, name, cutsheet, codes:{code:[key, meaning, max watts, [[watts, cct, lumens]]]}}`.
+Lookup order in the app: added by hand or found before, `part_guide` in the archive, `schedules/cutsheets.json` (sheets checked by hand, matched by `lib/cutsheets.js`), the maker's family sheet in the archive, then web search; the maker's product page is offered while there is no sheet. A finder answer has to name the maker, and installation guides, info sheets and web pages never count as a cut sheet. `part_guide[]`: `{match, name, cutsheet, codes:{code:[key, meaning, max watts, [[watts, cct, lumens]]]}}`.
 
 ## AI reader (optional, not yet connected)
 `schedules/index.json` → `reader.url`. Holds the model API key server-side; the site never does.

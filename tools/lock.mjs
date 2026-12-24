@@ -2,7 +2,7 @@
 //
 //   BIDDESK_PASSWORD='…' node tools/lock.mjs [_site]
 //
-// The whole Bid Desk (index.html, lib/decode.js and every file in schedules/) is gzipped and
+// The whole Bid Desk (index.html, the lib/ scripts and every file in schedules/) is gzipped and
 // encrypted with AES-256-GCM under a key derived from the password (PBKDF2-SHA256, 600,000 rounds,
 // random salt). The published index.html holds only the ciphertext and a sign-in form; without the
 // password there is nothing to read. The client portal (portal/) is copied as is: it is public by
@@ -23,10 +23,10 @@ if (pw.length < 10) {
   process.exit(1);
 }
 
-// 1. the app, with lib/decode.js written into the page so it needs no separate request
+// 1. the app, with the lib/ scripts written into the page so they need no separate request
 let html = readFileSync(join(root, 'index.html'), 'utf8');
-html = html.replace(/<script src="lib\/decode\.js"><\/script>/, () =>
-  '<script>\n' + readFileSync(join(root, 'lib/decode.js'), 'utf8').replace(/<\/script/gi, '<\\/script') + '\n</script>');
+html = html.replace(/<script src="(lib\/[\w.-]+\.js)"><\/script>/g, (_, f) =>
+  '<script>\n' + readFileSync(join(root, f), 'utf8').replace(/<\/script/gi, '<\\/script') + '\n</script>');
 if (/src="lib\//.test(html)) throw new Error('index.html loads another local script; add it to tools/lock.mjs');
 // a Lock link in the footer, so a shared computer can be signed out
 html = html.replace('</body>', `<script>(function(){var f=document.querySelector('footer .wrap');if(!f)return;var b=document.createElement('button');b.type='button';b.textContent='Lock';b.className='link';b.style.marginLeft='12px';b.onclick=function(){try{sessionStorage.removeItem('lbdLock');localStorage.removeItem('lbdLock')}catch(e){}location.reload()};f.appendChild(b)})();</script>\n</body>`);

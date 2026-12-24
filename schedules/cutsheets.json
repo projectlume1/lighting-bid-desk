@@ -1,0 +1,815 @@
+{
+ "version": 1,
+ "updated": "2026-12-22",
+ "note": "Cut sheet for each product series, found on the makers' own sites where possible. conf \"check\" means confirm the sheet matches before it goes in a submittal. \"match\": every word must be in the series or family; a leading = means the whole name. Links only, no project or client data.",
+ "sheets": [
+  {
+   "maker": "Scout Lighting",
+   "match": [
+    "straight fixture",
+    "straight"
+   ],
+   "url": "https://scoutlighting.com/wp-content/2024/products/straight/straight_spec_2024_.pdf",
+   "prefixes": [
+    "SS-S"
+   ],
+   "not": [
+    "flexduo"
+   ],
+   "page": "https://scoutlighting.com/fixture/straight/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Scout Lighting",
+   "match": [
+    "reveal"
+   ],
+   "url": "https://scoutlighting.com/wp-content/2024/products/reveal/reveal_spec_2024.pdf",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [
+    "koto system"
+   ],
+   "url": "https://assets.elcolighting.com/s3fs-public/Elco-2-Standard-Koto-System-New-Spec-Sheets_02.pdf",
+   "aliases": [
+    "Elco"
+   ],
+   "prefixes": [
+    "E2LK",
+    "E3LK",
+    "ELK"
+   ],
+   "not": [
+    "canless",
+    "max",
+    "mini",
+    "aim",
+    "sylo",
+    "dx",
+    "downsizer",
+    "multiples",
+    "peek",
+    "landscape",
+    "24v",
+    "12v",
+    "tunable",
+    "architectural"
+   ],
+   "page": "https://elcolighting.com/systems/standard-koto-system",
+   "note": "Covers the standard Koto system: housings, light engines and trims",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [
+    "koto max"
+   ],
+   "url": "https://assets.elcolighting.com/s3fs-public/Elco-2-Koto-MAX-System-New-Spec-Sheet_02.pdf",
+   "aliases": [
+    "Elco"
+   ],
+   "not": [
+    "multiples"
+   ],
+   "page": "https://elcolighting.com/systems/koto-max-system",
+   "note": "2\" edition. Confirm the aperture",
+   "conf": "check",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [
+    "oak system"
+   ],
+   "url": "https://elcolighting.com/sites/default/files/Elco-Oak-System-New-Spec-Sheets_0.pdf",
+   "aliases": [
+    "Elco"
+   ],
+   "prefixes": [
+    "E1L"
+   ],
+   "not": [
+    "architectural"
+   ],
+   "page": "https://elcolighting.com/systems/oak-system",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [
+    "architectural oak"
+   ],
+   "url": "https://elcolighting.com/sites/default/files/Elco-Architectural-Oak-System-Spec-Sheets_0.pdf",
+   "aliases": [
+    "Elco"
+   ],
+   "prefixes": [
+    "E1AK"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [
+    "ac2"
+   ],
+   "url": "https://genledbrands.com/wp-content/uploads/2021/04/Aco_spec_ch_AC2_04NOV26.pdf",
+   "prefixes": [
+    "CHAC2"
+   ],
+   "not": [
+    "micro"
+   ],
+   "page": "https://genledbrands.com/acolyte/product/ac2/",
+   "note": "Channel sheet. The RibbonLyte tape and driver have their own sheets",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [
+    "at4"
+   ],
+   "url": "https://genledbrands.com/wp-content/uploads/2021/04/Aco_spec_ch_AT4_04NOV26.pdf",
+   "prefixes": [
+    "CHAT4"
+   ],
+   "not": [
+    "micro"
+   ],
+   "page": "https://genledbrands.com/acolyte/product/at4/",
+   "note": "Channel sheet. The RibbonLyte tape and driver have their own sheets",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [
+    "as9"
+   ],
+   "url": "https://genledbrands.com/wp-content/uploads/2021/04/Aco_spec_ch_AS9_30OCT26.pdf",
+   "prefixes": [
+    "CHAS9"
+   ],
+   "not": [
+    "micro"
+   ],
+   "note": "Channel sheet. The RibbonLyte tape and driver have their own sheets",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [
+    "as1"
+   ],
+   "url": "https://genledbrands.com/wp-content/uploads/2021/04/Aco_spec_ch_AS1_04NOV26.pdf",
+   "prefixes": [
+    "CHAS1"
+   ],
+   "not": [
+    "micro"
+   ],
+   "page": "https://genledbrands.com/acolyte/product/as1/",
+   "note": "Channel sheet. The RibbonLyte tape and driver have their own sheets",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [
+    "neon silhouette plus"
+   ],
+   "url": "https://genledbrands.com/wp-content/uploads/2021/04/Aco_spec_NeonSilhouettePlus_16SEP26.pdf",
+   "prefixes": [
+    "NLSP"
+   ],
+   "page": "https://genledbrands.com/acolyte/product/neon-silhouette-plus/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [
+    "neon silhouette"
+   ],
+   "url": "https://genledbrands.com/wp-content/uploads/2022/03/Aco_spec_NeonSilhouette_16SEP26.pdf",
+   "prefixes": [
+    "NLS"
+   ],
+   "not": [
+    "plus"
+   ],
+   "page": "https://genledbrands.com/acolyte/product/neon-silhouette-2/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [
+    "neon apex"
+   ],
+   "url": "https://genledbrands.com/wp-content/uploads/2021/05/Aco_spec_NeonApex_14SEP26.pdf",
+   "prefixes": [
+    "NLA"
+   ],
+   "not": [
+    "mini",
+    "3d",
+    "dual"
+   ],
+   "page": "https://genledbrands.com/acolyte/product/neon-apex/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Oracle Lighting",
+   "match": [
+    "oc1 led",
+    "oc1"
+   ],
+   "url": "https://assets.usesi.com/product-media/specification-sheets/USESI_953832_specification_sheets.pdf",
+   "prefixes": [
+    "4-OC1",
+    "2-OC1",
+    "8-OC1",
+    "OC1"
+   ],
+   "note": "4 ft sheet, distributor copy. Confirm other lengths",
+   "conf": "check",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Kelvix",
+   "match": [
+    "unicab"
+   ],
+   "url": "https://www.kelvix.com/media/spec-sheets/Kelvix-UniCab-SpecSheet.pdf",
+   "prefixes": [
+    "UNICAB"
+   ],
+   "page": "https://www.kelvix.com/products/fixtures/unicab/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Cosine Lighting",
+   "match": [
+    "composition channel"
+   ],
+   "url": "https://cosineltg.com/wp-content/uploads/2024/04/CS-Channel-V8.pdf",
+   "page": "https://cosineltg.com/composition-system/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Cosine Lighting",
+   "match": [
+    "composition cylinder"
+   ],
+   "url": "https://cosineltg.com/wp-content/uploads/2024/04/2024-0316_CS-Cylinder-48V-V2.pdf",
+   "page": "https://cosineltg.com/composition-system/",
+   "note": "The adjustable cylinder has a separate sheet on the product page",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Cosine Lighting",
+   "match": [
+    "cubist insert"
+   ],
+   "url": "https://cosineltg.com/wp-content/uploads/2024/04/CS-Cubist-Insert-48V-V3.pdf",
+   "page": "https://cosineltg.com/composition-system/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Cosine Lighting",
+   "match": [
+    "cubist adjustable"
+   ],
+   "url": "https://cosineltg.com/wp-content/uploads/2024/06/CS-CubistAdjustable-48V.pdf",
+   "page": "https://cosineltg.com/composition-system/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Cosine Lighting",
+   "match": [
+    "composition continuous linear"
+   ],
+   "url": "https://cosineltg.com/wp-content/uploads/dlm_uploads/2024/03/CS-Linear-Insert-Continuous-48V-V3.pdf",
+   "page": "https://cosineltg.com/composition-system/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "RAB",
+   "match": [
+    "ezpan"
+   ],
+   "url": "https://www.rablighting.com/sites/default/files/features/datasheets/ezpan_datasheet_0.pdf",
+   "aliases": [
+    "RAB Lighting"
+   ],
+   "prefixes": [
+    "EZPAN"
+   ],
+   "not": [
+    "ezpanfa",
+    "ezpanhe"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "KKDC",
+   "match": [
+    "momo sauna"
+   ],
+   "url": "https://kkdc.lighting/media/product-attachments/MOMO%20Sauna%20A008%20Spec.pdf",
+   "prefixes": [
+    "MS-SA"
+   ],
+   "page": "https://www.kkdc.lighting/en/products/momo-sauna/a008-280lm-m-35lm-w",
+   "note": "A008 version, 8 W. R007 is a separate sheet",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "KKDC",
+   "match": [
+    "kurvxa",
+    "kurv x"
+   ],
+   "url": "https://kkdc.lighting/media/product-attachments/KURV-X%20Spec.pdf",
+   "prefixes": [
+    "KURVXA"
+   ],
+   "note": "KURV-X fixture guide. Confirm it covers the Aqua version",
+   "conf": "check",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Axis Lighting",
+   "match": [
+    "beam 3 perimeter"
+   ],
+   "url": "https://alconlighting.com/specsheets/Axis/Beam3-Perimeter.SPEC.pdf",
+   "aliases": [
+    "Axis"
+   ],
+   "prefixes": [
+    "BMPRLED"
+   ],
+   "note": "2019 edition, distributor copy",
+   "conf": "check",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Axis Lighting",
+   "match": [
+    "beam 3 recessed"
+   ],
+   "url": "https://www.alconlighting.com/specsheets/Axis/BMR.LED-B3.SPEC.pdf",
+   "aliases": [
+    "Axis"
+   ],
+   "prefixes": [
+    "BMRLED"
+   ],
+   "not": [
+    "perimeter",
+    "vertical"
+   ],
+   "note": "2020 edition, distributor copy",
+   "conf": "check",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Axis Lighting",
+   "match": [
+    "beam square 2 perimeter"
+   ],
+   "url": "https://www.axislighting.com/products/beam-2-square-perimeter",
+   "aliases": [
+    "Axis"
+   ],
+   "prefixes": [
+    "B2SQPRLED"
+   ],
+   "note": "Specification sheets are listed on this page",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Axis Lighting",
+   "match": [
+    "beam square 2 recessed"
+   ],
+   "url": "https://cdn2.axislighting.com/Documentation/Spec-Sheets/Beam-2-Square/B2SQR.LED.SPEC.pdf",
+   "aliases": [
+    "Axis"
+   ],
+   "prefixes": [
+    "B2SQRLED"
+   ],
+   "not": [
+    "perimeter",
+    "vertical"
+   ],
+   "page": "https://www.axislighting.com/products/beam-2-square-recessed",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Axis Lighting",
+   "match": [
+    "beam square 2 wall"
+   ],
+   "url": "https://cdn2.axislighting.com/Documentation/Spec-Sheets/Beam-2-Square/B2SQWD.LED.SPEC.pdf",
+   "aliases": [
+    "Axis"
+   ],
+   "prefixes": [
+    "B2SQWD"
+   ],
+   "not": [
+    "indirect"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Axis Lighting",
+   "match": [
+    "beam square 2 surface"
+   ],
+   "url": "https://www.axislighting.com/products/beam-2-square-surface",
+   "aliases": [
+    "Axis"
+   ],
+   "prefixes": [
+    "B2SQS"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Axis Lighting",
+   "match": [
+    "=beam square 2"
+   ],
+   "url": "https://www.axislighting.com/products/beam-2-square-perimeter",
+   "aliases": [
+    "Axis"
+   ],
+   "note": "The schedule does not name the mounting. Confirm perimeter",
+   "conf": "check",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "i2 Systems",
+   "match": [
+    "compose cove"
+   ],
+   "url": "https://dp-assets-new.s3.amazonaws.com/assets/75010121/d34229f8-e02d-4fed-8575-548e771780c2.pdf",
+   "prefixes": [
+    "CP-"
+   ],
+   "page": "https://www.i2systems.com/compose/",
+   "note": "Distributor copy of the CP series sheet",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Rich Brilliant Willing",
+   "match": [
+    "dimple sconce"
+   ],
+   "url": "https://www.triodedesign.com/docs/fiches/dimplesconce_topdesignerledlightingmanufacturercompanyinnewyork-69f8a978ec6ca.pdf",
+   "aliases": [
+    "RBW"
+   ],
+   "prefixes": [
+    "DP-WS"
+   ],
+   "page": "https://rbw.com/products/dimple-sconce",
+   "note": "2024 copy. The maker page has the current version",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Rich Brilliant Willing",
+   "match": [
+    "ripple sconce"
+   ],
+   "url": "https://www.triodedesign.com/docs/fiches/ripplesconce_topdesignerledlightingmanufacturercompanyinnewyork-6a422e079c4c4.pdf",
+   "aliases": [
+    "RBW"
+   ],
+   "prefixes": [
+    "RP-WS"
+   ],
+   "page": "https://rbw.com/products/ripple-sconce/ripple-sconce",
+   "note": "2024 copy. The maker page has the current version",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Prudential Lighting",
+   "match": [
+    "stream2"
+   ],
+   "url": "http://www.prulite.com/wp-content/uploads/2016/04/Stream2-LED-Spec.pdf",
+   "aliases": [
+    "Prudential"
+   ],
+   "prefixes": [
+    "STR2"
+   ],
+   "page": "https://www.prulite.com/product/stream2/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Coronet",
+   "match": [
+    "crd3 indirect"
+   ],
+   "url": "https://coronetled.com/wp-content/uploads/2018/01/spec-CRD3-UPDN.pdf",
+   "aliases": [
+    "Coronet LED"
+   ],
+   "prefixes": [
+    "CRD3 UPDN",
+    "CRD3-UPDN"
+   ],
+   "page": "https://coronetled.com/crd3-series/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Coronet",
+   "match": [
+    "crd3"
+   ],
+   "url": "https://coronetled.com/crd3-series/",
+   "aliases": [
+    "Coronet LED"
+   ],
+   "prefixes": [
+    "CRD3"
+   ],
+   "note": "Series page. Pick the direct or indirect/direct sheet there",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Ecosense",
+   "match": [
+    "oxygen 3 1"
+   ],
+   "url": "https://www.ecosenselighting.com/spec-download-files/products/lumium/oxygen/spec-sheets/Oxygen-3_1-Spec-Sheet.pdf",
+   "aliases": [
+    "Lumium"
+   ],
+   "prefixes": [
+    "O3.1"
+   ],
+   "page": "https://www.ecosenselighting.com/products/lumium/oxygen-3-1/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Ecosense",
+   "match": [
+    "trov exterior l50 cove"
+   ],
+   "url": "https://www.ecosenselighting.com/spec-download-files/products/trov/trov-l50/spec-sheets/Trov_L50_SpecSheet_Exterior_Cove_updated.pdf",
+   "prefixes": [
+    "L50-E"
+   ],
+   "page": "https://www.ecosenselighting.com/products/trov/trov-l50-exterior-cove/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Kuzco Lighting",
+   "match": [
+    "brunswick"
+   ],
+   "url": "https://kuzcolighting.com/specsheets/FM43522-5CCT%20Spec%20Sheet.pdf",
+   "aliases": [
+    "Kuzco"
+   ],
+   "prefixes": [
+    "FM43522-5CCT",
+    "FM43522"
+   ],
+   "page": "https://kuzcolighting.com/products/brunswick-fm43522-kuzco",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Cooledge",
+   "match": [
+    "tile interior"
+   ],
+   "url": "https://www.cooledgelighting.com/storage/resources/TILE%20Interior%20Specifications%20(Metric-%20A4).pdf",
+   "aliases": [
+    "Cool Edge",
+    "Cooledge Lighting"
+   ],
+   "prefixes": [
+    "TILE-INT",
+    "TACC-INT"
+   ],
+   "not": [
+    "acoustic"
+   ],
+   "page": "https://www.cooledgelighting.com/products/lighting-systems/tile-interior",
+   "note": "Metric edition",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Cooledge",
+   "match": [
+    "specialty illumination solutions flush"
+   ],
+   "url": "https://www.cooledgelighting.com/storage/resources/Cooledge%20SIS%20-%20Flush%20Mount%20Specifications%20(Ltr).pdf",
+   "aliases": [
+    "Cool Edge",
+    "Cooledge Lighting"
+   ],
+   "prefixes": [
+    "SIS-FM"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Cooledge",
+   "match": [
+    "skyspan flush"
+   ],
+   "url": "https://cooledgelighting.com/storage/resources/Cooledge%20SkySpan%20Flush%20Mount%20-%20Specifications%20R14%20(Ltr).pdf",
+   "aliases": [
+    "Cool Edge",
+    "Cooledge Lighting"
+   ],
+   "page": "https://www.cooledgelighting.com/products/luminous-ceilings/skyspan",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Minimis",
+   "match": [
+    "speck"
+   ],
+   "url": "https://minim.is/cutsheet/CUT-SHEET-SPECK.pdf",
+   "aliases": [
+    "Minimus",
+    "Minimis Lighting"
+   ],
+   "prefixes": [
+    "CK-"
+   ],
+   "page": "https://minim.is/wp/speck/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Minimis",
+   "match": [
+    "pillbox"
+   ],
+   "url": "https://minim.is/cutsheet/CUT-SHEET-PILLBOX.pdf",
+   "aliases": [
+    "Minimus",
+    "Minimis Lighting"
+   ],
+   "prefixes": [
+    "PX-"
+   ],
+   "page": "https://minim.is/wp/pillbox/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Minimis",
+   "match": [
+    "mint"
+   ],
+   "url": "https://minim.is/cutsheet/CUT-SHEET-MINT.pdf",
+   "aliases": [
+    "Minimus",
+    "Minimis Lighting"
+   ],
+   "prefixes": [
+    "M1-"
+   ],
+   "page": "https://minim.is/wp/mint/",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Lumenwerx",
+   "match": [
+    "via 3 seal perimeter"
+   ],
+   "url": "https://lumenwerx.com/wp-content/files/VIA3SEALPER-RECESSED-SPEC-VF.pdf",
+   "prefixes": [
+    "MP5169-V3SEALPER",
+    "V3SEALPER"
+   ],
+   "not": [
+    "pattern",
+    "curvia"
+   ],
+   "page": "https://lumenwerx.com/en/products/via-3-seal-perimeter",
+   "note": "2025 edition: wet ratings are written as IP codes, not WET or WETL",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Sonneman",
+   "match": [
+    "keel bath bar",
+    "keel vanity"
+   ],
+   "url": "https://www.hvlgroup.com/SpecSheet/3834.03/",
+   "prefixes": [
+    "3834"
+   ],
+   "note": "40\" size. Confirm the length",
+   "conf": "check",
+   "checked": "2026-12-22",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Fotons Lighting",
+   "match": [
+    "linear ip66 direct"
+   ],
+   "url": "https://manuals.plus/m/f984bc36023c6f3f0820999d5f65c935a33618fef1f86a321275c9dcb9b4e99d",
+   "aliases": [
+    "Fotons"
+   ],
+   "prefixes": [
+    "FS-LL8989"
+   ],
+   "note": "Manual library page for LL8989. Ask the maker for the PDF",
+   "conf": "check",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Metalux",
+   "match": [
+    "microbay"
+   ],
+   "url": "https://www.cooperlighting.com/api/assets/v1/file/CLS/content/metalux-microbay-linear-specsheet/Metalux-MicroBay-Linear-spec-sheet.pdf",
+   "page": "https://www.cooperlighting.com/global/brands/metalux/11371478/microbay-linear-bay",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "Shaper",
+   "match": [
+    "farallon 340 4"
+   ],
+   "url": "https://www.cooperlighting.com/api/assets/v1/file/CLS/content/SHAPER-FARALLON-340-4-PS525081EN-sss/SHAPER-FARALLON-340-4-PS525081EN-sss.pdf",
+   "prefixes": [
+    "340-4"
+   ],
+   "page": "https://www.cooperlighting.com/global/brands/shaper/282543/farallon-340-4-led-4-inch-decorative-downlight",
+   "conf": "exact",
+   "checked": "2026-12-22"
+  },
+  {
+   "maker": "QTL",
+   "match": [
+    "anybend"
+   ],
+   "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/SPEC_SHEET/QTL_ANYBEND_FOR_WARM_DIM_APPLICATIONS.pdf",
+   "aliases": [
+    "QTL Lighting"
+   ],
+   "prefixes": [
+    "ANBD"
+   ],
+   "page": "https://www.qtl.lighting/products/anybend/",
+   "note": "Warm dim edition. The static white sheet is on the product page",
+   "conf": "check",
+   "checked": "2026-12-22"
+  }
+ ]
+}

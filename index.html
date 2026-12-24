@@ -213,11 +213,12 @@ summary{cursor:pointer;font-weight:500;font-size:18px;min-height:44px;display:fl
 <div id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script src="lib/decode.js"></script>
+<script src="lib/cutsheets.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const normC=new Map(),norm=s=>{let v=normC.get(s);if(v===undefined){v=String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');if(normC.size<20000)normC.set(s,v)}return v};
 const money=n=>isFinite(n)?n.toLocaleString('en-US',{style:'currency',currency:'USD'}):'';
 const NOM=[
  ['category','exit','Exit sign',/\bexit\b/,'EXIT'],['category','highbay','High bay',/high ?bay|\bhb\b/,'HIGH BAY, HB'],['category','wallpack','Wall pack',/wall ?pack|\bwp\b/,'WALL PACK, WP'],
@@ -535,7 +536,8 @@ function mfrCell(t,codesOnly){
   if(out.maker===out.maker.toUpperCase())out.maker=/^\S{1,3}$/.test(out.maker)?out.maker:out.maker.toLowerCase().replace(/(^|[\s&-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Qtl|Kkdc|Rab|Rbw|Usai|Lvx|Gvo|Ilp|Lzf|Dmf|Lli|Mp|Btd|B-Td)\b/g,w=>w.toUpperCase()).replace(/\bI2\b/,'i2');
   return out;
 }
-const brandIs=(spec,f)=>{const n=norm(spec);return [f.mfr,f.parent].some(b=>{const m=norm(b),c=m.replace(/lighting|architectural|solutions|group|brands/g,'');return m&&(n.startsWith(m)||m.startsWith(n)||c.length>2&&n.startsWith(c))})};
+const brandIs=(spec,f)=>{const k=spec+'|'+f.mfr+'|'+f.parent;let v=brandC.get(k);if(v===undefined){v=brandIs0(spec,f);if(brandC.size<50000)brandC.set(k,v)}return v},brandC=new Map();
+const brandIs0=(spec,f)=>{const n=norm(spec);return [f.mfr,f.parent].some(b=>{const m=norm(b),c=m.replace(/lighting|architectural|solutions|group|brands/g,'');return m&&(n.startsWith(m)||m.startsWith(n)||c.length>2&&n.startsWith(c))})};
 const volts=v=>v=='UNV'?['120','277','UNV']:[v];
 function rankAll(sp){
   if(sp.flags.byOwner||sp.flags.omit)return [];
@@ -677,25 +679,57 @@ function csRoot(code){const t=String(code||'').toUpperCase().split(/[\s\-_,\/]+/
 const csKey=(sp,q)=>mk1(q.maker||sp.mfr)+':'+csRoot(q.code);
 const serW=x=>norm(String(x||'').toLowerCase().replace(/\b(the|system|series|collection)\b|[^a-z0-9 ]/g,''));
 const isUrl=u=>/^https?:\/\//i.test(u||'');
+// schedules/cutsheets.json: sheets checked by hand, by maker and series. Install guides, info sheets and web pages never pass as a cut sheet
+const CSL=window.cutSheets;let CSM=[];
+const CSED=[['warm dim',/warm.?dim/i],['tunable white',/tunable|variable.?white|\d_?VW_/i],['color changing',/rgb/i]];
+// "ELCO Lighting - The Koto System" or "AXIS, DIA 2x4" in one manufacturer cell: the maker, then the series
+function csSplit(mfr,series){const m=!series&&String(mfr||'').match(/^(.+?)(?:\s+[-–]\s+|,\s+|\s+(?=["“]))["“]?(.+?)["”]?$/);return m?[m[1],m[2]]:[mfr,series||'']}
+function csChecked(sp,q){
+  const [mk,series]=csSplit(q.maker||sp.mfr,q.maker?q.series:sp.series),lead=!(sp.parts||[]).length||sp.parts[0].code==q.code;
+  const e=CSL.lookup(CSM,{maker:mk,series:'',codes:[q.code]})||(lead?CSL.lookup(CSM,{maker:mk,series,codes:[q.code]}):null);if(!e)return null;
+  const pdf=(e.kind||CSL.kind(e.url))=='pdf';if(!pdf)return {page:e.url,title:e.note||'Product page'};
+  let conf=e.conf=='check'?'family':'exact',title=e.note||(e.match||[''])[0];
+  for(const [n,re] of CSED)if(re.test(series)&&!re.test(e.url)){conf='family';title='The schedule asks for the '+n+' version'}
+  return {url:e.url,title,conf,page:e.page||''};
+}
+// a library product: the checked sheet, else its own link when that really is a cut sheet, else its product page
+function fixSheet(f){
+  if(f.sample||f.learned)return;const e=CSL.lookup(CSM,{maker:f.mfr,series:f.series||f.family,codes:[f.code]}),pdf=e&&(e.kind||CSL.kind(e.url))=='pdf';
+  if(pdf){f.url=e.url;f.sheet=e.url.split('/').pop();f.page=e.page||f.page;return}
+  if(CSL.kind(f.url)=='pdf')return;
+  f.page=f.page||(e?e.url:'')||(CSL.kind(f.url)=='page'?f.url:'');f.url='';f.sheet='';
+}
 function cutFor(sp,q){
   const m=CS[csKey(sp,q)];if(m&&isUrl(m.url))return {url:m.url,title:m.title,conf:m.conf};
-  if(q.maker)sp={mfr:q.maker,series:q.series};
+  const sp0=sp;if(q.maker)sp={mfr:q.maker,series:q.series};{const [m1,s1]=csSplit(sp.mfr,sp.series);if(s1&&!sp.series)sp={...sp,mfr:m1,series:s1}}
   const mine=sp.mfr?LIB.filter(f=>brandIs(sp.mfr,f)):[],c=String(q.code).toUpperCase().replace(/[^A-Z0-9]/g,'');
   for(const f of mine){const G=guideFor(q.code,f);if(G&&isUrl(G.g.cutsheet))return {url:G.g.cutsheet,title:G.g.name,conf:'exact'}}
+  const ck=csChecked(sp0,q);if(ck&&ck.url)return ck;
   const w=mine.filter(f=>isUrl(f.url)),pre=w.filter(f=>String(f.code).toUpperCase().split(/\s*\/\s*/).some(x=>{x=x.replace(/[^A-Z0-9]/g,'');return x.length>=4&&c.startsWith(x)}));
   const ser=pre.length?[]:w.filter(f=>serW(sp.series).length>3&&serW(f.family)==serW(sp.series)),u=[...new Set((pre.length?pre:ser).map(f=>f.url))];
   if(u.length==1){const f=(pre.length?pre:ser)[0];return {url:u[0],title:f.family,conf:'family'}}
-  return m&&m.none?{none:true}:null;
+  const pg=ck?ck.page:(mine.find(f=>f.page&&(String(f.code).length>=4&&c.startsWith(norm(f.code).toUpperCase())||serW(sp.series).length>3&&serW(f.family)==serW(sp.series)))||{}).page;
+  return m&&m.none?{none:true,page:pg}:pg?{page:pg}:null;
 }
-function cutHtml(sp,q){const c=cutFor(sp,q);
-  if(c&&c.url)return `<a href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.title||'')}">${c.conf=='exact'?'Cut sheet':'Family cut sheet, confirm'}</a>`;
-  return `<a href="${srch([q.maker||sp.mfr,q.code,'spec sheet pdf'].join(' '))}" target="_blank" rel="noopener">${c?'No cut sheet found, search':csBusy?'Finding cut sheet':'Search for cut sheet'}</a>`}
+function cutHtml(sp,q){const c=cutFor(sp,q),mk=q.maker||sp.mfr,set=mk&&csRoot(q.code)?` <button type="button" class="link" data-csset="${esc(csKey(sp,q))}" data-m="${esc(mk)}" data-s="${esc((q.maker?q.series:sp.series)||'')}" data-r="${esc(csRoot(q.code).toUpperCase())}">${c&&c.url?'Change':'Add link'}</button>`:'';
+  if(c&&c.url)return `<a href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.title||'')}">${c.conf=='exact'?'Cut sheet':'Family cut sheet, confirm'}</a>${set}`;
+  if(c&&isUrl(c.page))return `<a href="${esc(c.page)}" target="_blank" rel="noopener" title="${esc(c.title||'')}">Product page, no cut sheet yet</a>${set}`;
+  return `<a href="${srch([mk,q.code,'spec sheet pdf'].join(' '))}" target="_blank" rel="noopener">${c?'No cut sheet found, search':csBusy?'Finding cut sheet':'Search for cut sheet'}</a>${set}`}
+// a link added by hand is used for that product on every project, ahead of anything found
+async function csSet(d){
+  const v=prompt(`Cut sheet link for ${d.m} ${d.r} (https://). It is used for this product on every project.`,(CS[d.csset]||{}).url||'');if(v==null)return;const u=v.trim();
+  if(!u){delete CS[d.csset];csSave();render();return}
+  if(!/^https:\/\/\S+$/i.test(u)){toast('Links have to start with https://');return}
+  const rec={k:d.csset,url:u,title:'Added by hand',conf:'exact',at:new Date().toISOString().slice(0,10)};CS[d.csset]=rec;csSave();render();
+  if(HOOK)try{await hook({action:'sheet',rows:JSON.stringify({values:[[d.m,d.s,d.r,u,rec.title,JSON.stringify(rec),rec.conf,rec.at]]})})}catch(e){toast('Saved in this browser; the shared list did not answer');return}
+  toast('Cut sheet saved')}
 const hook=async o=>{const x=await fetch(HOOK,{method:'POST',credentials:'omit',body:new URLSearchParams(o)});if(!x.ok)throw new Error('finder answered '+x.status);return x.text()};
 const csSave=()=>{try{localStorage.setItem('lbd1cs',JSON.stringify(CS))}catch(e){}};
 function csPick(text,sp,root){ // best result: the maker's own sheet that names this part
   const [a,b]=text.replace(/^RESULTS\s*/,'').split(/\n?TITLES\n?/),L=(a||'').split('\n'),T=(b||'').split('\n'),mk=mk1(sp.mfr),sw=serW(sp.series);let best=null,bs=0;
   L.forEach((u,i)=>{u=u.trim();if(!isUrl(u))return;const t=T[i]||'',hay=norm(decodeURIComponent(u.replace(/%(?![0-9a-f]{2})/gi,''))+' '+t);let host='';try{host=norm(new URL(u).hostname)}catch(e){return}
     const part=root.length>=4&&hay.includes(root),own=mk.length>2&&host.includes(mk),pdf=/\.pdf|spec-?_?sheet|cut-?_?sheet|data-?_?sheet|application%2Fpdf/i.test(u),ser=sw.length>3&&hay.includes(sw);
+    if(CSL.kind(u)=='doc'||!own&&!(mk.length>2&&hay.includes(mk)))return;
     if(!pdf&&!(own&&part)||!part&&!(own&&ser))return;
     const sc=(part?5:0)+(own?3:0)+(pdf?3:0)+(ser?1:0)+(/spec|cut|data ?sheet/i.test(t)?1:0)-i*.1;if(sc>bs){bs=sc;best={url:u,title:t,conf:part?'exact':'family'}}});
   return best}
@@ -1005,9 +1039,9 @@ function archParts(){
   const R=LIB.filter(f=>(!AF.src||(AF.src=='sample')==!!f.sample)&&(!AF.cat||f.cat==AF.cat)&&(!AF.brand||f.mfr==AF.brand)&&w.every(x=>f.text.includes(x)));
   const cats=[...new Set(LIB.map(f=>f.cat))].sort(),brands=[...new Set(LIB.map(f=>f.mfr))].sort();
   let sh=[];const sc=(v,k)=>v?esc(v)+'<div class="raw">from schedules</div>':`<span class="raw">${k||'Needs cut sheet'}</span>`;
-  return {lede:`<div class="lede"><div><h2>Fixture archive: ${arch.n??LIB.length} catalog products${arch.ns?' and '+arch.ns+' sample products':''} from ${brands.length} brands</h2><p>${esc(arch.src||'')}${arch.updated?', updated '+esc(fmtD(arch.updated)):''}. ${esc(arch.note||'')} Uploaded schedules are matched against this list.</p></div></div>`,afl:`<div class="afl"><input id="aq" class="big" type="search" value="${esc(AF.q)}" placeholder="Search fixtures and schedules: brand, catalog number, family, project, spec" aria-label="Search fixtures and schedules">
+  return {lede:`<div class="lede"><div><h2>Fixture archive: ${arch.n??LIB.length} catalog products${arch.ns?' and '+arch.ns+' sample products':''} from ${brands.length} brands</h2><p>${esc(arch.src||'')}${arch.updated?', updated '+esc(fmtD(arch.updated)):''}. ${esc(arch.note||'')} Uploaded schedules are matched against this list. ${(R=>R.filter(f=>isUrl(f.url)).length.toLocaleString()+' of '+R.length.toLocaleString())(LIB.filter(f=>!f.sample&&!f.learned))} have a cut sheet; the rest open the maker's product page.</p></div></div>`,afl:`<div class="afl"><input id="aq" class="big" type="search" value="${esc(AF.q)}" placeholder="Search fixtures and schedules: brand, catalog number, family, project, spec" aria-label="Search fixtures and schedules">
   <select id="acat" aria-label="Category"><option value="">All categories</option>${cats.map(c=>`<option ${AF.cat==c?'selected':''}>${esc(c)}</option>`).join('')}</select><select id="asrc" aria-label="Source"><option value="">Catalog and sample</option><option value="real" ${AF.src=='real'?'selected':''}>Catalog only</option><option value="sample" ${AF.src=='sample'?'selected':''}>Samples only</option></select>
-  <select id="abr" aria-label="Brand"><option value="">All brands</option>${brands.map(c=>`<option ${AF.brand==c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>`,tbl:(learn(),R.push(...LIB.filter(f=>f.learned&&!R.includes(f)&&(!AF.src||AF.src=='real')&&(!AF.cat||f.cat==AF.cat)&&(!AF.brand||f.mfr==AF.brand)&&w.every(x=>f.text.includes(x)))),sh=R.filter(f=>f.learned||LEARN[f.id]).concat(R.filter(f=>!(f.learned||LEARN[f.id]))).slice(0,300),'')+`<div class="scroll"><table class="stack"><thead><tr><th>Code</th><th>Manufacturer</th><th>Family</th><th>Category</th><th>Mounting</th><th class="num">Lumens</th><th>CCT</th><th>Dimming</th><th>Status</th><th>Cut sheet</th></tr></thead><tbody>${sh.map(f=>`<tr><td data-l="Code"><b>${esc(f.code)}</b></td><td data-l="Manufacturer">${esc(f.mfr)}</td><td data-l="Family">${esc(f.family)}${f.sample?' <span class="raw">(sample)</span>':''}</td><td data-l="Category">${esc(f.cat)}</td><td data-l="Mounting">${esc(f.mount.join(', '))}</td><td class="num" data-l="Lumens">${f.lmax?f.lmin.toLocaleString()+' to '+f.lmax.toLocaleString()+(f.lunit=='lm/ft'?' /ft':''):sc(seenOf(f).lm)}</td><td data-l="CCT">${f.ccts.length?esc(f.ccts.join(', ')):sc(seenOf(f).cct)}</td><td data-l="Dimming">${f.dim.length?esc(f.dim.join(', ')):sc(seenOf(f).dim)}</td><td data-l="Status">${f.status=='discontinued'?`<span class="st swap">Discontinued</span>${f.repl?`<div class="raw">Use ${esc(f.repl)}</div>`:''}`:f.learned?'<span class="st source">From schedule</span>':'Active'}${seenOf(f).n?`<div class="raw">on ${seenOf(f).n} of your schedules</div>`:''}</td><td data-l="Cut sheet">${/^https?:/.test(f.url)?`<a href="${esc(f.url)}" target="_blank" rel="noopener">Open</a>`:esc(f.sheet||'')}</td></tr>`).join('')}</tbody></table></div>
+  <select id="abr" aria-label="Brand"><option value="">All brands</option>${brands.map(c=>`<option ${AF.brand==c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>`,tbl:(learn(),R.push(...LIB.filter(f=>f.learned&&!R.includes(f)&&(!AF.src||AF.src=='real')&&(!AF.cat||f.cat==AF.cat)&&(!AF.brand||f.mfr==AF.brand)&&w.every(x=>f.text.includes(x)))),sh=R.filter(f=>f.learned||LEARN[f.id]).concat(R.filter(f=>!(f.learned||LEARN[f.id]))).slice(0,300),'')+`<div class="scroll"><table class="stack"><thead><tr><th>Code</th><th>Manufacturer</th><th>Family</th><th>Category</th><th>Mounting</th><th class="num">Lumens</th><th>CCT</th><th>Dimming</th><th>Status</th><th>Cut sheet</th></tr></thead><tbody>${sh.map(f=>`<tr><td data-l="Code"><b>${esc(f.code)}</b></td><td data-l="Manufacturer">${esc(f.mfr)}</td><td data-l="Family">${esc(f.family)}${f.sample?' <span class="raw">(sample)</span>':''}</td><td data-l="Category">${esc(f.cat)}</td><td data-l="Mounting">${esc(f.mount.join(', '))}</td><td class="num" data-l="Lumens">${f.lmax?f.lmin.toLocaleString()+' to '+f.lmax.toLocaleString()+(f.lunit=='lm/ft'?' /ft':''):sc(seenOf(f).lm)}</td><td data-l="CCT">${f.ccts.length?esc(f.ccts.join(', ')):sc(seenOf(f).cct)}</td><td data-l="Dimming">${f.dim.length?esc(f.dim.join(', ')):sc(seenOf(f).dim)}</td><td data-l="Status">${f.status=='discontinued'?`<span class="st swap">Discontinued</span>${f.repl?`<div class="raw">Use ${esc(f.repl)}</div>`:''}`:f.learned?'<span class="st source">From schedule</span>':'Active'}${seenOf(f).n?`<div class="raw">on ${seenOf(f).n} of your schedules</div>`:''}</td><td data-l="Cut sheet">${isUrl(f.url)?`<a href="${esc(f.url)}" target="_blank" rel="noopener">Cut sheet</a>`:isUrl(f.page)?`<a href="${esc(f.page)}" target="_blank" rel="noopener">Product page</a>`:f.sample?'<span class="raw">Sample</span>':'<span class="raw">None yet</span>'}</td></tr>`).join('')}</tbody></table></div>
   ${R.length>sh.length?`<p class="raw">Showing 300 of ${R.length}. Narrow the search to see the rest.</p>`:''}${R.length?'':'<div class="empty">Nothing in the archive matches.</div>'}`};
 }
 function vArchive(){const a=archParts();return a.lede+a.afl+a.tbl}
@@ -1186,6 +1220,7 @@ $('out').addEventListener('input',e=>{const t=e.target;if(t.id=='terms'){st.term
 $('out').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.choose!=null){setK(d.choose,'pick',d.v);setK(d.choose,'ok',true);render()}
   if(d.ai)askAi(d.ai);
+  if(d.csset)csSet(d);
   if(d.partscsv!=null)copy(partsCsv(S[pi]),'Every part number and schedule column copied. Paste it into a sheet.');
   if(d.cmpcsv!=null)copy(cmpCsv(),'Comparison copied as CSV. Paste it into a sheet.');
   if(d.aiprompt){for(const x of S){const l=lines(x).find(z=>z.k==d.aiprompt);if(l){copy(aiPrompt(x,l,altsFor(l)),'Prompt copied. Paste it into any AI chat.');break}}}
@@ -1265,7 +1300,7 @@ function learn(){
   LEARN={};LIB=LIB.filter(f=>!f.learned);const N={};
   for(const s of S){if(!s.uploaded)continue;const seen={};for(const r of s.rows){const sp=parse(s,r,seen);seen[sp.tag.toUpperCase()]=sp;if(sp.flags.omit||!sp.mfr||!(sp.parts||[]).length)continue;
     const b=rankAll({...sp,flags:{...sp.flags,byOwner:false}}).find(x=>x.bod),F=Object.fromEntries(fields(sp));let id=b&&b.f.id;
-    if(!id){id='sch-'+norm(sp.mfr)+'-'+norm(sp.series||csRoot(sp.cat));N[id]=N[id]||{id,code:sp.cat.split(/[-\s]/)[0],mfr:sp.mfr,parent:'',family:sp.series||'',cat:sp.category||'other',mount:sp.mount?[sp.mount]:[],lmin:0,lmax:0,lunit:'lm',ccts:[],cri:[],volt:[],dim:[],em:null,wet:'',url:'',sheet:'',status:'active',repl:'',options:[],prefixes:[],series:sp.series||'',guide:[],learned:true};const c=cutFor(sp,sp.parts[0]);if(c&&c.url)N[id].url=c.url}
+    if(!id){id='sch-'+norm(sp.mfr)+'-'+norm(sp.series||csRoot(sp.cat));N[id]=N[id]||{id,code:sp.cat.split(/[-\s]/)[0],mfr:sp.mfr,parent:'',family:sp.series||'',cat:sp.category||'other',mount:sp.mount?[sp.mount]:[],lmin:0,lmax:0,lunit:'lm',ccts:[],cri:[],volt:[],dim:[],em:null,wet:'',url:'',sheet:'',status:'active',repl:'',options:[],prefixes:[],series:sp.series||'',guide:[],learned:true};const c=cutFor(sp,sp.parts[0]);if(c&&c.url)N[id].url=c.url;else if(c&&c.page)N[id].page=c.page}
     const L=LEARN[id]=LEARN[id]||{p:new Set,lm:[],lf:[],cct:[],cri:[],w:[],dim:[],volt:[]};L.p.add(s.project);if(sp.lm)(sp.perFt?L.lf:L.lm).push(sp.lm);L.cct.push(sp.cct);L.cri.push(sp.cri);if(!/not on|no light/i.test(F.Dimming))L.dim.push(F.Dimming+(sp.drv?', '+sp.drv+' driver':''));if(!/not on|no light/i.test(F.Voltage))L.volt.push(F.Voltage)}}
   for(const f of Object.values(N)){f.text=[f.code,f.mfr,f.family,f.cat,...f.mount].join(' ').toLowerCase();LIB.push(f)}
 }
@@ -1274,7 +1309,7 @@ function seenOf(f){const L=LEARN[f.id]||{p:new Set,lm:[],lf:[],cct:[],cri:[],dim
   return {n:Math.max(L.p.size,0),lm:[lm,lf&&lf+' /ft'].filter(Boolean).join(', '),cct:uq(L.cct.concat(S0.cct||[])).sort().join(', '),dim:uq(L.dim.length?L.dim:S0.dim||[]).join('; ')}}
 const arr=v=>Array.isArray(v)?v:String(v??'').split(/[\s,;]+/).filter(Boolean);
 function fromArchive(a){
-  return {id:a.id||a.model_prefix,code:a.model_prefix||a.id,mfr:a.brand||a.manufacturer,parent:a.manufacturer,family:a.family||'',cat:String(a.category||'other').toLowerCase(),mount:arr(a.mounting).map(x=>x.toLowerCase()),lmin:+a.lumens_min||0,lmax:+a.lumens_max||0,lunit:a.lumens_unit||'lm',ccts:arr(a.cct).map(Number).filter(Boolean),cri:arr(a.cri).map(Number).filter(Boolean),volt:arr(a.voltage),dim:arr(a.dimming),em:a.emergency===true||a.emergency==='true'?true:a.emergency===false||a.emergency==='false'?false:null,wet:a.wet_location||'',url:a.cutsheet_url||a.drive_url||a.product_url||'',sheet:(a.cutsheet_url||'').split('/').pop()||'',status:a.status||'active',repl:a.replaced_by||'',options:Array.isArray(a.options)?a.options:[],sample_code:a.ordering_sample||'',prefixes:arr(a.code_prefixes),series:a.series||'',guide:Array.isArray(a.part_guide)?a.part_guide:[],parts:Array.isArray(a.components)?a.components:[],seen:+a.spec_count||0,seenSpec:{lm:a.lumens_seen,cct:a.cct_seen,cri:a.cri_seen,unit:a.lumens_unit,dim:a.dimming_seen}};
+  return {id:a.id||a.model_prefix,code:a.model_prefix||a.id,mfr:a.brand||a.manufacturer,parent:a.manufacturer,family:a.family||'',cat:String(a.category||'other').toLowerCase(),mount:arr(a.mounting).map(x=>x.toLowerCase()),lmin:+a.lumens_min||0,lmax:+a.lumens_max||0,lunit:a.lumens_unit||'lm',ccts:arr(a.cct).map(Number).filter(Boolean),cri:arr(a.cri).map(Number).filter(Boolean),volt:arr(a.voltage),dim:arr(a.dimming),em:a.emergency===true||a.emergency==='true'?true:a.emergency===false||a.emergency==='false'?false:null,wet:a.wet_location||'',url:a.cutsheet_url||a.drive_url||a.product_url||'',page:a.product_url||'',sheet:(a.cutsheet_url||'').split('/').pop()||'',status:a.status||'active',repl:a.replaced_by||'',options:Array.isArray(a.options)?a.options:[],sample_code:a.ordering_sample||'',prefixes:arr(a.code_prefixes),series:a.series||'',guide:Array.isArray(a.part_guide)?a.part_guide:[],parts:Array.isArray(a.components)?a.components:[],seen:+a.spec_count||0,seenSpec:{lm:a.lumens_seen,cct:a.cct_seen,cri:a.cri_seen,unit:a.lumens_unit,dim:a.dimming_seen}};
 }
 /* browser cache for the live archive feed (IndexedDB: too big for localStorage) */
 function feedCache(op,val){return new Promise(res=>{try{const q=indexedDB.open('lbd-cache',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>res(null);
@@ -1295,6 +1330,7 @@ async function boot(){
       const old=await feedCache('get');if(old&&useFeed(old,true))redraw();
       try{const r=await fetch(meta.archive_live,{credentials:'omit'});if(r.ok){const A=await r.json();if(useFeed(A,false)){redraw();feedCache('put',A)}}}catch(x){}
     },0);
+    try{const r=await fetch('schedules/cutsheets.json');if(r.ok)CSM=(await r.json()).sheets||[]}catch(x){}
     buildLib(parts);
     finishLib();
     for(const e of meta.schedules||[]){try{const s=toSchedule(parseDelim(await (await fetch('schedules/'+e.file)).text()),e);if(s)S.push(s)}catch(x){}}
@@ -1307,15 +1343,21 @@ function buildLib(parts){
     if(parts.length){
       // seed first (keeps ordering options and specs); the live feed updates links and status and adds new products
       const key=f=>norm(f.mfr)+':'+norm(f.code),by=new Map(),live=parts.find(p=>p.src=='live');
-      for(const p of parts.filter(p=>p.src!='live'))for(const f of p.F)if(!by.has(key(f)))by.set(key(f),f);
+      for(const p of parts.filter(p=>p.src!='live'))for(const f of p.F){const k=key(f),o=by.get(k);if(!o)by.set(k,f);else if(o.id!=f.id&&norm(o.family)!=norm(f.family))by.set(k+':'+norm(f.family),f)}
       let added=0,upd=0;
-      if(live)for(const f of live.F){const o=by.get(key(f));if(o){if(f.url)o.url=f.url;if(f.sheet)o.sheet=f.sheet;if(f.status)o.status=f.status;if(f.repl)o.repl=f.repl;upd++}else{by.set(key(f),f);added++}}
+      // a live record refreshes a seed one when it is the same product (id, or brand + prefix + family, or the only one with that prefix);
+      // otherwise it is its own product, so TROV L50 and TROV L60 each keep their own cut sheet
+      if(live){const ids=new Map([...by.values()].map(f=>[f.id,f])),fam=new Map([...by.values()].map(f=>[key(f)+':'+norm(f.family),f])),cnt={};for(const f of live.F)cnt[key(f)]=(cnt[key(f)]||0)+1;
+        for(const f of live.F){const k=key(f),kf=k+':'+norm(f.family),o=ids.get(f.id)||fam.get(kf)||(cnt[k]==1&&f.code?by.get(k):null);
+          if(o){if(f.url&&(CSL.kind(f.url)=='pdf'||CSL.kind(o.url)!='pdf')){o.url=f.url;if(f.sheet)o.sheet=f.sheet}if(f.page)o.page=f.page;if(f.status)o.status=f.status;if(f.repl)o.repl=f.repl;upd++}
+          else{by.set(by.has(k)?by.has(kf)?kf+':'+f.id:kf:k,f);ids.set(f.id,f);if(!fam.has(kf))fam.set(kf,f);added++}}}
       LIB=[...by.values()];const seed=parts.find(p=>p.src!='live'&&!p.A.sample)||parts[0];
       arch={src:live?`Seed archive plus live feed${live.cached?' (copy kept in this browser, refreshing)':''} (${live.F.length} crawled, ${added} new, ${upd} refreshed)`:meta.archive_live?'Seed archive (live feed not reachable from here)':'Archive file',updated:String((live&&live.F.length?live.A.updated:seed.A.updated)||'').slice(0,10),note:seed.A.note||'',n:LIB.filter(f=>!f.sample).length,ns:LIB.filter(f=>f.sample).length}}
     else{LIB=[];arch={src:'No archive file found'}}
 }
 function finishLib(){
     LIB.forEach(f=>{const z=f.family.match(/\b(\d{1,2})\b(?!\s*v)/i);if(z&&/downlight|cylinder|pendant/.test(f.cat))f.size=+z[1];const h=f.family.toLowerCase().match(/\b(round|square)\b/);if(h)f.shape=h[1]});
+    LIB.forEach(fixSheet);
     LIB.forEach(f=>f.text=[f.code,f.mfr,f.parent,f.family,f.cat,f.mount.join(' '),f.ccts.join(' '),f.dim.join(' '),f.status].join(' ').toLowerCase());
     if($('ver'))$('ver').textContent=LIB.length?`${arch.n??LIB.length} catalog products in the archive${arch.updated?', updated '+fmtD(arch.updated):''}`:'';
 }

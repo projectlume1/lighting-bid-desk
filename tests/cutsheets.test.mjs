@@ -1,0 +1,36 @@
+// node tests/cutsheets.test.mjs : every series has a cut sheet link, and the finder never accepts another maker's sheet
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const C = createRequire(import.meta.url)('../lib/cutsheets.js');
+const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
+const json = f => JSON.parse(readFileSync(new URL('../schedules/' + f, import.meta.url)));
+const list = json('cutsheets.json').sheets, look = (maker, series, ...codes) => C.lookup(list, { maker, series, codes });
+const url = (...a) => look(...a)?.url || '';
+
+const specs = json('archive-specs.json').fixtures;
+const none = specs.filter(f => !look(f.brand, f.series || f.family, f.model_prefix, ...String(f.ordering_sample || '').split(' + ').map(x => x.replace(/^[^:]*:\s*/, ''))));
+ok(!none.length, `all ${specs.length} recurring series have a link ${none.map(f => f.id)}`);
+ok(list.every(e => /^https?:\/\/\S+$/.test(e.url) && C.kind(e.url) !== 'doc'), 'no entry points at an install guide or sell sheet');
+
+ok(/SilhouettePlus/.test(url('Acolyte', 'Neon Silhouette Plus')) && /NeonSilhouette_/.test(url('ACOLYTE', '"Neon Silhouette"')), 'Neon Silhouette and Silhouette Plus stay apart');
+ok(/SilhouettePlus/.test(url('Acolyte', '', 'NLSP-4.527-1')) && /NeonSilhouette_/.test(url('Acolyte', '', 'NLS-3.030-1')), 'NLS does not claim NLSP');
+ok(!look('Acolyte', '', 'CHAS13-RM') && look('Acolyte', '', 'CHAS1-M'), 'AS1 does not claim AS13');
+ok(!look('Acolyte', 'Neon Apex Mini'), 'Neon Apex sheet is not used for Neon Apex Mini');
+ok(!look('Luminii', 'Scout Straight'), 'a series name alone never crosses makers');
+ok(new Set(['Channel Profile', 'Cylinder', 'Continuous Linear Insert'].map(x => url('Cosine Lighting', 'Composition System - ' + x))).size == 3, 'three Cosine products sharing the COCO prefix get three sheets');
+ok(/B2SQR\./.test(url('Axis', 'Beam SQUARE 2 Recessed Mount')) && /perimeter/.test(url('Axis Lighting', 'Beam SQUARE 2')), 'Axis Beam Square 2 variants');
+
+ok(C.kind('https://x.com/a/Acolyte_InstallationGuide_AT4.pdf') == 'doc' && C.kind('https://x.com/Acolyte_InfoSheet_TM66.pdf') == 'doc', 'install and info sheets are not cut sheets');
+ok(C.kind('https://x.com/IRiS-P3ART-3-inch-Round-Install-from-Below-Adjustable-spec-sheet.pdf') == 'pdf', 'an install-from-below spec sheet is a cut sheet');
+ok(C.kind('https://x.com/specs/a%20b.pdf?v=1') == 'pdf' && C.kind('https://x.com/product/ac2/') == 'page' && C.kind('javascript:alert(1)') == '', 'links classified');
+
+// answers the live finder really gave on 2026-12-22, shortened
+const ans = (...r) => 'RESULTS\n' + r.map(x => x[0]).join('\n') + '\nTITLES\n' + r.map(x => x[1]).join('\n');
+ok(!C.pick(ans(['https://www.eurekalighting.com/data/Eureka%20-%20Arena%208200%20-%20SpecSheet.pdf', 'SPECIFICATION ARENA 8200'], ['https://www.eurekalighting.com/data/Eureka%20-%20Arena%208210%20-%20SpecSheet.pdf', 'SPECIFICATION ARENA STRAIGHT 8210']), { maker: 'Scout Lighting', series: 'Straight Fixture', codes: ['SS-S-FM'] }), "another maker's straight fixture is rejected");
+let p = C.pick(ans(['https://coronetled.com/crd3-series/', 'CRD3 Linear LED Pendant Lighting'], ['https://coronetled.com/wp-content/uploads/2018/01/spec-CRD3-UPDN.pdf', 'CRD3 indirect/direct'], ['https://coronetled.com/wp-content/uploads/2014/09/spec-LS3-direct.pdf', 'LS3 direct']), { maker: 'Coronet', series: 'CRD3 Indirect/Direct', codes: ['CRD3 UPDN-LENGTH'] });
+ok(/CRD3-UPDN\.pdf$/.test(p?.url) && p.conf == 'exact', 'maker PDF beats maker page');
+p = C.pick(ans(['https://www.kkdc.lighting/media/product-attachments/KURV-Y%20LEDmix%20Spec.pdf', 'KURV-Y LEDmix'], ['https://kkdc.lighting/media/product-attachments/KURV-X%20Spec.pdf', 'KURV-X']), { maker: 'KKDC', series: 'KURVXA AQUA', codes: ['KURVXA-27'] });
+ok(!p, 'a sister product of the same maker is not passed off as a match');
+p = C.pick(ans(['https://genledbrands.com/acolyte/product/neon-apex/', 'Neon Apex - Acolyte'], ['https://genledbrands.com/wp-content/uploads/2021/05/Aco_spec_NeonApex_14SEP26.pdf', 'NEON APEX']), { maker: 'Acolyte', series: 'Neon Apex', codes: [] });
+ok(p?.kind == 'page', 'falls back to the product page when the PDF does not name the maker');
+ok(!C.pick('', { maker: 'X', series: 'Y' }) && !C.pick('quota', { maker: 'Xyz', series: 'Abc' }), 'empty or odd answers give nothing');

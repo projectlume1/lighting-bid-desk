@@ -53,7 +53,8 @@ lib/decode.js         ordering-guide decoder for catalog numbers
 schedules/            archive, sample schedules, configuration
 portal/        client portal (public, no data)
 tools/         lock.mjs and lock-page.html: the password-locked build
-tests/         node tests/reader.test.mjs (schedule reading) and node tests/register.test.mjs
+lib/cutsheets.js      matches a product to its checked cut sheet (schedules/cutsheets.json)
+tests/         node tests/reader.test.mjs (schedule reading), tests/cutsheets.test.mjs and tests/register.test.mjs
 register/BidDesk.gs   Google Apps Script for the optional register sync
 docs/                 architecture and deployment notes
 ```
