@@ -762,16 +762,18 @@
    "match": [
     "linear ip66 direct"
    ],
-   "url": "https://manuals.plus/m/f984bc36023c6f3f0820999d5f65c935a33618fef1f86a321275c9dcb9b4e99d",
+   "url": "https://cdn.shopify.com/s/files/1/0715/0547/7914/files/IP66_Linear_LL8989-Spec-V1.26_Fotons.pdf",
    "aliases": [
     "Fotons"
    ],
    "prefixes": [
-    "FS-LL8989"
+    "FS-LL8989",
+    "LL8989"
    ],
-   "note": "Manual library page for LL8989. Ask the maker for the PDF",
-   "conf": "check",
-   "checked": "2026-12-22"
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "page": "https://fotonslighting.com/products/ln2035s",
+   "kind": "pdf"
   },
   {
    "maker": "Metalux",
@@ -2422,6 +2424,20 @@
    "conf": "exact",
    "checked": "2026-12-24",
    "kind": "page"
+  },
+  {
+   "maker": "Sonneman",
+   "match": [
+    "keel 22"
+   ],
+   "url": "https://cdn.shopify.com/s/files/1/0503/4239/6071/files/sonneman-lighting-keel-led-bath-vanity-light-3831-0325Thu.pdf",
+   "prefixes": [
+    "3831"
+   ],
+   "note": "22\" size, dealer copy",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
   }
  ]
 }

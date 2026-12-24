@@ -23,6 +23,9 @@ ok(/B2SQR\./.test(url('Axis', 'Beam SQUARE 2 Recessed Mount')) && /Perimeter/i.t
 ok(look('USAI', '', 'SL2RD-F-L08H').url != look('USAI Lighting', '', 'SL2-RC-M-09V6M').url, 'USAI SL2RD and SL2-RC get their own sheets');
 ok(new Set(['Luna 1', 'Luna 2', 'Luna 2 NC'].map(x => url('Zaniboni Lighting', x))).size == 3, 'Zaniboni Luna variants stay apart');
 ok(/VERTICAL/.test(url('AND', 'Column 300 Vertical - P')) && /drive\.google/.test(url('AND', 'Column 300 Horizontal - P')), 'AND Column vertical and horizontal');
+ok(/lodes/.test(url('Lodes + Tala', 'Vinyl Large + Porcelain II bulb', '50822 4100U')) && !look('Lodestala', 'Vinyl Large'), 'two makers in one cell: either one finds its sheet');
+ok(/LL8989-Spec/.test(url('Fotons Lighting', '', 'FS-LL8989-37-24-D-4')) && /LL8989-Spec/.test(url('Fotons', '', 'LL8989-37-24-D-4-30K')), 'Fotons LL8989 opens the maker sheet, with or without FS');
+ok(/3831/.test(url('Sonneman', '', '3831.03')) && /3834/.test(url('Sonneman', '', '3834.03')), 'Sonneman Keel by size');
 ok(!look('SIN', 'Field Square Mini Sconce') && look('SIN', 'Field Square Sconce'), 'SIN Field Square sheet is not used for the Mini');
 ok(/corner/.test(url('Scout Lighting', '', 'SS-C-FF-M-30')) && /optic/.test(url('Scout Lighting', '', 'SS-O-ASYM 25')), 'Scout Optic does not claim the angled SS-C');
 ok(['1.530', '2.2-30', '3.030', '4.430', '6.0-27'].every(w => url('Acolyte', '', 'RB-90-SWS265-' + w).includes('_' + w.slice(0, 3) + '_')) && /DoubleRow/.test(url('Acolyte', '', 'RB-90-SWDR20-6.030')), 'Acolyte tape goes to the sheet for its wattage');
