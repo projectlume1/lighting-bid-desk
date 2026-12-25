@@ -1,6 +1,6 @@
 # Architecture
 
-The Bid Desk is a static site. It holds no secrets and needs no server to run. It is published locked (see Password wall), next to a public client portal. Two optional services extend it; both live outside this repository and are reached by address only.
+The Bid Desk is a static site. It holds no secrets and needs no server to run. It is published locked (see Password wall), next to a public client portal. Optional services extend it; both live outside this repository and are reached by address only.
 
 ## Password wall
 `tools/lock.mjs` (run by `.github/workflows/pages.yml`) gzips `index.html`, the `lib/` scripts and `schedules/*` into one bundle and encrypts it with AES-256-GCM under a key derived from the `BIDDESK_PASSWORD` secret (PBKDF2-SHA256, 600,000 rounds, random salt per build). The published `index.html` is `tools/lock-page.html` with the ciphertext in it. On the right password the page decrypts the bundle, serves the app's `schedules/` requests from it, and writes the app into the page. "Keep me signed in" stores the derived key in that browser; the footer's Lock link clears it.
@@ -29,7 +29,7 @@ Clients can also send a new project or an access request (`client_intake`); it l
 - A row is only overwritten when the incoming `updated_at` is newer, so edits made in the sheet (for example by an automation that drafts chase emails) are kept.
 
 ## Cut sheet finder and part register (optional)
-A Make workflow behind a webhook. Its address is typed once per browser (Follow-up and clients > Cut sheet finder address) and is never in this repository. Requests are form posts:
+A Make workflow behind a webhook. Its address is typed once per browser (Follow-up and clients > Make address) and is never in this repository. Requests are form posts:
 
 - `action=list`: cut sheets already found, one JSON record per line (Register tab `CutSheets`).
 - `action=find, q`: one web search; answers `RESULTS` links and `TITLES`. Stops when few searches are left in the month. Only maker, series and part number are sent, never project or client names.
@@ -38,10 +38,15 @@ A Make workflow behind a webhook. Its address is typed once per browser (Follow-
 
 Lookup order in the app: added by hand or found before, `part_guide` in the archive, `schedules/cutsheets.json` (sheets checked by hand, matched by `lib/cutsheets.js`), the maker's family sheet in the archive, then web search; the maker's product page is offered while there is no sheet. A finder answer has to name the maker, and installation guides, info sheets and web pages never count as a cut sheet. `part_guide[]`: `{match, name, cutsheet, codes:{code:[key, meaning, max watts, [[watts, cct, lumens]]]}}`.
 
-## AI reader (optional, not yet connected)
-`schedules/index.json` → `reader.url`. Holds the model API key server-side; the site never does.
+## AI reader for scans and drawing sheets (optional)
+Same Make workflow, same address. PDFs with a text table are always read in the browser first; only when no fixture table is found does `lib/scan.js` take over:
 
-- `POST /read` `{filename, pdf_base64}` → `{project, architect, bid_date, title, fixtures:[{type, description, manufacturer, catalog, lumens, cct, voltage, dimming, mounting, qty, remarks}]}`
-- `POST /source` `{project, type, specified, decoded, archive_candidates}` → `{summary, candidates:[{manufacturer, family, catalog, cutsheet_url, reason}]}`
+1. It picks the pages to send: scans (no text) and pages that name a fixture schedule, ten at most. Skipped pages are listed on the upload.
+2. Each page is drawn in the browser and cut into up to six overlapping tiles, so small print on a full-size sheet stays readable.
+3. `action=read, blocks`: the tiles of one sheet, ready to drop into a Claude request, sent one sheet at a time. The answer is `STOP <reason>` and then `{project, headers[], rows[][], notes[]}`. The model is told to copy, never to guess, and to write `[?]` for a character it cannot read.
+4. The rows go through the same decoding and capture check as any other schedule. Rows with `[?]` or an odd number of cells are listed for checking, and the upload says it was read by AI from a picture.
 
-Suggested hosts: an automation-platform webhook with a model module, or a small serverless worker with the key stored as a secret and CORS limited to the site's origin.
+An answer that was cut off, refused or late is an error, never a short schedule. The Claude key is a connection inside Make. The picture of the sheet, title block included, goes to Make and Claude; nothing else does. The prompt and the model are set in the Make workflow.
+
+## Error alerts (optional)
+Same address. `action=error, rows`: one row in the Register's `Errors` tab (time, "Bid Desk website", where, type, message, page address, `OPEN`). Sent for page errors and for failures of the AI reader, cut sheet finder and Register sync. Each message is sent once a day per browser, ten at most per page load, with no project or file names.

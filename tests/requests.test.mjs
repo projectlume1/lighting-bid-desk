@@ -10,4 +10,5 @@ ok('contact details dropped',repSafe('Rep: Pat Sample - 555.010.0000\npat@exampl
 ok('dimensions and wattage kept',repSafe('- 3.5" deep housing. - 12W/ft, 0-10V to 1%.'),'- 3.5" deep housing. - 12W/ft, 0-10V to 1%');
 ok('empty stays empty',repSafe(undefined),'');
 const body=h.slice(j,h.indexOf('function vReqs(',j));
-ok('request email only uses cleaned notes',/'\+l\.sp\.notes\+'|\+q\.note\+/.test(body),false);
+ok('request email only uses cleaned notes',/'\+l\.sp\.(notes|baseNotes)\+'|\+q\.note\+/.test(body),false);
+ok('notes carried over from a "same as" row are cleaned too',/repSafe\(l\.sp\.baseNotes\)/.test(body),true);

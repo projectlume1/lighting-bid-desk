@@ -28,6 +28,9 @@ To build locally: `BIDDESK_PASSWORD='…' node tools/lock.mjs _site`, then serve
 3. Deploy → Manage deployments → edit the existing web app → **New version**. The URL stays the same.
 4. In the Bid Desk, open Follow-up and clients and enter the sync key once per browser.
 
+## Cut sheets, AI reader and error alerts, one time per browser
+Follow-up and clients → **Make address**: paste the address of the Make webhook. It is never in this repository. Without it the site still works; scans are not read, cut sheets are not searched and errors are not reported.
+
 ## Giving a client access
 Follow-up and clients → Clients → Portal → **create link**. The link is copied; send it to the client yourself. Revoke it from Client portal → Access links. Per bid, untick **Show to client** to keep a bid off the portal, and fill in the note and quotation link the client sees.
 
