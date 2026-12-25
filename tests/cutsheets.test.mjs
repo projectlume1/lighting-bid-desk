@@ -23,12 +23,17 @@ ok(/B2SQR\./.test(url('Axis', 'Beam SQUARE 2 Recessed Mount')) && /Perimeter/i.t
 ok(look('USAI', '', 'SL2RD-F-L08H').url != look('USAI Lighting', '', 'SL2-RC-M-09V6M').url, 'USAI SL2RD and SL2-RC get their own sheets');
 ok(new Set(['Luna 1', 'Luna 2', 'Luna 2 NC'].map(x => url('Zaniboni Lighting', x))).size == 3, 'Zaniboni Luna variants stay apart');
 ok(/VERTICAL/.test(url('AND', 'Column 300 Vertical - P')) && /drive\.google/.test(url('AND', 'Column 300 Horizontal - P')), 'AND Column vertical and horizontal');
+ok(/lodes/.test(url('Lodes + Tala', 'Vinyl Large + Porcelain II bulb', '50822 4100U')) && !look('Lodestala', 'Vinyl Large'), 'two makers in one cell: either one finds its sheet');
+ok(/LL8989-Spec/.test(url('Fotons Lighting', '', 'FS-LL8989-37-24-D-4')) && /LL8989-Spec/.test(url('Fotons', '', 'LL8989-37-24-D-4-30K')), 'Fotons LL8989 opens the maker sheet, with or without FS');
+ok(/3831/.test(url('Sonneman', '', '3831.03')) && /3834/.test(url('Sonneman', '', '3834.03')), 'Sonneman Keel by size');
 ok(!look('SIN', 'Field Square Mini Sconce') && look('SIN', 'Field Square Sconce'), 'SIN Field Square sheet is not used for the Mini');
 ok(/corner/.test(url('Scout Lighting', '', 'SS-C-FF-M-30')) && /optic/.test(url('Scout Lighting', '', 'SS-O-ASYM 25')), 'Scout Optic does not claim the angled SS-C');
 ok(['1.530', '2.2-30', '3.030', '4.430', '6.0-27'].every(w => url('Acolyte', '', 'RB-90-SWS265-' + w).includes('_' + w.slice(0, 3) + '_')) && /DoubleRow/.test(url('Acolyte', '', 'RB-90-SWDR20-6.030')), 'Acolyte tape goes to the sheet for its wattage');
 ok(/-3-Koto-MAX/.test(url('ELCO Lighting', '3″ Koto Max')) && /-2-Koto-MAX/.test(url('ELCO Lighting', '2″ Koto Max')), 'Koto MAX by aperture');
 ok(/ATOM-FLAT__01__STATIC/.test(url('QTL', 'Micro 5 Atom-Flat (01) Static White')) && /WALA_STATIC/.test(url('QTL', 'Q-Cap WALA')), 'static white QTL gets the static white sheet');
 ok(/MUDIN-SW-HE/.test(url('QTL', 'QUOVA Performance Smooth Mud-In Knife Edge Cove')) && /MDIN-TW/.test(url('QTL', 'QUOVA Performance Smooth Mud-In Knife Edge Cove Tunable')), 'QUOVA static and tunable differ');
+const sheetFor = (...a) => { const e = look(...a); return !!e && (e.kind || C.kind(e.url)) == 'pdf'; };
+ok([['CB2', 'Tennant Polished Nickel Pendant Light 24'], ['Marine Breynaert', 'Gioiello Table Lamp'], ['Coronet', 'Full Round', 'FLRD-LENGTH-30'], ['Visplay', 'XERO'], ['Studio Henry Wilson', 'Pill'], ['Pinch', 'Soren Globe Light 950'], ['Tegan', 'Kore EX5 IP65 Cable Mount', 'EX5-K-C-P15'], ['Blue Green Works', 'Wood Sconce Full'], ['RBW', 'Mori Nut Pendant'], ['SIN', 'Shayd Warm Dim Pendant', 'SIN1440470'], ['Visual Comfort', 'Precision Short Monopoint Flush Mount'], ['Delta Light', 'OONO P', 'ONB-4-SP']].every(x => sheetFor(...x)), 'fixtures that only had a product page now open a sheet');
 ok(!/hook\.[a-z0-9]+\.make\.com/.test(JSON.stringify(list)), 'the finder address is not in the list');
 
 ok(C.kind('https://x.com/a/Acolyte_InstallationGuide_AT4.pdf') == 'doc' && C.kind('https://x.com/Acolyte_InfoSheet_TM66.pdf') == 'doc', 'install and info sheets are not cut sheets');

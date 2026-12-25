@@ -530,7 +530,7 @@
    "match": [
     "stream2"
    ],
-   "url": "http://www.prulite.com/wp-content/uploads/2016/04/Stream2-LED-Spec.pdf",
+   "url": "https://www.prulite.com/wp-content/uploads/2016/04/Stream2-LED-Spec.pdf",
    "aliases": [
     "Prudential"
    ],
@@ -762,16 +762,18 @@
    "match": [
     "linear ip66 direct"
    ],
-   "url": "https://manuals.plus/m/f984bc36023c6f3f0820999d5f65c935a33618fef1f86a321275c9dcb9b4e99d",
+   "url": "https://cdn.shopify.com/s/files/1/0715/0547/7914/files/IP66_Linear_LL8989-Spec-V1.26_Fotons.pdf",
    "aliases": [
     "Fotons"
    ],
    "prefixes": [
-    "FS-LL8989"
+    "FS-LL8989",
+    "LL8989"
    ],
-   "note": "Manual library page for LL8989. Ask the maker for the PDF",
-   "conf": "check",
-   "checked": "2026-12-22"
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "page": "https://fotonslighting.com/products/ln2035s",
+   "kind": "pdf"
   },
   {
    "maker": "Metalux",
@@ -1274,31 +1276,33 @@
    "match": [
     "kore ex5"
    ],
-   "url": "https://teganlighting.com/wp-content/uploads/2022/04/tegan-lighting-exterior-exton-pendant-direct-tensionedsystem-spec-sheet-453-1.pdf",
+   "url": "https://teganlighting.com/wp-content/uploads/2023/09/tegan-lighting-exterior-exton-cable-direct-dl-spec-sheet-30-9-27-23.pdf",
    "prefixes": [
     "EX5-K"
    ],
-   "note": "Cable system sheet. The pendant module has its own sheet",
    "conf": "check",
    "checked": "2026-12-24",
-   "kind": "page"
+   "kind": "pdf",
+   "page": "https://teganlighting.com/wp-content/uploads/2024/07/tegan-lighting-exterior-exton-cable-pendant-mount-alloptions.pdf",
+   "note": "EX5 downlight, 35 degree beam, honeycomb louver, direct cable mount. Confirm the P15 stem version"
   },
   {
    "maker": "Coronet",
    "match": [
     "full round"
    ],
-   "url": "https://coronetled.com/full-round/",
+   "url": "https://coronetled.com/wp-content/uploads/2019/07/spec-Full-Round.pdf",
    "aliases": [
     "Coronet LED"
    ],
    "prefixes": [
     "FLRD"
    ],
-   "note": "Series page. The spec sheet is listed there",
    "conf": "check",
    "checked": "2026-12-24",
-   "kind": "page"
+   "kind": "pdf",
+   "page": "https://coronetled.com/full-round/",
+   "note": "Linked from Coronet's page, not opened to check"
   },
   {
    "maker": "Metalumen",
@@ -1487,17 +1491,18 @@
    "match": [
     "mori nut"
    ],
-   "url": "https://rbw.com/products/mori-pendant-nut/n-27-10_triac_120v",
+   "url": "https://www.lightology.com/index.php?module=pdf_specification_sheet&prod_id=1441823",
    "aliases": [
     "Rich Brilliant Willing"
    ],
    "prefixes": [
     "MP-N"
    ],
-   "note": "RBW builds the tear sheet on this page",
    "conf": "check",
    "checked": "2026-12-24",
-   "kind": "page"
+   "kind": "pdf",
+   "page": "https://rbw.com/products/mori-pendant-nut/n-27-10_triac_120v",
+   "note": "Dealer spec sheet for the Mori pendants, drawn with the Squash shade at 120 V. Confirm Nut size and 0-10 V"
   },
   {
    "maker": "SkLO",
@@ -1576,25 +1581,27 @@
    "match": [
     "gioiello"
    ],
-   "url": "https://en.marinebreynaert.com/gioiello-collection",
+   "url": "https://en.marinebreynaert.com/_files/ugd/7edd23_fed15cb239b24b10a2bb299179a4a9ce.pdf",
    "prefixes": [
     "WALGIO"
    ],
-   "note": "Collection page with sizes. No sheet published; UL is on request",
    "conf": "check",
    "checked": "2026-12-24",
-   "kind": "page"
+   "kind": "pdf",
+   "page": "https://en.marinebreynaert.com/gioiello-collection",
+   "note": "Collection catalog, table lamp on page 11. Table lamp codes start TABGIO, WALGIO looks like the wall lamp. US wiring is on request"
   },
   {
    "maker": "Visplay",
    "match": [
     "xero"
    ],
-   "url": "https://visplay.com/en/systems/xero/downloads",
-   "note": "Drawings and instructions for the shelving system",
+   "url": "https://visplay.com/content/7_downloads/Xero%20L%20PL%20Assembly%20US%20CA.pdf",
    "conf": "check",
    "checked": "2026-12-24",
-   "kind": "page"
+   "kind": "pdf",
+   "page": "https://visplay.com/en/systems/xero/downloads",
+   "note": "US and Canada drawings and instructions for Xero L. Confirm the system is Xero L"
   },
   {
    "maker": "Roll & Hill",
@@ -1613,33 +1620,34 @@
     "=Pill",
     "pill sconce"
    ],
-   "url": "https://www.studiohenrywilson.com/en-us/products/pill-sconce",
-   "note": "Product page. Its downloads are listed there",
-   "conf": "check",
+   "url": "https://www.studiohenrywilson.com/cdn/shop/files/Stone_Pill_Sconce_Data_Sheet.pdf",
+   "conf": "exact",
    "checked": "2026-12-24",
-   "kind": "page"
+   "kind": "pdf",
+   "page": "https://www.studiohenrywilson.com/en-us/products/pill-sconce"
   },
   {
    "maker": "Pinch",
    "match": [
     "soren globe light 950"
    ],
-   "url": "https://www.thefutureperfect.com/product/lighting/ceiling-lighting/soren-globe-light-950/",
-   "note": "Dealer page with specs and a tear sheet download",
+   "url": "https://cdn.shopify.com/s/files/1/0885/7986/6973/files/SOREN_GLOBE_LIGHT_CE_950_2026.pdf",
    "conf": "check",
    "checked": "2026-12-24",
-   "kind": "page"
+   "kind": "pdf",
+   "page": "https://www.thefutureperfect.com/product/lighting/ceiling-lighting/soren-globe-light-950/",
+   "note": "CE edition. Ask for the 120 V UL version"
   },
   {
    "maker": "Blue Green Works",
    "match": [
     "wood sconce full"
    ],
-   "url": "https://www.thefutureperfect.com/product/lighting/wall-sconces/wood-sconce-full/",
-   "note": "Dealer page with specs and a tear sheet download",
-   "conf": "check",
+   "url": "https://cdn.sanity.io/files/hontxz4x/production-20261003/8de4ce88184b9575545479f50b6ccc29159d10a1.pdf",
+   "conf": "exact",
    "checked": "2026-12-24",
-   "kind": "page"
+   "kind": "pdf",
+   "page": "https://www.thefutureperfect.com/product/lighting/wall-sconces/wood-sconce-full/"
   },
   {
    "maker": "ILP",
@@ -1707,14 +1715,14 @@
    "match": [
     "shayd warm dim pendant"
    ],
-   "url": "https://www.lightology.com/index.php?module=prod_detail&prod_id=1440470",
+   "url": "https://cdn.shopify.com/s/files/1/0167/7700/files/SIN_ShaydPendant_SPECSHEET.pdf",
    "prefixes": [
     "SIN1440470"
    ],
-   "note": "Dealer page with full specs",
-   "conf": "check",
+   "conf": "exact",
    "checked": "2026-12-24",
-   "kind": "page"
+   "kind": "pdf",
+   "page": "https://www.lightology.com/index.php?module=prod_detail&prod_id=1440470"
   },
   {
    "maker": "SIN",
@@ -1735,15 +1743,15 @@
    "match": [
     "precision short monopoint"
    ],
-   "url": "https://www.visualcomfort.com/us/p/precision-short-monopoint-flush-mount-kw4053",
+   "url": "https://www.visualcomfort.com/media/docs/spec_sheet/k/w/ts_kw4053bzwg.pdf",
    "prefixes": [
     "KW 4053",
     "KW4053"
    ],
-   "note": "Product page. Its spec sheet download could not be opened to check",
-   "conf": "check",
+   "conf": "exact",
    "checked": "2026-12-24",
-   "kind": "page"
+   "kind": "pdf",
+   "page": "https://www.visualcomfort.com/us/p/precision-short-monopoint-flush-mount-kw4053"
   },
   {
    "maker": "MP Lighting",
@@ -1781,14 +1789,15 @@
    "match": [
     "oono p"
    ],
-   "url": "https://deltalight.com/en/products/oono/oono-p",
+   "url": "https://deltalight.com/generate-specsheet/29615%209308%20B",
    "prefixes": [
     "ONB-4"
    ],
-   "note": "Lists the 220-240 V models. Ask for the 120 V sheet",
    "conf": "check",
    "checked": "2026-12-24",
-   "kind": "page"
+   "kind": "pdf",
+   "page": "https://deltalight.com/en-us/products/oono",
+   "note": "Downloads the OONO P40 930 sheet, 220-240 V, not read to check. Ask for the 120 V sheet"
   },
   {
    "maker": "Flos",
@@ -1810,11 +1819,12 @@
    "match": [
     "tennant pendant 24"
    ],
-   "url": "https://www.cb2.com/tennant-polished-nickel-pendant-light-24/s671837",
-   "note": "Product page. On clearance when checked",
+   "url": "https://www.cb2.com/Assembly-Instructions/English/tennant_pendant_small_large.pdf",
    "conf": "check",
    "checked": "2026-12-24",
-   "kind": "page"
+   "kind": "pdf",
+   "page": "https://www.cb2.com/tennant-polished-nickel-pendant-light-24/s671837",
+   "note": "Maker's assembly sheet, small and large, three 25 W E12 bulbs max. CB2 publishes no spec sheet"
   },
   {
    "maker": "Lost Profile Studio",
@@ -2273,9 +2283,9 @@
    "aliases": [
     "Lemieux et Cie"
    ],
-   "note": "Product page, not opened to check",
+   "note": "Press Print Tearsheet on this page and save as PDF. No ready-made PDF. 24 in x 5 in, 2700K, 120 V, damp rated",
    "conf": "check",
-   "checked": "2026-12-24",
+   "checked": "2026-12-25",
    "kind": "page"
   },
   {
@@ -2349,8 +2359,8 @@
     "rgbw",
     "tunable"
    ],
-   "note": "Static white WALA. The part number says ZALA, but its wattage is only made in WALA. Confirm with the designer",
-   "conf": "check",
+   "note": "Static white WALA. Part numbers that start ZALA with 2.0 or 4.0 W are this product",
+   "conf": "exact",
    "checked": "2026-12-24",
    "kind": "pdf"
   },
@@ -2392,6 +2402,47 @@
    "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/SPEC_SHEET/ORD-EXT-QUOVA-SM_MDIN-TW.pdf",
    "page": "https://www.qtl.lighting/products/led-lighting-quova-smooth-mudin/",
    "note": "Tunable white sheet. Confirm the 4.0HE, 2700K to 5500K option",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "A-N-D",
+   "match": [
+    "pipeline 125"
+   ],
+   "url": "https://cdn.prod.website-files.com/64f02417bcc8e4125cac3af3/695b8d90ed62ac8a5b93ecef_A-N-D_2025_Cutsheets_PIPELINE-PENDANT_125-Versions.pdf",
+   "conf": "check",
+   "checked": "2026-12-24",
+   "prefixes": [
+    "PIP-V2-125"
+   ],
+   "note": "Covers the 125 versions",
+   "aliases": [
+    "AND",
+    "ANDlight"
+   ]
+  },
+  {
+   "maker": "Flos",
+   "match": [
+    "running magnet"
+   ],
+   "url": "https://arch.flosusa.com/systems/running-magnet-2-0/",
+   "conf": "exact",
+   "checked": "2026-12-24",
+   "kind": "page"
+  },
+  {
+   "maker": "Sonneman",
+   "match": [
+    "keel 22"
+   ],
+   "url": "https://cdn.shopify.com/s/files/1/0503/4239/6071/files/sonneman-lighting-keel-led-bath-vanity-light-3831-0325Thu.pdf",
+   "prefixes": [
+    "3831"
+   ],
+   "note": "22\" size, dealer copy",
    "conf": "check",
    "checked": "2026-12-24",
    "kind": "pdf"

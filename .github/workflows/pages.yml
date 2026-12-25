@@ -7,6 +7,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # While Settings > Pages > Source is still "Deploy from a branch", GitHub also publishes the open
+  # files on every push and can finish last. Run again after it, so the locked site is always the
+  # one left standing. Once Source is GitHub Actions this never fires.
+  workflow_run:
+    workflows: ["pages build and deployment", pages-build-deployment]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -37,6 +44,8 @@ jobs:
             exit 1
           fi
       - name: Tests
+        # relocking must not wait on a failing test
+        if: github.event_name != 'workflow_run'
         run: for t in tests/*.test.mjs; do echo "== $t"; node "$t"; done
       - name: Build locked site
         env:
