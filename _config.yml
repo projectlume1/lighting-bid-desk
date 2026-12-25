@@ -1,0 +1,13 @@
+# GitHub's own "deploy from a branch" page builder publishes this repository as it stands, which would put the
+# open bid desk online over the locked one. Everything except the public client portal is left out of that build,
+# so the only copy of the bid desk that can go live is the password-locked one from .github/workflows/pages.yml.
+# tests/publish.test.mjs fails if a file or folder is missing from this list.
+exclude:
+  - index.html
+  - README.md
+  - docs
+  - lib
+  - register
+  - schedules
+  - tests
+  - tools

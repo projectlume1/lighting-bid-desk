@@ -11,7 +11,7 @@ on:
   # files on every push and can finish last. Run again after it, so the locked site is always the
   # one left standing. Once Source is GitHub Actions this never fires.
   workflow_run:
-    workflows: [pages-build-deployment]
+    workflows: ["pages build and deployment", pages-build-deployment]
     types: [completed]
     branches: [main]
 
