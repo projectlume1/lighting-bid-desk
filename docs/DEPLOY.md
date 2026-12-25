@@ -12,7 +12,7 @@ Two sites come out of this repository:
 2. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
 3. Actions → *Publish locked site* → **Run workflow** (or push any commit).
 
-Each run stops with a plain message if the password secret is missing or too short, runs the tests before publishing, and afterwards opens the live address to confirm it is the locked page. If step 2 was missed, that last check fails and says so.
+Each run stops with a plain message if the password secret is missing or too short, runs the tests before publishing, and afterwards opens the live address to confirm it is the locked page. If step 2 was missed, GitHub also publishes the open files on every push; the workflow then runs once more to lock the site again, but it stays open for up to a minute or two each time. Setting Source to GitHub Actions closes that gap.
 
 From then on every push to `main` rebuilds the site: `tools/lock.mjs` encrypts the whole bid desk and its data files (AES-256-GCM, key from the password with PBKDF2-SHA256, 600,000 rounds) and publishes only that, plus `portal/`. Nothing else from the repository is served.
 
