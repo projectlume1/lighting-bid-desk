@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-24",
+ "updated": "2026-12-26",
  "note": "Cut sheet for each product series, found on the makers' own sites where possible. conf \"check\" means confirm the sheet matches before it goes in a submittal. \"match\": every word must be in the series or family; a leading = means the whole name. Links only, no project or client data.",
  "sheets": [
   {
@@ -235,16 +235,45 @@
     "oc1 led",
     "oc1"
    ],
-   "url": "https://assets.usesi.com/product-media/specification-sheets/USESI_953832_specification_sheets.pdf",
+   "url": "https://media.iuseelite.com/specsheet2/4-oc1-led.pdf",
    "prefixes": [
     "4-OC1",
-    "2-OC1",
-    "8-OC1",
     "OC1"
    ],
-   "note": "4 ft sheet, distributor copy. Confirm other lengths",
+   "conf": "exact",
+   "checked": "2026-12-26",
+   "kind": "pdf",
+   "note": "4 ft sheet"
+  },
+  {
+   "maker": "Oracle Lighting",
+   "match": [
+    "oc1 led",
+    "oc1"
+   ],
+   "url": "https://media.iuseelite.com/specsheet2/2-oc1-led.pdf",
+   "prefixes": [
+    "2-OC1"
+   ],
+   "note": "2 ft sheet",
+   "conf": "exact",
+   "checked": "2026-12-26",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Oracle Lighting",
+   "match": [
+    "oc1 led",
+    "oc1"
+   ],
+   "url": "https://cdn.lsicloud.net/kendall/Resources/AD/ORACLE_LIGHTING_8_OC1_LED_10000L_DIM10_MVOLT_35K_85_Specification_Sheet.pdf",
+   "prefixes": [
+    "8-OC1"
+   ],
+   "note": "8 ft sheet, distributor copy, not opened to check",
    "conf": "check",
-   "checked": "2026-12-22"
+   "checked": "2026-12-26",
+   "kind": "pdf"
   },
   {
    "maker": "Kelvix",
@@ -362,23 +391,24 @@
    "match": [
     "beam 3 perimeter"
    ],
-   "url": "https://alconlighting.com/specsheets/Axis/Beam3-Perimeter.SPEC.pdf",
+   "url": "https://cdn2.axislighting.com/Documentation/Spec-Sheets/Beam-3/BMPRLED.SPEC.pdf",
    "aliases": [
     "Axis"
    ],
    "prefixes": [
     "BMPRLED"
    ],
-   "note": "2019 edition, distributor copy",
-   "conf": "check",
-   "checked": "2026-12-22"
+   "conf": "exact",
+   "checked": "2026-12-26",
+   "kind": "pdf",
+   "note": "May 2026 edition. Outputs run 300 to 1100 lm/ft, lower ones are a factory special"
   },
   {
    "maker": "Axis Lighting",
    "match": [
     "beam 3 recessed"
    ],
-   "url": "https://www.alconlighting.com/specsheets/Axis/BMR.LED-B3.SPEC.pdf",
+   "url": "https://cdn2.axislighting.com/Documentation/Spec-Sheets/Beam-3/BMR.LED-B3.SPEC.pdf",
    "aliases": [
     "Axis"
    ],
@@ -389,9 +419,25 @@
     "perimeter",
     "vertical"
    ],
-   "note": "2020 edition, distributor copy",
+   "conf": "exact",
+   "checked": "2026-12-26",
+   "kind": "pdf",
+   "note": "April 2026 edition. Outputs run 300 to 1100 lm/ft, lower ones are a factory special"
+  },
+  {
+   "maker": "Axis Lighting",
+   "match": [],
+   "url": "https://cdn2.axislighting.com/Documentation/Spec-Sheets/Beam-3/BMR.LED-B3.SPEC.pdf",
+   "aliases": [
+    "Axis"
+   ],
+   "prefixes": [
+    "BMRLED-750-80"
+   ],
+   "note": "Current sheet offers 90 CRI. Confirm if the schedule calls for 80 CRI",
    "conf": "check",
-   "checked": "2026-12-22"
+   "checked": "2026-12-26",
+   "kind": "pdf"
   },
   {
    "maker": "Axis Lighting",
@@ -428,6 +474,25 @@
    "page": "https://www.axislighting.com/products/beam-2-square-recessed",
    "conf": "exact",
    "checked": "2026-12-22"
+  },
+  {
+   "maker": "Axis Lighting",
+   "match": [
+    "beam square 2 rgb recessed"
+   ],
+   "url": "https://cdn2.axislighting.com/Documentation/Spec-Sheets/Beam-2-Square/RGBW/B2SQR_RGBW.SPEC.pdf",
+   "aliases": [
+    "Axis"
+   ],
+   "prefixes": [
+    "B2SQRLED-1200-90-CTRGBW",
+    "B2SQRLED-1100-90-CTRGBW"
+   ],
+   "page": "https://www.axislighting.com/products/beam-2-square-recessed",
+   "note": "RGB plus white, DMX. The sheet lists the SO lens at 1100 lm/ft",
+   "conf": "exact",
+   "checked": "2026-12-26",
+   "kind": "pdf"
   },
   {
    "maker": "Axis Lighting",
@@ -563,16 +628,18 @@
    "match": [
     "crd3"
    ],
-   "url": "https://coronetled.com/crd3-series/",
+   "url": "https://coronetled.com/wp-content/uploads/2018/01/spec-CRD3.pdf",
    "aliases": [
     "Coronet LED"
    ],
    "prefixes": [
     "CRD3"
    ],
-   "note": "Series page. Pick the direct or indirect/direct sheet there",
-   "conf": "exact",
-   "checked": "2026-12-22"
+   "conf": "check",
+   "checked": "2026-12-26",
+   "page": "https://coronetled.com/crd3-series/",
+   "kind": "pdf",
+   "note": "Direct version. Linked from Coronet's page and LightAZ, not opened to check"
   },
   {
    "maker": "Ecosense",
@@ -847,6 +914,22 @@
    "note": "LittleTwos NXT deep regress, high output. Confirm single or double head",
    "conf": "check",
    "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "USAI Lighting",
+   "match": [],
+   "url": "https://www.usailighting.com/site/view.php?id=54287",
+   "aliases": [
+    "USAI"
+   ],
+   "prefixes": [
+    "SL2-RC-M"
+   ],
+   "page": "https://www.usailighting.com/littletwos-nxt-multiples-2-inch-recessed-led-downlights",
+   "note": "Multiples sheet, high output. The code lists two light engines, so confirm it is a double head",
+   "conf": "check",
+   "checked": "2026-12-26",
    "kind": "pdf"
   },
   {
@@ -1152,10 +1235,10 @@
     "pendant",
     "wall"
    ],
-   "note": "Renamed 4\" Cylinder in 2026. Confirm the ordering code",
    "conf": "check",
-   "checked": "2026-12-24",
-   "kind": "pdf"
+   "checked": "2026-12-26",
+   "kind": "pdf",
+   "note": "Same product, renamed 4 in Cylinder. DMF now uses codes that start 4CSR, so the DC4-SM code has to be rewritten"
   },
   {
    "maker": "Boca Lighting",
@@ -1182,11 +1265,41 @@
    "match": [],
    "url": "https://www.hvlgroup.com/SpecSheet/3831.25/",
    "prefixes": [
-    "3831.25"
+    "3831.25",
+    "SNN1992447"
    ],
    "note": "22 in satin black",
    "conf": "exact",
-   "checked": "2026-12-24",
+   "checked": "2026-12-26",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Sonneman",
+   "match": [
+    "keel 28"
+   ],
+   "url": "https://www.hvlgroup.com/SpecSheet/3832.25/",
+   "prefixes": [
+    "3832",
+    "SNN1992443"
+   ],
+   "note": "28 in satin black",
+   "conf": "exact",
+   "checked": "2026-12-26",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Sonneman",
+   "match": [
+    "keel 36"
+   ],
+   "url": "https://www.hvlgroup.com/SpecSheet/3833.25/",
+   "prefixes": [
+    "3833"
+   ],
+   "note": "36 in satin black",
+   "conf": "exact",
+   "checked": "2026-12-26",
    "kind": "pdf"
   },
   {
@@ -1835,11 +1948,11 @@
    "aliases": [
     "Lost Profile"
    ],
-   "page": "https://www.thespecified.com/product/colossal-vertical-pendant-2/",
-   "note": "Sheet is the 900 size. The 1250 and 1800 need their own",
-   "conf": "check",
-   "checked": "2026-12-24",
-   "kind": "pdf"
+   "page": "https://wareco.co/products/colossal-pendant",
+   "conf": "exact",
+   "checked": "2026-12-26",
+   "kind": "pdf",
+   "note": "This is the 900. The dealer page has the 1250 and 1800 vertical sheets too"
   },
   {
    "maker": "B-TD",
@@ -2401,9 +2514,8 @@
    ],
    "url": "https://www.qtl.lighting/Customer-Content/www/products/Files/SPEC_SHEET/ORD-EXT-QUOVA-SM_MDIN-TW.pdf",
    "page": "https://www.qtl.lighting/products/led-lighting-quova-smooth-mudin/",
-   "note": "Tunable white sheet. Confirm the 4.0HE, 2700K to 5500K option",
-   "conf": "check",
-   "checked": "2026-12-24",
+   "conf": "exact",
+   "checked": "2026-12-26",
    "kind": "pdf"
   },
   {
@@ -2445,6 +2557,32 @@
    "note": "22\" size, dealer copy",
    "conf": "check",
    "checked": "2026-12-24",
+   "kind": "pdf"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [
+    "2 canless koto"
+   ],
+   "url": "https://assets.elcolighting.com/s3fs-public/Elco-2-Canless-Koto-System-New-Spec-Sheets_02.pdf",
+   "aliases": [
+    "Elco"
+   ],
+   "prefixes": [
+    "EKCL10",
+    "EKCL21",
+    "EKCL28"
+   ],
+   "not": [
+    "multiples",
+    "3",
+    "4",
+    "6"
+   ],
+   "page": "https://elcolighting.com/systems/canless-koto-system/2-canless-koto",
+   "note": "2 in canless system: power packs, LED modules and trims",
+   "conf": "exact",
+   "checked": "2026-12-26",
    "kind": "pdf"
   }
  ]

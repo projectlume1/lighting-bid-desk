@@ -34,6 +34,11 @@ ok(/ATOM-FLAT__01__STATIC/.test(url('QTL', 'Micro 5 Atom-Flat (01) Static White'
 ok(/MUDIN-SW-HE/.test(url('QTL', 'QUOVA Performance Smooth Mud-In Knife Edge Cove')) && /MDIN-TW/.test(url('QTL', 'QUOVA Performance Smooth Mud-In Knife Edge Cove Tunable')), 'QUOVA static and tunable differ');
 const sheetFor = (...a) => { const e = look(...a); return !!e && (e.kind || C.kind(e.url)) == 'pdf'; };
 ok([['CB2', 'Tennant Polished Nickel Pendant Light 24'], ['Marine Breynaert', 'Gioiello Table Lamp'], ['Coronet', 'Full Round', 'FLRD-LENGTH-30'], ['Visplay', 'XERO'], ['Studio Henry Wilson', 'Pill'], ['Pinch', 'Soren Globe Light 950'], ['Tegan', 'Kore EX5 IP65 Cable Mount', 'EX5-K-C-P15'], ['Blue Green Works', 'Wood Sconce Full'], ['RBW', 'Mori Nut Pendant'], ['SIN', 'Shayd Warm Dim Pendant', 'SIN1440470'], ['Visual Comfort', 'Precision Short Monopoint Flush Mount'], ['Delta Light', 'OONO P', 'ONB-4-SP']].every(x => sheetFor(...x)), 'fixtures that only had a product page now open a sheet');
+ok(/4-oc1/.test(url('Oracle Lighting', 'OC1-LED', '4-OC1-LED-3000L')) && /2-oc1/.test(url('Oracle Lighting', 'OC1-LED', '2-OC1-LED-2000L')), 'Oracle OC1 by length');
+ok(/3833\.25/.test(url('Sonneman', '', '3833.25')) && /3832\.25/.test(url('Sonneman', '', 'SNN1992443')) && /3831\.25/.test(url('Sonneman', '', 'SNN1992447')), 'each Keel size opens its own sheet');
+ok(/cdn2.*BMPRLED\.SPEC/.test(url('Axis Lighting', '', 'BMPRLED-500-90-30-SO')) && /cdn2.*BMR\.LED/.test(url('Axis', '', 'BMRLED-500-90-30-FL')) && look('Axis', '', 'BMRLED-750-80-30-FL').conf == 'check', 'Axis Beam 3 opens the current maker sheets, and 80 CRI still asks');
+ok(/RGBW/.test(url('Axis Lighting', '', 'B2SQRLED-1200-90-CTRGBW30-SO-4-BLK')) && !/RGBW/.test(url('Axis Lighting', '', 'B2SQRLED-500-90-30-SO')), 'Beam 2 Square color version is separate');
+ok(/spec-CRD3\.pdf/.test(url('Coronet', 'CRD3 Direct', 'CRD3-LENGTH')) && /UPDN/.test(url('Coronet', 'CRD3 Indirect/Direct', 'CRD3 UPDN-LENGTH')), 'CRD3 direct and indirect stay apart');
 ok(!/hook\.[a-z0-9]+\.make\.com/.test(JSON.stringify(list)), 'the finder address is not in the list');
 
 ok(C.kind('https://x.com/a/Acolyte_InstallationGuide_AT4.pdf') == 'doc' && C.kind('https://x.com/Acolyte_InfoSheet_TM66.pdf') == 'doc', 'install and info sheets are not cut sheets');
