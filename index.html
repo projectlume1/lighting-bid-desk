@@ -143,7 +143,7 @@ textarea{width:100%;min-height:120px;padding:8px;font-size:14px;line-height:1.5;
 .areas button[aria-current=page]{background:var(--ink);color:var(--bg)}.areas button[aria-current=page] small{color:var(--bg);opacity:.75}
 .due{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr));gap:12px;margin-bottom:22px}
 .due>div{border:1px solid var(--rule);padding:10px 12px}.due>div.hot{background:var(--hi);color:var(--on-hi);border-color:var(--hi)}
-.due h3{font-size:14px;margin:0 0 6px}.due ul{margin:0;padding-left:18px;font-size:14px}
+.due>div.est{border-style:dashed}.due h3{font-size:14px;margin:0 0 6px}.due ul{margin:0;padding-left:18px;font-size:14px}
 .big{font-size:20px!important;min-height:56px!important;flex:1 1 20em}
 .hits td{cursor:default}.link{border:0;background:none;padding:0;min-height:0;text-decoration:underline;font:inherit;color:inherit;cursor:pointer}
 td select,td input.w{min-height:40px;font-size:15px;padding:6px 8px;text-align:left;width:auto}
@@ -162,7 +162,14 @@ summary{cursor:pointer;font-weight:500;font-size:18px;min-height:44px;display:fl
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:15px;display:none;z-index:10;max-width:90vw}
 #drop{position:fixed;inset:0;background:color-mix(in srgb,var(--hi) 82%,transparent);display:none;place-items:center;font-size:28px;font-weight:500;z-index:9;color:#111}
 #drop.on{display:grid}
-@media(max-width:760px){.tb{grid-template-columns:1fr}.sheet .hd{grid-template-columns:1fr 1fr}.sheet .hd div:first-child{grid-column:1/-1}.terms{grid-template-columns:1fr}.terms>div+div{border-left:0;border-top:1px solid var(--hair)}.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}.pipe button{border-bottom:1px solid var(--hair)}.pair{grid-template-columns:1fr}.dz{grid-template-columns:auto minmax(0,1fr)}.dz .btn{display:none}}
+.pm,.sg3{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:2px solid var(--rule);margin-bottom:20px;max-width:30em}.pm button,.sg3 button{border:0;min-height:48px;font-weight:500}.pm button+button,.sg3 button+button{border-left:1px solid var(--hair)}:is(.pm,.sg3) button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+html:has(.onsite){scroll-padding-top:120px}.site{max-width:40em}.sjob,.sq label{display:grid;gap:4px;font-size:15px;color:var(--mute)}.sjob select,.sq input{width:100%;min-height:52px;font-size:18px;color:var(--ink);padding:8px 12px}.sq{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+#siteOut{display:contents}.sj{margin-top:14px;position:sticky;top:0;z-index:5;padding:14px 16px;border:2px solid var(--rule);background:var(--bg)}.sj b{display:block;font-size:26px;line-height:1.15;font-weight:500}.sj span{font-size:17px}.sj.good{background:light-dark(#1d6b3a,#1d6b3a);color:#fff}.sj.look{background:var(--hi);color:var(--on-hi);border-color:#111}.sj.bad{background:#b3261e;color:#fff}
+.sr{list-style:none;margin:0;padding:0}.sr li{padding:12px 0 12px 26px;border-bottom:1px solid var(--hair);position:relative;font-size:16px}.sr li b{display:block;font-weight:700}.sr li::before{position:absolute;left:0;font-weight:700}.sr .good::before{content:'✓';color:var(--ok)}.sr .look::before{content:'!'}.sr .bad::before{content:'✗';color:var(--bad)}.sr .note::before{content:'i';color:var(--mute)}
+.sn{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--hair);border:1px solid var(--hair);margin:16px 0 0}.sn div{background:var(--bg);padding:10px 12px}.sn dt{font-size:14px;color:var(--mute)}.sn dd{margin:0;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}.sn small{color:var(--mute);font-size:13px;display:block}
+.sk>div{display:grid;grid-template-columns:minmax(0,1fr) 52px 72px 52px;align-items:center;border-bottom:1px solid var(--hair);padding:6px 0;font-size:17px}.sk small,.st5 small{display:block;color:var(--mute);font-size:13px}.sk button{min-height:52px;padding:0;font-size:26px;touch-action:manipulation}.sk input{min-height:52px;width:100%;text-align:center;font-size:20px;border-inline:0;font-variant-numeric:tabular-nums}
+.st5{list-style:none;margin:0;padding:0}.st5 li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}.st5 b{font-weight:500;font-variant-numeric:tabular-nums}.onsite main details,.onsite #note,.onsite #ltop{display:none!important}
+@media(max-width:760px){.onsite header .tb{display:none}.onsite .areas{margin-top:0;flex-wrap:nowrap;overflow-x:auto}.onsite .areas button{flex:none;min-height:44px;font-size:15px;padding:6px 12px}.onsite .areas small{display:none}.onsite header.band{padding-block:10px}.onsite .acts button{width:100%;min-height:52px}.tb{grid-template-columns:1fr}.sheet .hd{grid-template-columns:1fr 1fr}.sheet .hd div:first-child{grid-column:1/-1}.terms{grid-template-columns:1fr}.terms>div+div{border-left:0;border-top:1px solid var(--hair)}.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}.pipe button{border-bottom:1px solid var(--hair)}.pair{grid-template-columns:1fr}.dz{grid-template-columns:auto minmax(0,1fr)}.dz .btn{display:none}}
 @media(max-width:600px){.blk{grid-template-columns:1fr 1fr}.blk div:first-child{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--hair)}#proj{width:100%}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left;flex:none}.stack td.spec,.stack td.match{display:block;text-align:left;max-width:none}.stack td.spec::before,.stack td.match::before{display:block}.tabs{flex-wrap:nowrap;overflow-x:auto}.tabs button{padding:12px 12px;flex:none;white-space:nowrap}.pipe{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -230,6 +237,7 @@ summary{cursor:pointer;font-weight:500;font-size:18px;min-height:44px;display:fl
 <script src="lib/decode.js"></script>
 <script src="lib/cutsheets.js"></script>
 <script src="lib/scan.js"></script>
+<script src="lib/order.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -902,19 +910,19 @@ const srch=q=>'https://www.google.com/search?q='+encodeURIComponent(q);
 
 /* ---------- views ---------- */
 const TABS=[['types','1','Read and match'],['reqs','2','Price requests'],['bid','3','Bid package']];
-const AREAS=[['search','Search','Fixture archive and every schedule'],['bid','Bidding','Read, match, price, quote'],['source','Sourcing','Swaps and items to find'],['compare','Compare','Same type across projects'],['follow','Follow-up and clients','Bid status, chases, clients']];
+const AREAS=[['search','Search','Fixture archive and every schedule'],['bid','Bidding','Read, match, price, quote'],['source','Sourcing','Swaps and items to find'],['compare','Compare','Same type across projects'],['plan','Plan an order','Judge a job, estimate, order'],['follow','Follow-up and clients','Bid status, chases, clients']];
 const crm=n=>{st.crm=st.crm||{};return st.crm[n]=st.crm[n]||{}};
 const go=(a,t)=>{area=a;st.area=a;if(t){tab=t;st.tab=t}save();render()};
 function openSource(){let n=0;for(const x of S)for(const l of lines(x))if((l.a.state=='swap'||l.a.state=='source')&&st.k[l.k]?.ok!==true)n++;return n}
 function render(){
   const s=S[pi],L=s?lines(s):[];
-  const os=openSource(),fd=followDue().length;
-  $('areas').innerHTML=AREAS.map(a=>`<button type="button" data-area="${a[0]}" ${area==a[0]?'aria-current="page"':''}>${a[1]}${a[0]=='source'&&os?` <span class="n">${os}</span>`:''}${a[0]=='follow'&&fd?` <span class="n">${fd}</span>`:''}<small>${a[2]}</small></button>`).join('');
-  $('startbox').hidden=!(area=='search'||area=='bid');$('bidbox').hidden=area!='bid';$('stepsband').hidden=area!='bid';
+  const os=openSource(),fd=followDue().length,po=openOrders();
+  $('areas').innerHTML=AREAS.map(a=>`<button type="button" data-area="${a[0]}" ${area==a[0]?'aria-current="page"':''}>${a[1]}${a[0]=='source'&&os?` <span class="n">${os}</span>`:''}${a[0]=='follow'&&fd?` <span class="n">${fd}</span>`:''}${a[0]=='plan'&&po?` <span class="n">${po}</span>`:''}<small>${a[2]}</small></button>`).join('');
+  document.body.classList.toggle('onsite',area=='plan'&&pmode()=='site');$('startbox').hidden=!(area=='search'||area=='bid');$('bidbox').hidden=area!='bid';$('stepsband').hidden=area!='bid';
   if(area!='bid'){
     const open=S.filter(x=>!/won|lost|no bid/i.test(crm(x.project).status||'')).length;
     $('blk').innerHTML=`<div><span>Projects</span><b>${S.length}</b></div><div><span>Open bids</span><b>${open}</b></div><div><span>Follow-ups due</span><b>${fd}</b></div>`;
-    $('out').innerHTML=area=='search'?vSearch():area=='source'?vSourceAll():area=='compare'?vCompare():vFollow();paintSync();return}
+    $('out').innerHTML=area=='search'?vSearch():area=='source'?vSourceAll():area=='compare'?vCompare():area=='plan'?vPlanArea():vFollow();paintSync();return}
   if(tab=='archive'||tab=='source')tab='types';
   $('tabs').innerHTML=TABS.map(t=>`<button role="tab" data-tab="${t[0]}" type="button" aria-selected="${tab==t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('');
   $('proj').innerHTML=S.map((x,i)=>`<option value="${i}" ${i==pi?'selected':''}>${esc(x.project)}${x.uploaded?' (uploaded)':''}</option>`).join('');
@@ -1165,6 +1173,111 @@ function vSvc(){
 }
 
 /* ---------- actions ---------- */
+/* ---------- plan an order: quantities, price estimates, order-by dates, purchase order drafts (lib/order.js) ---------- */
+const OP=window.orderPlan,today=()=>new Date().toLocaleDateString('en-CA'),LEVEL={same:'Same part on an earlier job',family:'Same product family',category:'Same kind of fixture',allowance:'Rough allowance'};
+let QE={cat:'downlight',unit:'ea',qty:'',mfr:''},oOpen={};
+const plan=n=>{st.plan=st.plan||{};const p=st.plan[n]=st.plan[n]||{};p.x=p.x||{};p.m=p.m||{};return p};
+const setting=(p,k,d)=>p[k]===''||p[k]==null||!isFinite(+p[k])||+p[k]<0?d:+p[k];
+const planOpt=(s,p)=>({spare:setting(p,'spare',0),approval:setting(p,'approval',14),buffer:setting(p,'buffer',7),lead:setting(p,'lead',10),cont:setting(p,'cont',10),tax:setting(p,'tax',0),freight:setting(p,'freight',bidOpt(s).fr)});
+const catOf=l=>l.pick?.x?.f.cat||l.sp.category||'other';
+const asLine=(s,l)=>({project:s.project,tag:l.sp.tag,mfr:l.pick.mfr,family:l.pick.family,code:l.ocode,cat:catOf(l),unit:l.sp.unit,em:!!l.sp.flags.em,price:l.price});
+// prices the team has entered on every project; the made-up sample projects never feed a real one
+function priceHist(real){return S.filter(x=>x.uploaded||!real).flatMap(x=>lines(x).filter(l=>l.pick&&l.price>0).map(l=>asLine(x,l)))}
+function planRows(s,p,o,hist){return bidRows(lines(s),s).map(l=>{const u=p.x[l.sp.tag]||{},price=l.price>0?l.price:NaN,days=OP.leadDays(l.lead);
+  return {...l,price,on:!u.off,own:u.qty,oq:OP.orderQty(l.qty,o.spare,u.qty),est:isFinite(price)||!hist?null:OP.estimate(asLine(s,l),hist,st.allow),days:days??Math.round(o.lead*7),assumed:days==null}})}
+function planPacks(R,p,o){const by={};R.filter(r=>r.on).forEach(r=>(by[r.pick.mfr]=by[r.pick.mfr]||[]).push(r));
+  return Object.entries(by).map(([m,ls])=>{const d=p.m[m]||{},slow=ls.reduce((a,b)=>b.days>a.days?b:a);
+    return {m,ls,d,slow,...OP.schedule({need:d.need||p.site,buffer:o.buffer,approval:o.approval,lead:slow.days,...Object.fromEntries(['submitted','approved','ordered','eta','received'].map(k=>[k,d[k]]))},today())}}).sort((a,b)=>(a.release||'9').localeCompare(b.release||'9')||a.m.localeCompare(b.m))}
+// what still has to be settled before this maker can be ordered from
+function packHolds(P){const t=f=>P.ls.filter(f).map(l=>l.sp.tag).join(', '),out=[];
+  for(const [f,m] of [[l=>!l.oq,'No quantity'],[l=>!isFinite(l.price),'No quoted price'],[l=>l.assumed,'No lead time given'],[l=>/to confirm/i.test(l.ocode)||(l.sp.tbd||[]).length||readOrder(l).d.segs.some(g=>g.key=='open'),'Part number not complete'],[l=>(l.a.state=='swap'||l.a.state=='source')&&st.k[l.k]?.ok!==true,'Swap or source not confirmed'],[l=>l.pick.x?.f.sample,'Sample product, cannot be ordered'],[l=>l.pick.x?.f.status=='discontinued','Discontinued']]){const x=t(f);if(x)out.push(m+': '+x)}return out}
+// openOrders: makers on won jobs that need a step within a week
+function openOrders(){let n=0;for(const x of S){if(crm(x.project).status!='Won'||!st.plan?.[x.project])continue;const p=plan(x.project),o=planOpt(x,p);n+=planPacks(planRows(x,p,o),p,o).filter(k=>k.hot).length}return n}
+function poText(s,P){
+  const Q=P.ls.filter(l=>l.oq),firm=Q.filter(l=>isFinite(l.price)),sum=firm.reduce((a,l)=>a+r2(l.price*l.oq),0);
+  return `Subject: Purchase order ${P.d.po||'(number to be assigned)'}, ${s.project}\n\nDRAFT, not released\n\nVendor: ${P.m}\nProject: ${s.project}\nPurchase order: ${P.d.po||'to be assigned'}\nNeeded at site by: ${fmtD(P.due)||'to be confirmed'}\nShip to: to be confirmed\n\n`+
+  Q.map(l=>`Type ${l.sp.tag}: ${l.oq} ${l.sp.unit}, ${l.ocode}\n   ${l.pick.family}. ${isFinite(l.price)?`${money(l.price)} per ${l.sp.unit}, ${money(r2(l.price*l.oq))}`:'Price to be confirmed by quote'}. Lead time ${l.lead||'to be confirmed'}.`).join('\n')+
+  `\n\nTotal of quoted lines: ${money(sum)}${firm.length<Q.length?` (${Q.length-firm.length} line${Q.length-firm.length==1?'':'s'} not priced)`:''}. Freight and tax not included.\n\nPlease confirm pricing, part numbers and ship date before entering this order.\n\nThank you`;
+}
+function planCsv(s,R,K){const c=v=>{v=String(v??'').replace(/[\t\r\n]+/g,' ');return /^[=+@-]/.test(v)?"'"+v:v},n=v=>isFinite(v)&&v!=null?v:'';
+  return [['Type','Manufacturer','Catalog number','Needed','Order qty','Unit','Quoted cost','Estimate low','Estimate likely','Estimate high','Price from','Lead time','Submit by','Order by','Status'],...R.filter(r=>r.on).map(r=>{const k=K.find(x=>x.m==r.pick.mfr)||{};return [r.sp.tag,r.pick.mfr,r.ocode,r.qty||'',r.oq||'',r.sp.unit,n(r.price),n(r.est?.low),n(r.est?.likely),n(r.est?.high),isFinite(r.price)?'Quoted':r.est?LEVEL[r.est.level]:'None',r.lead||r.days/7+' wks assumed',k.submit||'',k.release||'',k.text||'']})].map(a=>a.map(c).join('\t')).join('\n')}
+const estHtml=(e,u)=>e?`<b>${money(e.likely)}</b><span class="unit">/${u}</span><div class="raw">${money(e.low)} to ${money(e.high)}</div><div class="raw">${LEVEL[e.level]}${e.from.length?': '+esc(e.from.join(', '))+(e.n>3?' and '+(e.n-3)+' more':''):''}</div>`:'<span class="raw">Nothing to compare with for this unit. A quote is needed.</span>';
+function vPlan(){
+  oOpen.allow=!!$('allowBox')?.open;
+  const s=S[pi];if(!s)return '<div class="empty">Add a lighting schedule under Bidding, then plan its order here.</div>';
+  const p=plan(s.project),o=planOpt(s,p),hist=priceHist(!!s.uploaded),R=planRows(s,p,o,hist),K=planPacks(R,p,o),B=OP.budget(R.map(r=>({on:r.on,qty:r.oq,price:r.price,est:r.est})),o),won=crm(s.project).status=='Won';
+  const num=(k,l,w)=>`<label>${l}<input data-plan="${k}" inputmode="decimal" value="${esc(p[k]??'')}" placeholder="${o[k]}" style="width:${w||6}em"></label>`;
+  const rng=t=>B.ne?`${money(t.low)} to ${money(t.high)}`:'All lines quoted';
+  const dt=(P,k,l)=>`<label>${l}<input type="date" data-pm="${esc(P.m)}" data-f="${k}" value="${esc(P.d[k]||'')}"></label>`;
+  const qe=(H=>{const E=F=>OP.estimate({...QE,family:'',code:''},F,st.allow),m=QE.mfr&&E(H.filter(x=>norm(x.mfr).includes(norm(QE.mfr))));return m&&m.level!='allowance'?m:E(H)})(priceHist(true)),AK=Object.keys(OP.ALLOW),cats=[...new Set(AK.map(k=>k.split('|')[0]))].filter(c=>c!='emergency').sort();
+  return `<div class="lede"><div><h2>Plan an order</h2><p>What to buy, what it should cost, and the last day to order it. Quoted costs come from the bid package; lines without a quote get an estimated range. Nothing is ordered or sent from here.</p></div>
+  <select id="planP" aria-label="Project to plan">${S.map((x,i)=>`<option value="${i}" ${i==pi?'selected':''}>${esc(x.project)}${crm(x.project).status=='Won'?' (won)':''}</option>`).join('')}</select></div>
+  ${won?'':`<p class="cf">This bid is ${esc((crm(s.project).status||'Bidding').toLowerCase())}, not won. Use this for planning only.</p>`}
+  <div class="pd"><label>Needed on site<input type="date" data-plan="site" value="${esc(p.site||'')}"></label>${num('buffer','Days early')}${num('approval','Days for approval')}${num('lead','Weeks if no lead time')}${num('spare','Spares %')}${num('cont','Contingency %')}${num('tax','Tax %')}${num('freight','Freight $',8)}</div>
+  <div class="due" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr))"><div><h3>Expected cost</h3><b style="font-size:24px;font-weight:500">${money(B.total.likely)}</b><div class="raw">${rng(B.total)}</div></div>
+  <div><h3>Quoted</h3><b style="font-size:24px;font-weight:500">${money(B.quoted)}</b><div class="raw">${B.nq} line${B.nq==1?'':'s'}</div></div>
+  <div class="${B.ne?'est':''}"><h3>Estimated</h3><b style="font-size:24px;font-weight:500">${money(B.likely)}</b><div class="raw">${B.ne} line${B.ne==1?'':'s'}, before ${o.cont}% contingency (${money(B.conting)})</div></div>
+  <div><h3>Freight and tax</h3><b style="font-size:24px;font-weight:500">${money(B.freight+B.taxAmt)}</b><div class="raw">${B.none?`<span class="over">${B.none} line${B.none==1?' has':'s have'} no quantity or price and ${B.none==1?'is':'are'} not in the total</span>`:'Contingency applies to estimates only'}</div></div></div>
+  <h2 class="sec">Orders by manufacturer</h2><p class="raw">Soonest order date first. Each order uses the longest lead time on it. Weekend deadlines move to Friday; holidays are not counted.</p>
+  <div class="reqs">${K.map(P=>{const H=packHolds(P);return `<section class="req"><header><h2>${esc(P.m)}</h2><span class="st ${P.hot?'swap':/received|ordered|ok/.test(P.state)?'archive':''}">${esc(P.text)}</span></header>
+  ${P.release?`<div class="flds" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><dt>Submittals out by</dt><dd>${esc(fmtD(P.submit))}</dd></div><div><dt>Order by</dt><dd>${esc(fmtD(P.release))}</dd></div><div><dt>${P.d.ordered?'Arrives':'Arrives if started today'}</dt><dd>${esc(fmtD(P.arrive))}</dd></div></div>`:''}
+  <p class="raw">Types ${esc(P.ls.map(l=>l.sp.tag).join(', '))}. Longest lead: ${esc(P.slow.sp.tag)}, ${P.slow.assumed?o.lead+' weeks assumed':esc(P.slow.lead)}.</p>
+  ${H.length?`<div class="audit look"><b>Settle before ordering</b><ul>${H.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+  <div class="pd" style="margin-top:12px">${dt(P,'submitted','Submittals sent')}${dt(P,'approved','Approved')}${dt(P,'ordered','Ordered')}${dt(P,'eta','Confirmed arrival')}${dt(P,'received','Received')}${dt(P,'need','Own on-site date')}<label>PO number<input data-pm="${esc(P.m)}" data-f="po" value="${esc(P.d.po||'')}" style="width:9em"></label></div>
+  <button type="button" data-po="${esc(P.m)}">Copy purchase order draft</button></section>`}).join('')||'<div class="empty">Nothing is in this order yet.</div>'}</div>
+  <h2 class="sec">Lines and prices</h2><div class="scroll"><table class="stack"><thead><tr><th>Order</th><th>Type</th><th>Product</th><th class="num">Needed</th><th class="num">Order qty</th><th class="num">Quoted cost</th><th>Estimate</th><th>Lead time</th><th class="num">Line cost</th></tr></thead><tbody>${R.map(r=>{const c=isFinite(r.price)?r.price:r.est?.likely,T=esc(r.sp.tag);return `<tr><td data-l="Order"><label class="chk"><input type="checkbox" data-px="${T}" data-f="off" ${r.on?'checked':''} aria-label="Order type ${T}" style="width:22px;height:22px"></label></td><td class="tag" data-l="Type">${T}</td><td data-l="Product"><div>${esc(r.pick.mfr)} ${esc(r.pick.family)}<div class="raw"><code>${esc(r.ocode)}</code></div></div></td><td class="num" data-l="Needed"><div><input inputmode="decimal" data-qty="${esc(r.k)}" value="${r.qty||''}" aria-label="Quantity needed for ${T}"><span class="unit">${r.sp.unit}</span></div></td><td class="num" data-l="Order qty"><input inputmode="decimal" data-px="${T}" data-f="qty" value="${esc(r.own??'')}" placeholder="${r.oq||''}" aria-label="Order quantity for ${T}"></td><td class="num" data-l="Quoted cost"><input inputmode="decimal" data-price="${esc(r.k)}" value="${isFinite(r.price)?r.price:''}" aria-label="Quoted unit cost for ${T}"></td><td data-l="Estimate"><div>${isFinite(r.price)?'<span class="raw">Quoted</span>':estHtml(r.est,r.sp.unit)}</div></td><td data-l="Lead time"><div><input class="lead" data-lead="${esc(r.k)}" value="${esc(r.lead)}" placeholder="${o.lead} wks?" aria-label="Lead time for ${T}"></div></td><td class="num" data-l="Line cost">${r.on&&r.oq&&c?(isFinite(r.price)?'':'about ')+money(c*r.oq):'—'}</td></tr>`}).join('')}</tbody></table></div>
+  <div class="acts"><button type="button" class="solid" id="planX">Copy plan for Excel</button></div>
+  <h2 class="sec">Quick price estimate</h2><p class="raw">For a fixture that is not on a schedule. Compares with prices entered on your uploaded projects first, then the allowances below.</p>
+  <div class="pd"><label>Kind of fixture<select data-qe="cat">${cats.map(c=>`<option ${QE.cat==c?'selected':''}>${c}</option>`).join('')}</select></label><label>Sold by<select data-qe="unit"><option value="ea" ${QE.unit=='ea'?'selected':''}>each</option><option value="ft" ${QE.unit=='ft'?'selected':''}>foot</option></select></label><label>Quantity<input data-qe="qty" inputmode="decimal" value="${esc(QE.qty)}" placeholder="1" style="width:6em"></label><label>Manufacturer (optional)<input data-qe="mfr" value="${esc(QE.mfr)}"></label><div id="qeOut">${estHtml(qe,QE.unit)}${qe&&+QE.qty>1?`<div><b>${esc(QE.qty)} ${QE.unit}: about ${money(qe.likely*QE.qty)}</b> <span class="raw">(${money(qe.low*QE.qty)} to ${money(qe.high*QE.qty)})</span></div>`:''}</div></div>
+  <details id="allowBox" ${oOpen.allow?'open':''}><summary>Price allowances</summary><p class="raw">Cost per unit, used only when none of your own prices compare. The starting figures are rough placeholders, not manufacturer prices. Replace them with your own. Clear a box to go back to the starting figure.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Kind</th><th>Sold by</th><th class="num">Low</th><th class="num">High</th></tr></thead><tbody>${AK.map(k=>{const a=(st.allow||{})[k],[c,u]=k.split('|');return `<tr><td data-l="Kind">${c=='emergency'?'emergency battery, added':c}</td><td data-l="Sold by">${u=='ft'?'foot':'each'}</td>${[0,1].map(i=>`<td class="num" data-l="${i?'High':'Low'}"><input inputmode="decimal" data-allow="${k}" data-i="${i}" value="${a&&a[i]!=OP.ALLOW[k][i]?a[i]:''}" placeholder="${OP.ALLOW[k][i]}" aria-label="${i?'High':'Low'} allowance, ${c} per ${u}"></td>`).join('')}</tr>`}).join('')}</tbody></table></div></details>
+  <p class="note">Order dates, spares and allowances are kept in this browser only. They do not sync to the team register yet.</p>`;
+}
+/* ---------- on-site job check: a phone view for judging a job while standing in it ---------- */
+const KINDS=[['downlight','ea','Downlight'],['troffer','ea','Troffer or flat panel'],['linear','ft','Linear or slot'],['tape','ft','Tape or cove'],['pendant','ea','Pendant'],['sconce','ea','Sconce'],['track','ea','Track head'],['strip','ea','Strip or wrap'],['highbay','ea','High bay'],['exit','ea','Exit sign'],['wallpack','ea','Wall pack'],['area','ea','Pole or area light'],['bollard','ea','Bollard'],['other','ea','Something else']];
+const GRADES=[['basic','Basic'],['standard','Standard'],['high','High end']];
+const walks=()=>st.walks=st.walks||[];
+const walkOf=()=>walks().find(w=>w.id==st.walk)||null;
+function newWalk(){const w={id:'w'+Date.now().toString(36),name:'',n:{},grade:'standard',mk:st.walkMk??'',budget:'',need:'',notes:'',at:today()};walks().unshift(w);st.walk=w.id;save();return w}
+// one shape for both a walk-through and a schedule: cost range, time and how firm the numbers are
+function siteFacts(){
+  const w=walkOf();
+  if(w){const H=priceHist(true),rows=KINDS.filter(k=>+w.n[k[0]]>0).map(k=>({label:k[2],unit:k[1],on:true,qty:+w.n[k[0]],price:NaN,est:OP.grade(OP.estimate({cat:k[0],unit:k[1]},H,st.allow),w.grade)})),B=OP.budget(rows,{cont:10}),mk=setting(w,'mk',0);
+    const T=w.need?OP.schedule({need:w.need,buffer:7,approval:14,lead:70},today()):null;
+    return {w,rows,B,mk,fixed:0,budget:+w.budget||0,slack:T?OP.diff(w.need,T.arrive):null,order:T?.release||'',tnote:'Assumes 10 weeks lead time and 2 weeks for approval'}}
+  const s=S[pi];if(!s)return null;
+  const p=plan(s.project),o=planOpt(s,p),R=planRows(s,p,o,priceHist(!!s.uploaded)),K=planPacks(R,p,o).filter(k=>k.arrive),mk=bidOpt(s).mk,L=lines(s);
+  const sl=K.map(k=>({k,d:OP.diff(k.d.need||p.site,k.arrive)})).sort((a,b)=>a.d-b.d)[0],out=L.filter(l=>!l.pick&&!l.sp.flags.byOwner&&!l.sp.flags.omit).length;
+  return {s,p,rows:R.filter(r=>r.on).map(r=>({label:r.sp.tag+' '+r.pick.family,unit:r.sp.unit,on:true,qty:r.oq,price:r.price,est:r.est})),out,B:OP.budget(R.map(r=>({on:r.on,qty:r.oq,price:r.price,est:r.est})),o),mk,budget:+p.budget||0,slack:sl?sl.d:null,order:K.map(k=>k.d.ordered?'':k.release).filter(Boolean).sort()[0]||'',tnote:sl?'Slowest: '+sl.k.m:''};
+}
+function siteJudge(F){const m=1+F.mk/100,f=F.B.freight||0,x=v=>r2((v-f)*m+f),sell={low:x(F.B.total.low),likely:x(F.B.total.likely),high:x(F.B.total.high)};return {sell,...OP.judge({sell,budget:F.budget,slack:F.slack,none:F.B.none+(F.out||0),any:F.B.nq+F.B.ne,quoted:F.B.quoted,est:F.B.likely})}}
+const plainNum=v=>String(v).replace(/[$,%\s]/g,'');
+const spread=(a,b)=>a==b?'All quoted':`${usd(a)} to ${usd(b)}`;
+const usd=n=>isFinite(n)?'$'+Math.round(n).toLocaleString('en-US'):'';
+function vSiteAnswer(){
+  const F=siteFacts();if(!F)return '';const J=siteJudge(F),T=F.B.total;
+  if(!F.B.nq&&!F.B.ne)return `<div class="sj none"><b>${F.w?'Tap in what you see':'No fixtures to price yet'}</b><span>${F.w?'The price and the verdict show up here.':'Add quantities to this schedule in the estimator view.'}</span></div>`;
+  return `<div class="sj ${J.level}"><b>${esc(J.title)}</b><span>Price to client about <strong>${usd(J.sell.likely)}</strong></span></div>
+  <ul class="sr">${J.reasons.map(r=>`<li class="${r[0]}"><b>${esc(r[1])}</b><span>${esc(r[2])}</span></li>`).join('')}</ul>
+  <dl class="sn"><div><dt>Our cost</dt><dd>${usd(T.likely)}</dd><small>${spread(T.low,T.high)}</small></div><div><dt>Price to client</dt><dd>${usd(J.sell.likely)}</dd><small>${spread(J.sell.low,J.sell.high)}</small></div><div><dt>Margin</dt><dd>${usd(J.sell.likely-T.likely)}</dd><small>${F.mk?F.mk+'% markup':'No markup set'}</small></div><div><dt>Order by</dt><dd>${F.order?esc(fmtD(F.order).replace(/, \d+$/,'')):'—'}</dd><small>${esc(F.order?F.tnote:'Set the on-site date')}</small></div></dl>`;
+}
+function siteText(){const F=siteFacts(),J=siteJudge(F),T=F.B.total,w=F.w;
+  return `${w?w.name||'Site walk '+fmtD(w.at):F.s.project}: on-site check, ${fmtD(today())}\nInternal, not a quote. Fixtures only, no installation labor.\n\n${J.title}\n${J.reasons.map(r=>'- '+r[1]+': '+r[2]).join('\n')}\n\nOur cost: about ${usd(T.likely)} (${usd(T.low)} to ${usd(T.high)})\nPrice to client: about ${usd(J.sell.likely)} (${usd(J.sell.low)} to ${usd(J.sell.high)}), ${F.mk}% markup${F.budget?'\nClient budget: '+usd(F.budget):''}${w?.need||F.p?.site?'\nNeeded on site: '+fmtD(w?w.need:F.p.site):''}\n\n${F.rows.map(r=>`${r.qty||'?'} ${r.unit} ${r.label}`).join('\n')}${w?`\n\nGrade: ${GRADES.find(g=>g[0]==w.grade)[1]}`+(w.notes?'\nNotes: '+w.notes:''):''}`}
+function vSite(){
+  const w=walkOf(),F=siteFacts(),s=S[pi],top=w||!F?[]:F.rows.map(r=>({...r,c:(isFinite(r.price)?r.price:r.est?.likely||0)*r.qty})).sort((a,b)=>b.c-a.c).slice(0,5),src=w||F?.p||{};
+  const f=(k,l,v,t)=>`<label>${l}<input data-site="${k}" ${t||'inputmode="decimal"'} value="${esc(v??'')}"></label>`;
+  return `<div class="site"><label class="sjob">Job<select id="siteJob"><option value="new">+ New walk-through</option>${walks().length?`<optgroup label="Walk-throughs">${walks().map(x=>`<option value="${x.id}" ${w==x?'selected':''}>${esc(x.name||'Walk-through '+fmtD(x.at))}</option>`).join('')}</optgroup>`:''}<optgroup label="Schedules">${S.map((x,i)=>`<option value="${i}" ${!w&&i==pi?'selected':''}>${esc(x.project)}</option>`).join('')}</optgroup></select></label>
+  <div id="siteOut" aria-live="polite">${vSiteAnswer()}</div>
+  <div class="sq">${w?f('name','Job name',w.name,'autocomplete="off"'):''}${f('budget','Client\u2019s fixture budget $',src.budget)}${f('need','Needed on site',w?w.need:src.site,'type="date"')}${f('mk','Markup %',w?w.mk:s?bidOpt(s).mk||'':'')}</div>
+  ${w?`<h3>Fixture grade</h3><div class="sg3" role="group" aria-label="Fixture grade">${GRADES.map(g=>`<button type="button" data-grade="${g[0]}" aria-pressed="${w.grade==g[0]}">${g[1]}</button>`).join('')}</div>
+  <h3>What you see</h3><div class="sk">${KINDS.map(k=>{const step=k[1]=='ft'?10:1;return `<div><span>${k[2]}<small>${k[1]=='ft'?'feet':'each'}</small></span><button type="button" data-step="${-step}" data-kind="${k[0]}" aria-label="${step} fewer, ${k[2]}">−</button><input inputmode="numeric" data-count="${k[0]}" value="${w.n[k[0]]||''}" placeholder="0" aria-label="${k[2]}, ${k[1]=='ft'?'feet':'count'}"><button type="button" data-step="${step}" data-kind="${k[0]}" aria-label="${step} more, ${k[2]}">+</button></div>`}).join('')}</div>
+  <h3>Notes</h3><textarea data-site="notes" aria-label="Notes" placeholder="Ceiling height, access, what is staying">${esc(w.notes)}</textarea>`:top.length?`<h3>Where the money goes</h3><ul class="st5">${top.map(r=>`<li><span>${esc(r.label)}<small>${r.qty||'no quantity'} ${r.unit}${isFinite(r.price)?', quoted':', estimated'}</small></span><b>${r.c?usd(r.c):'—'}</b></li>`).join('')}</ul>`:''}
+  <div class="acts"><button type="button" class="solid" id="siteShare">Send to the estimator</button>${w?'<button type="button" id="siteDel">Delete this walk-through</button>':'<button type="button" data-pmode="full">Open in estimator view</button>'}</div>
+  <p class="note">Fixtures only, no installation labor. Prices without a quote are rough ranges. Walk-throughs stay on this device until you send them.</p></div>`;
+}
+function siteTouch(){save();const el=$('siteOut');if(el)el.innerHTML=vSiteAnswer()}
+const pmode=()=>st.pmode||(matchMedia('(max-width:760px)').matches?'site':'full');
+const vPlanArea=()=>`<div class="pm" role="group" aria-label="View"><button type="button" data-pmode="site" aria-pressed="${pmode()=='site'}">On-site check</button><button type="button" data-pmode="full" aria-pressed="${pmode()=='full'}">Estimator</button></div>${pmode()=='site'?vSite():vPlan()}`;
 function bidCopy(asText){
   const s=S[pi],B=bidRows(lines(s),s),T=bidTot(B,s),terms=st.terms??TERMS;
   if(!asText){const r=[['Type','Description','Manufacturer','Catalog number','Qty','Unit',...(T.lot?[]:['Unit price','Extended']),'Lead time','Basis'],...B.map(b=>[b.sp.tag,b.pick.family,b.pick.mfr,b.ocode,b.qty,b.sp.unit,...(T.lot?[]:[isFinite(b.sell)?b.sell:'',isFinite(b.ext)?b.ext:'']),b.lead,b.basis]),...(T.fr&&!T.lot?[['','Freight','','','','','',T.fr]]:[]),T.lot?['','','','','','Lot price',T.grand]:['','','','','','','Total',T.grand]];
@@ -1274,6 +1387,19 @@ $('out').addEventListener('change',e=>{const t=e.target,d=t.dataset;
   else if(t.id=='pdA'||t.id=='pdB'){const s=S[pi];s[t.id=='pdA'?'architect':'bid']=t.value;saveUp();touch(s.project);render()}
   else if(t.id=='mk'||t.id=='fr'){const s=S[pi];(st.bid=st.bid||{})[s.project]={...(st.bid[s.project]||{}),[t.id]:t.value};touch(s.project);render()}
   else if(t.id=='lot'){const s=S[pi];(st.bid=st.bid||{})[s.project]={...(st.bid[s.project]||{}),lot:t.checked};touch(s.project);render()}
+  else if(t.id=='siteJob'){if(t.value=='new')newWalk();else if(/^w/.test(t.value))st.walk=t.value;else{st.walk='';pi=+t.value;st.pi=pi}save();render()}
+  else if(d.site){const w=walkOf(),v=/budget|mk/.test(d.site)?plainNum(t.value):t.value.trim(),s=S[pi];if(v!=t.value)t.value=v;
+    if(w){w[d.site]=v;if(d.site=='mk')st.walkMk=v}
+    else if(d.site=='mk'){(st.bid=st.bid||{})[s.project]={...(st.bid[s.project]||{}),mk:v};touch(s.project)}
+    else plan(s.project)[d.site=='need'?'site':d.site]=v;
+    if(d.site=='name'){const o=$('siteJob').selectedOptions[0];if(o)o.textContent=v||'Walk-through '+fmtD(w.at)}siteTouch()}
+  else if(d.count){const w=walkOf(),n=Math.max(0,Math.round(+t.value.replace(/,/g,'')||0));w.n[d.count]=n;t.value=n||'';siteTouch()}
+  else if(t.id=='planP'){pi=+t.value;st.pi=pi;save();render()}
+  else if(d.plan){plan(S[pi].project)[d.plan]=d.plan=='site'?t.value:plainNum(t.value);save();render()}
+  else if(d.pm!=null){const p=plan(S[pi].project);(p.m[d.pm]=p.m[d.pm]||{})[d.f]=t.value.trim();save();render()}
+  else if(d.px!=null){const p=plan(S[pi].project);(p.x[d.px]=p.x[d.px]||{})[d.f]=d.f=='off'?!t.checked:t.value.trim();save();render()}
+  else if(d.qe){QE[d.qe]=t.value.trim();render()}
+  else if(d.allow){const b=OP.ALLOW[d.allow],a=((st.allow=st.allow||{})[d.allow]||b).slice(),v=t.value.trim();a[d.i]=v===''?b[d.i]:+v;if(!(a[0]>0&&a[1]>=a[0]))toast('Low must be above zero and no more than high');else{st.allow[d.allow]=a;save()}render()}
   else if(t.id=='srcP'){st.srcP=t.value;save();render()}
   else if(t.id=='srcOpen'){st.srcOpen=t.checked;save();render()}
   else if(d.crm){const c=crm(d.crm);c[d.f]=t.type=='checkbox'?(t.checked?'show':'hide'):t.value;if(d.f=='qurl'&&t.value&&!/^https:\/\//i.test(t.value))toast('Clients only see links that start with https://');if(d.f=='status'&&/submitted/i.test(t.value)&&!c.subm)c.subm=new Date().toLocaleDateString('en-CA');touch(d.crm);render()}
@@ -1298,6 +1424,12 @@ $('out').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.openp!=null){pi=+d.openp;st.pi=pi;go('bid','types')}
   if(d.open){const [i,tag]=d.open.split('|');pi=+i;st.pi=pi;$('q').value=tag;go('bid','types')}
   if(d.chase){const s=S.find(x=>x.project==d.p);copy(chaseText(s,d.chase),'Chase email copied')}
+  if(d.pmode){st.pmode=d.pmode;save();render();scrollTo(0,0)}
+  if(d.step){const w=walkOf(),n=Math.max(0,(+w.n[d.kind]||0)+ +d.step);w.n[d.kind]=n;t.parentElement.querySelector('input').value=n||'';siteTouch()}
+  if(d.grade){walkOf().grade=d.grade;t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b==t));siteTouch()}
+  if(t.id=='siteDel'){const w=walkOf();if(confirm('Delete this walk-through? It cannot be undone.')){st.walks=walks().filter(x=>x!=w);st.walk=st.walks[0]?.id||'';save();render()}}
+  if(t.id=='siteShare'){const x=siteText();if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:'On-site job check',text:x}).catch(z=>{if(z.name!='AbortError')copy(x,'Job check copied. Paste it into a message.')});else copy(x,'Job check copied. Paste it into a message.')}
+  if(d.po!=null||t.id=='planX'){const s=S[pi],p=plan(s.project),o=planOpt(s,p),R=planRows(s,p,o,priceHist(!!s.uploaded)),K=planPacks(R,p,o);if(d.po!=null)copy(poText(s,K.find(k=>k.m==d.po)),'Purchase order draft copied');else copy(planCsv(s,R,K),'Order plan copied. Paste into Excel.')}
   if(t.id=='sgo')sync('pull');
   if(t.id=='cpRe')portalLoad();
   if(d.mkcode)mkCode(d.mkcode);
@@ -1433,6 +1565,7 @@ function boot2(){
   $('svc').innerHTML=vSvc();$('ver').textContent=LIB.length?`${arch.n??LIB.length} catalog products in the archive${arch.updated?', updated '+fmtD(arch.updated):''}`:'';
   pi=Math.min(st.pi||0,Math.max(0,S.length-1));tab=TABS.some(t=>t[0]==st.tab)?st.tab:'types';
   area=AREAS.some(a=>a[0]==st.area)?st.area:st.tab=='source'?'source':st.tab=='archive'?'search':'search';
+  if(location.hash=='#site'){area='plan';st.pmode='site';if(!walkOf()&&!walks().length)newWalk()}
   render();
   if(REG&&KEY)sync('pull');
 }

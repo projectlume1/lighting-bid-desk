@@ -28,6 +28,15 @@ Clients can also send a new project or an access request (`client_intake`); it l
 - The key is a script property typed into the app once per browser; it is never in this repository.
 - A row is only overwritten when the incoming `updated_at` is newer, so edits made in the sheet (for example by an automation that drafts chase emails) are kept.
 
+## Plan an order
+`lib/order.js` holds the arithmetic; `vPlan` in `index.html` draws it. State is in the browser under `plan` (per project) and `allow`; it is not synced to the Register.
+
+- **Price estimate**, for lines with no quoted cost, closest comparison first: same maker and part number on another project, same maker and family, three or more fixtures of the same category, then an allowance. Each and per-foot prices are never compared, nor emergency with standard. Sample projects never feed an uploaded one.
+- **Allowances** are rough starting ranges in `ALLOW`, not catalog or quoted prices, and can be replaced on the page.
+- **On-site check** (`vSite`): `OP.judge` weighs price against the client's budget, arrival against the on-site date, and lines missing from the price; the worst one decides. Without a budget and a date it never says yes. Walk-throughs are kept under `walks` in the browser and assume 10 weeks lead time, 2 weeks approval and 10% contingency. Fixtures only, no labor.
+- Estimates never go into a bid, a quotation or a purchase order draft. Contingency applies to estimates only, tax to goods only.
+- **Dates** count back from the on-site date: days early, the longest lead time on the order (the long end of a range), then approval days. Weekend deadlines move to Friday; holidays are not counted.
+
 ## Cut sheet finder and part register (optional)
 A Make workflow behind a webhook. Its address is typed once per browser (Follow-up and clients > Make address) and is never in this repository. Requests are form posts:
 
