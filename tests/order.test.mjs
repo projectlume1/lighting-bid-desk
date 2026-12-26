@@ -7,14 +7,15 @@ const eq = (m, got, want) => { const p = JSON.stringify(got) === JSON.stringify(
 const h = (o) => ({ project: 'P', tag: 'A', mfr: 'Halden', family: 'Four', code: 'HD4-100', cat: 'downlight', unit: 'ea', price: 100, ...o });
 const q = { mfr: 'Halden', family: 'Four', code: 'HD4-100', cat: 'downlight', unit: 'ea' };
 eq('same part number wins', O.estimate(q, [h(), h({ code: 'HD4-999', price: 500 })]).level, 'same');
-eq('then the same family', O.estimate({ ...q, code: 'HD4-7' }, [h()]), { level: 'family', low: 80, likely: 100, high: 120, n: 1, from: ['P A'] });
+eq('then the same family', O.estimate({ ...q, code: 'HD4-7' }, [h()]), { level: 'family', low: 80, likely: 100, high: 120, n: 1, from: ['P A'], base: [100, 100], adds: [] });
 eq('range covers every price seen', (e => [e.low, e.likely, e.high])(O.estimate({ ...q, code: 'x' }, [h({ price: 50 }), h(), h({ price: 300 })])), [50, 100, 300]);
 eq('two others in a category are not enough', O.estimate({ ...q, mfr: 'Z' }, [h(), h()]).level, 'allowance');
 eq('three are', O.estimate({ ...q, mfr: 'Z' }, [h(), h(), h()]).level, 'category');
-eq('per foot is never compared with each', O.estimate({ ...q, unit: 'ft' }, [h(), h(), h()]), null);
-eq('emergency is not priced from standard', O.estimate({ ...q, code: 'x', em: true }, [h()]).level, 'allowance');
-eq('emergency allowance is added', O.estimate({ cat: 'troffer', unit: 'ea', em: true }, []).low, O.ALLOW['troffer|ea'][0] + O.ALLOW['emergency|ea'][0]);
-eq('exit signs take no emergency adder', O.estimate({ cat: 'exit', unit: 'ea', em: true }, []).low, O.ALLOW['exit|ea'][0]);
+eq('per foot is never compared with each', O.estimate({ ...q, unit: 'ft' }, [h(), h(), h()]).level, 'allowance');
+eq('an option raises an earlier price that lacked it', (e => [e.level, e.likely, e.adds.map(a => a.k)])(O.estimate({ ...q, code: 'x', mods: ['em'] }, [h()])), ['family', 260, ['em']]);
+eq('and not one that had it', (e => [e.likely, e.adds])(O.estimate({ ...q, code: 'x', mods: ['em'] }, [h({ mods: ['em'] })])), [100, []]);
+eq('a dearer version never prices a plain one', O.estimate({ ...q, code: 'x' }, [h({ mods: ['em'] })]).level, 'allowance');
+eq('percent first, then dollars', (e => [e.low, e.high])(O.estimate({ cat: 'troffer', unit: 'ea', mods: ['cri90', 'em'] }, [])), [90 * 1.03 + 120, 220 * 1.1 + 200]);
 eq('own allowance replaces the starting one', O.estimate({ cat: 'troffer', unit: 'ea' }, [], { 'troffer|ea': [10, 20] }).likely, 15);
 eq('a code still to confirm matches nothing', O.estimate({ ...q, family: 'x', code: 'Catalog number to confirm' }, [h({ code: 'Catalog number to confirm' })]).level, 'allowance');
 
