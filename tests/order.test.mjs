@@ -40,6 +40,16 @@ const B = O.budget([{ on: true, qty: 10, price: 100 }, { on: true, qty: 2, price
 eq('quoted and estimated kept apart', [B.quoted, B.likely, B.nq, B.ne, B.none], [1000, 200, 1, 1, 1]);
 eq('contingency only on estimates, freight untaxed', B.total, { low: 1205.5, likely: 1321, high: 1436.5 });
 
+const J = o => O.judge({ sell: { low: 80, likely: 100, high: 120 }, budget: 150, slack: 30, none: 0, any: 1, quoted: 100, est: 0, ...o });
+eq('fits and in time', [J().level, J().title], ['good', 'Looks good']);
+eq('rough numbers are said in the headline', J({ quoted: 0, est: 100 }).title, 'Looks good, on rough numbers');
+eq('over budget', [J({ budget: 90 }).level, J({ budget: 90 }).reasons[0][1]], ['bad', 'Over budget by about $10']);
+eq('high end over budget', J({ budget: 110 }).title, 'Look closer');
+eq('late beats a good price', J({ slack: -3 }).title, 'Not as it stands');
+eq('never a yes without budget or date', [J({ budget: 0 }).title, J({ slack: null }).title], ['Need a bit more', 'Need a bit more']);
+eq('never a clean yes with lines missing', J({ none: 2 }).level, 'look');
+eq('grades split the range', ['basic', 'standard', 'high'].map(g => (e => [e.low, e.likely, e.high])(O.grade({ low: 100, likely: 200, high: 300 }, g))), [[100, 150, 200], [150, 200, 250], [200, 250, 300]]);
+
 const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), i = page.indexOf('function poText('), j = page.indexOf('\nfunction ', i + 5), po = page.slice(i, j);
 eq('purchase order text found', i > 0 && j > i, true);
 eq('no estimate, markup or sell price in a purchase order', /\best\b|\.sell|\.ext\b|\.mk\b|margin/.test(po), false);

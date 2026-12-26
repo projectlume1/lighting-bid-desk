@@ -15,7 +15,7 @@ The bid desk is published encrypted behind a team password; the client portal is
 | **Bidding** | For one project: read and match each fixture type, draft one price request per manufacturer, then price it out and build the quote. |
 | **Sourcing** | Every fixture type the archive does not cover, across all projects: take the recommended swap, source the product as specified, or leave it out. |
 | **Compare** | Every uploaded schedule side by side, type mark by type mark. Products the client specifies again and again (their standard package) are listed with how many projects use them, and cells that differ from the usual product for that type are highlighted. Each type in Bidding also says whether it matches the usual product on the client's other projects. Copy the comparison as CSV. |
-| **Plan an order** | For one project: order quantities with spares, an estimated price range for every line without a quote, the last day to send submittals and to order from each manufacturer, and a purchase order draft to copy. Nothing is ordered or sent. |
+| **Plan an order** | *On-site check*, for a phone: tap in what you see, or open a schedule, and get the cost, the price to the client and a plain verdict on budget and timing. Add `#site` to the address to open straight to it. *Estimator*, for one project: order quantities with spares, an estimated price range for every line without a quote, the last day to send submittals and to order from each manufacturer, and a purchase order draft to copy. Nothing is ordered or sent. |
 | **Follow-up and clients** | Bid status, next follow-up dates, manufacturer quotes to chase, and a client roll-up with hit rate and value won. |
 
 ## How a schedule line is read
