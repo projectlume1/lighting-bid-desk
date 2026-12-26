@@ -15,6 +15,7 @@ The bid desk is published encrypted behind a team password; the client portal is
 | **Bidding** | For one project: read and match each fixture type, draft one price request per manufacturer, then price it out and build the quote. |
 | **Sourcing** | Every fixture type the archive does not cover, across all projects: take the recommended swap, source the product as specified, or leave it out. |
 | **Compare** | Every uploaded schedule side by side, type mark by type mark. Products the client specifies again and again (their standard package) are listed with how many projects use them, and cells that differ from the usual product for that type are highlighted. Each type in Bidding also says whether it matches the usual product on the client's other projects. Copy the comparison as CSV. |
+| **Plan an order** | For one project: order quantities with spares, an estimated price range for every line without a quote, the last day to send submittals and to order from each manufacturer, and a purchase order draft to copy. Nothing is ordered or sent. |
 | **Follow-up and clients** | Bid status, next follow-up dates, manufacturer quotes to chase, and a client roll-up with hit rate and value won. |
 
 ## How a schedule line is read
@@ -50,12 +51,13 @@ The source runs unlocked locally. Serve the folder with any static server, for e
 ```
 index.html            the app
 lib/decode.js         ordering-guide decoder for catalog numbers
+lib/order.js          price estimates, order quantities and order-by dates
 lib/scan.js           cuts scanned sheets for the AI reader and joins its answers
 schedules/            archive, sample schedules, configuration
 portal/        client portal (public, no data)
 tools/         lock.mjs and lock-page.html: the password-locked build
 lib/cutsheets.js      matches a product to its checked cut sheet (schedules/cutsheets.json)
-tests/         node tests/reader.test.mjs (schedule reading), tests/scan.test.mjs, tests/cutsheets.test.mjs and tests/register.test.mjs
+tests/         node tests/reader.test.mjs (schedule reading), tests/scan.test.mjs, tests/cutsheets.test.mjs, tests/order.test.mjs and tests/register.test.mjs
 register/BidDesk.gs   Google Apps Script for the optional register sync
 docs/                 architecture and deployment notes
 ```
