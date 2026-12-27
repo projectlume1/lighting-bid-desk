@@ -24,3 +24,14 @@ eq('types not on the schedule are kept', [g('Z9').known, g('Z9').total], [false,
 eq('a type with no quote gets no price', [g('G7').total, Number.isNaN(g('G7').unit)], [0, true]);
 eq('a wrong line total is reported', P.read([grid[1], ['A', '', 'X', 2, 5, 11]]).bad.length, 1);
 eq('a schedule is not taken for a proposal', P.isProposal([['TYPE', 'DESCRIPTION', 'MANUFACTURER', 'QTY']]), false);
+// every part of a type on its own line
+const SP = [{ part: 'RECESSED HOUSING', code: 'H1' }, { part: 'LED MODULE', code: 'M1' }, { part: 'TWIST ON TRIM', code: 'T1' }, { part: 'FROSTED DIFFUSER', code: 'L9' }], pt = o => P.parts({ parts: SP, tbd: [], qty: 10, mfr: 'Acme', ...o });
+eq('parts take their schedule names and the type quantity', pt({}).map(x => [x.name, x.code, x.qty]), [['HOUSING', 'H1', 10], ['MODULE', 'M1', 10], ['TRIM', 'T1', 10], ['LENS', 'L9', 10]]);
+eq('no part price yet: the type is not priced by part', pt({}).priced, false);
+eq('part prices add up', (x => [x.priced, x.missing, x.sum])(pt({ own: { 0: { p: '50' }, 1: { p: '20' }, 2: { p: '5.25' }, 3: { p: '1' } } })), [true, 0, 762.5]);
+eq('a part left without a price is counted', pt({ own: { 0: { p: '50' } } }).missing, 3);
+eq('a part set to zero drops out', (x => [x.missing, x.sum])(pt({ own: { 0: { p: '50' }, 1: { q: '0' }, 2: { q: '0' }, 3: { q: '0' } } })), [0, 500]);
+eq('drivers and enclosures wait for a count', P.parts({ parts: [{ part: '', code: 'F1' }, { part: 'REMOTE DRIVER ENCLOSURE', code: 'E1' }], tbd: [{ part: 'REMOTE DRIVER' }], qty: 8 }).map(x => [x.name, x.qty >= 0]), [['', true], ['ENCLOSURE', false], ['DRIVER', false]]);
+eq('two parts of one kind are numbered', P.parts({ parts: [{ part: 'Driver', code: 'A' }, { part: 'Power supply', code: 'B' }], qty: 1 }).map(x => x.name), ['DRIVER', 'DRIVER 2']);
+eq('a one-part type stays one line', P.parts({ parts: [SP[0]], qty: 3 }), null);
+eq('a proposal file keeps its own lines', (x => [x.map(y => y.name), x.sum])(P.parts({ rows: g('A1-K').rows })), [['HOUSING', 'TRIM'], 552.5]);
