@@ -1092,26 +1092,44 @@ function vReqs(s,bid){
 }
 const ownMk=p=>{const v=((st.bid||{})[p]||{}).mk;return v==null||String(v).trim()===''?'':plainNum(String(v))}; // a project's own markup, '' = use the standard one
 const stdMk=()=>{const n=+st.mkStd;return n>0?n:0};
-function bidOpt(s){const b=(st.bid||{})[s.project]||{},m=ownMk(s.project);return {mk:m===''?stdMk():Math.max(0,+m||0),fr:+b.fr||0,lot:!!b.lot}}
+const pct=v=>{const n=+v;return n>0&&n<100?n:0},DEPOSIT=50;
+const ownVal=(p,k)=>{const v=((st.bid||{})[p]||{})[k];return v==null||String(v).trim()===''?'':plainNum(String(v))};
+const projKey=p=>String(p||'').toLowerCase().replace(/^\s*(equinox|eqx|equ)[\s_-]+/,'').replace(/[^a-z0-9]/g,'');
+// tax rate by jobsite, from the pasted company settings: an exact project name first, then the same place name inside a longer one
+const stdTax=p=>{const T=st.taxBy||{},k=projKey(p);if(T[k])return T[k];const f=Object.keys(T).filter(x=>x.length>5&&k.length>5&&(k.includes(x)||x.includes(k)));return f.length==1?T[f[0]]:null};
+function bidOpt(s){const b=(st.bid||{})[s.project]||{},m=ownMk(s.project),f=ownVal(s.project,'fr'),t=ownVal(s.project,'tax'),d=stdTax(s.project);
+  return {mk:m===''?stdMk():Math.max(0,+m||0),fr:f===''?null:Math.max(0,+f||0),frPct:pct(st.frStd),tax:t===''?(d?pct(d.rate):0):pct(t),zip:String(b.zip||(d&&d.zip)||''),lot:!!b.lot}}
+// company settings as one line, copied from the private Bid_Terms tab: markup=..|freight=..|tax:PROJECT=ZIP@RATE
+function readStd(t){const o={tax:{}};for(const x of String(t).split('|')){let m;
+  if(m=/^\s*(markup|freight)\s*=\s*([\d.]+)\s*%?\s*$/i.exec(x)){if(+m[2]<100)o[m[1].toLowerCase()]=m[2]}
+  else if(m=/^\s*tax:(.+?)=\s*(\d{5})\s*@\s*([\d.]+)\s*%?\s*$/i.exec(x))if(+m[3]<20&&projKey(m[1]))o.tax[projKey(m[1])]={zip:m[2],rate:m[3]}}
+  o.n=(o.markup!=null)+(o.freight!=null)+Object.keys(o.tax).length;return o}
 const r2=n=>Math.round(n*100)/100;
 function bidRows(L,s){const o=bidOpt(s||S[pi]);return L.filter(l=>l.pick&&!l.sp.flags.byOwner).map(l=>{const sell=isFinite(l.price)?r2(l.price*(1+o.mk/100)):NaN;return {...l,cost:l.qty&&isFinite(l.price)?l.price*l.qty:NaN,sell,ext:isFinite(sell)&&l.qty?r2(sell*l.qty):NaN}})}
-function bidTot(B,s){const o=bidOpt(s),cost=B.reduce((a,b)=>a+(isFinite(b.cost)?b.cost:0),0),sell=B.reduce((a,b)=>a+(isFinite(b.ext)?b.ext:0),0);return {cost,sell,fr:o.fr,grand:sell+o.fr,margin:sell-cost,pct:sell?(sell-cost)/sell*100:0,lot:o.lot}}
+function bidTot(B,s){const o=bidOpt(s),cost=B.reduce((a,b)=>a+(isFinite(b.cost)?b.cost:0),0),sell=B.reduce((a,b)=>a+(isFinite(b.ext)?b.ext:0),0);const fr=o.fr==null?r2(cost*o.frPct/100):o.fr,sub=r2(sell+fr),taxAmt=r2(sub*o.tax/100),grand=r2(sub+taxAmt),dep=r2(grand*DEPOSIT/100);return {cost,sell,fr,sub,tax:o.tax,zip:o.zip,taxAmt,grand,dep,bal:r2(grand-dep),margin:sell-cost,pct:sell?(sell-cost)/sell*100:0,lot:o.lot}}
+const taxName=T=>`Sales tax ${T.tax}%${T.zip?', ZIP '+T.zip:''}`,totName=T=>T.tax?'Total':'Total before sales tax';
 function quoteNo(s){const d=new Date();return 'Q-'+s.project.split(/\s+/).map(w=>w[0]).join('').toUpperCase().replace(/[^A-Z0-9]/g,'')+'-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
-const TERMS='Prices valid 30 days from quote date.\nFreight to jobsite included, one drop.\nExcludes installation, lamps for owner-furnished fixtures, controls programming and sales tax.\nLead times start at approved submittals.';
+const TERMS='Prices valid 90 days from quote date.\n50% deposit of the project total due with order. Balance due net 30 days from invoice.\nFreight to jobsite, one drop, is included in the total.\nSales tax, where shown, is estimated from the jobsite ZIP code; the rate in effect at invoice applies.\nExcludes installation, lamps for owner-furnished fixtures and controls programming.\nLead times start at approved submittals and receipt of deposit.';
+const TERMS_OLD='Prices valid 30 days from quote date.\nFreight to jobsite included, one drop.\nExcludes installation, lamps for owner-furnished fixtures, controls programming and sales tax.\nLead times start at approved submittals.';
+if(st.terms===TERMS_OLD)delete st.terms;
 function vBid(s,L){
   const B=bidRows(L,s),T=bidTot(B,s),o=bidOpt(s),miss=B.filter(b=>!isFinite(b.ext)).length,ex=L.filter(l=>!l.pick);
   const today=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-  return `<div class="lede"><div><h2>Pricing and bid package</h2><p>Enter the manufacturer's cost per unit and lead time as quotes come in. Markup is added to each fixture's cost to make the sell price: a $100 fixture at 20% sells for $120. The standard markup covers every project unless one has its own. Freight is added as one line with no markup. Cost and margin stay on this screen and never go on the quote.</p></div></div>
-  <div class="pd"><label>Standard markup %, all projects<input id="mkstd" inputmode="decimal" value="${stdMk()||''}" placeholder="0" style="width:6em"></label><label>Markup % for this project only<input id="mk" inputmode="decimal" value="${esc(ownMk(s.project))}" placeholder="${stdMk()} (standard)" style="width:9em"></label><label>Freight $<input id="fr" inputmode="decimal" value="${o.fr||''}" placeholder="0" style="width:8em"></label><label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px"><input type="checkbox" id="lot" ${o.lot?'checked':''} style="width:22px;height:22px;min-height:0"> Quote as one lot price</label>
-  <span class="raw">Cost ${money(T.cost)} · Sell ${money(T.sell)} · Margin ${money(T.margin)}${T.sell?' ('+T.pct.toFixed(1)+'%)':''}</span></div>
+  return `<div class="lede"><div><h2>Pricing and bid package</h2><p>Enter the manufacturer's cost per unit and lead time as quotes come in. Markup is added to each fixture's cost to make the sell price: a $100 fixture at 20% sells for $120. The standard markup covers every project unless one has its own. Freight is a share of total fixture cost, with no markup. Sales tax is worked out on fixtures and freight together. Cost and margin stay on this screen and never go on the quote.</p></div></div>
+  <div class="pd"><label>Standard markup %, all projects<input id="mkstd" inputmode="decimal" value="${stdMk()||''}" placeholder="0" style="width:6em"></label><label>Markup % for this project only<input id="mk" inputmode="decimal" value="${esc(ownMk(s.project))}" placeholder="${stdMk()} (standard)" style="width:9em"></label><label>Standard freight % of fixture cost<input id="frstd" inputmode="decimal" value="${pct(st.frStd)||''}" placeholder="0" style="width:6em"></label><label>Freight $ for this project only<input id="fr" inputmode="decimal" value="${esc(ownVal(s.project,'fr'))}" placeholder="${r2(T.cost*o.frPct/100)} (${o.frPct}%)" style="width:10em"></label><label>Jobsite ZIP<input id="zip" inputmode="numeric" value="${esc(((st.bid||{})[s.project]||{}).zip||'')}" placeholder="${esc(o.zip||'ZIP')}" style="width:6em"></label><label>Sales tax %<input id="tax" inputmode="decimal" value="${esc(ownVal(s.project,'tax'))}" placeholder="${o.tax||'not set'}" style="width:6em"></label><label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px"><input type="checkbox" id="lot" ${o.lot?'checked':''} style="width:22px;height:22px;min-height:0"> Quote as one lot price</label>
+  <span class="raw">Cost ${money(T.cost)} · Sell ${money(T.sell)} · Margin ${money(T.margin)}${T.sell?' ('+T.pct.toFixed(1)+'%)':''} · Freight ${money(T.fr)||'$0.00'}${T.tax?'':' · <span class="over">No sales tax rate set for this project</span>'}</span></div>
+  <details class="raw"><summary>Paste company settings</summary><p>Copy the settings line from the Bid_Terms tab of the Lume Register. It sets the standard markup, freight and each project's sales tax in this browser.</p><input id="stdset" aria-label="Company settings line" autocomplete="off" style="width:100%;max-width:40em"></details>
   <div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Manufacturer and code</th><th class="num">Qty</th><th class="num">Unit cost</th><th>Lead time</th><th class="num">Unit sell</th><th class="num">Extended sell</th></tr></thead><tbody>${B.map(b=>`<tr><td class="tag" data-l="Type">${esc(b.sp.tag)}</td><td data-l="Product">${esc(b.pick.mfr)}<div class="raw"><code>${esc(b.ocode)}</code></div></td><td class="num" data-l="Qty">${b.qty||'—'}<span class="unit">${b.sp.unit}</span></td>
   <td class="num" data-l="Unit price"><input inputmode="decimal" data-price="${esc(b.k)}" value="${isFinite(b.price)?b.price:''}" aria-label="Unit cost for ${esc(b.sp.tag)}"></td><td data-l="Lead time"><input class="lead" data-lead="${esc(b.k)}" value="${esc(b.lead)}" aria-label="Lead time for ${esc(b.sp.tag)}"></td><td class="num" data-l="Unit sell">${money(b.sell)||'—'}</td><td class="num" data-l="Extended sell">${money(b.ext)||'—'}</td></tr>`).join('')}</tbody></table></div>
   <div class="sheet">
     <div class="hd"><div><span>Lighting fixture quotation</span><strong>${esc(s.project)}</strong></div><div><span>Architect</span>${esc(s.architect||'Not given')}</div><div><span>Bid date</span>${esc(fmtD(s.bid)||'Not set')}</div><div><span>Quote</span>${esc(quoteNo(s))}<br>${esc(today)}</div></div>
     <div class="scroll"><table><thead><tr><th>Type</th><th>Description</th><th>Manufacturer</th><th>Catalog number</th><th class="num">Qty</th>${T.lot?'':'<th class="num">Unit</th><th class="num">Extended</th>'}<th>Lead</th><th>Basis</th></tr></thead><tbody>
     ${B.map(b=>`<tr><td><b>${esc(b.sp.tag)}</b></td><td>${esc(b.pick.family)}</td><td>${esc(b.pick.mfr)}</td><td><code>${esc(b.ocode)}</code></td><td class="num">${b.qty||'—'} ${b.sp.unit}</td>${T.lot?'':`<td class="num">${money(b.sell)||'—'}</td><td class="num">${money(b.ext)||'—'}</td>`}<td style="white-space:nowrap">${esc(b.lead)}</td><td>${esc(b.basis)}</td></tr>`).join('')}
-    ${T.fr&&!T.lot?`<tr><td></td><td colspan="${T.lot?4:6}">Freight</td><td class="num">${money(T.fr)}</td><td colspan="2"></td></tr>`:''}
-    <tr class="tot"><td colspan="${T.lot?4:6}">${T.lot?'Lot price, all types above'+(T.fr?', freight included':''):'Total'}${miss?` (${miss} line${miss==1?'':'s'} not priced yet)`:''}</td><td class="num">${money(T.grand)}</td><td colspan="2"></td></tr></tbody></table></div>
+    ${T.fr&&!T.lot?`<tr><td></td><td colspan="5">Freight</td><td class="num">${money(T.fr)}</td><td colspan="2"></td></tr>`:''}
+    ${T.lot?`<tr><td></td><td colspan="4">Lot price, all types above${T.fr?', freight included':''}</td><td class="num">${money(T.sub)}</td><td></td></tr>`:''}
+    ${T.tax?`<tr><td></td><td colspan="${T.lot?4:5}">${esc(taxName(T))}</td><td class="num">${money(T.taxAmt)}</td><td colspan="${T.lot?1:2}"></td></tr>`:''}
+    <tr class="tot"><td colspan="${T.lot?5:6}">${totName(T)}${miss?` (${miss} line${miss==1?'':'s'} not priced yet)`:''}</td><td class="num">${money(T.grand)}</td><td colspan="${T.lot?1:2}"></td></tr>
+    ${T.grand?`<tr><td></td><td colspan="${T.lot?4:5}">Deposit due with order, ${DEPOSIT}%</td><td class="num">${money(T.dep)}</td><td colspan="${T.lot?1:2}"></td></tr><tr><td></td><td colspan="${T.lot?4:5}">Balance, net 30 days from invoice</td><td class="num">${money(T.bal)}</td><td colspan="${T.lot?1:2}"></td></tr>`:''}</tbody></table></div>
     <div class="terms"><div><h3>Not included</h3><ul>${ex.map(l=>`<li>Type ${esc(l.sp.tag)}: ${esc(l.sp.flags.byOwner?'by owner':'not in this bid')}</li>`).join('')||'<li>Nothing excluded</li>'}</ul></div>
     <div><h3>Terms and notes</h3><textarea id="terms" aria-label="Terms and notes">${esc(st.terms??TERMS)}</textarea></div></div>
   </div>
@@ -1180,7 +1198,7 @@ const OP=window.orderPlan,today=()=>new Date().toLocaleDateString('en-CA'),LEVEL
 let QE={cat:'downlight',unit:'ea',qty:'',mfr:''},oOpen={};
 const plan=n=>{st.plan=st.plan||{};const p=st.plan[n]=st.plan[n]||{};p.x=p.x||{};p.m=p.m||{};return p};
 const setting=(p,k,d)=>p[k]===''||p[k]==null||!isFinite(+p[k])||+p[k]<0?d:+p[k];
-const planOpt=(s,p)=>({spare:setting(p,'spare',0),approval:setting(p,'approval',14),buffer:setting(p,'buffer',7),lead:setting(p,'lead',10),cont:setting(p,'cont',10),tax:setting(p,'tax',0),freight:setting(p,'freight',bidOpt(s).fr)});
+const planOpt=(s,p)=>({spare:setting(p,'spare',0),approval:setting(p,'approval',14),buffer:setting(p,'buffer',7),lead:setting(p,'lead',10),cont:setting(p,'cont',10),tax:setting(p,'tax',0),freight:setting(p,'freight',bidOpt(s).fr??`${bidOpt(s).frPct}% of cost`),frPct:bidOpt(s).frPct});
 const catOf=l=>l.pick?.x?.f.cat||l.sp.category||'other';
 const asLine=(s,l)=>({project:s.project,tag:l.sp.tag,mfr:l.pick.mfr,family:l.pick.family,code:l.ocode,cat:catOf(l),unit:l.sp.unit,em:!!l.sp.flags.em,price:l.price});
 // prices the team has entered on every project; the made-up sample projects never feed a real one
@@ -1244,7 +1262,7 @@ function newWalk(){const w={id:'w'+Date.now().toString(36),name:'',n:{},grade:'s
 // one shape for both a walk-through and a schedule: cost range, time and how firm the numbers are
 function siteFacts(){
   const w=walkOf();
-  if(w){const H=priceHist(true),rows=KINDS.filter(k=>+w.n[k[0]]>0).map(k=>({label:k[2],unit:k[1],on:true,qty:+w.n[k[0]],price:NaN,est:OP.grade(OP.estimate({cat:k[0],unit:k[1]},H,st.allow),w.grade)})),B=OP.budget(rows,{cont:10}),mk=setting(w,'mk',0);
+  if(w){const H=priceHist(true),rows=KINDS.filter(k=>+w.n[k[0]]>0).map(k=>({label:k[2],unit:k[1],on:true,qty:+w.n[k[0]],price:NaN,est:OP.grade(OP.estimate({cat:k[0],unit:k[1]},H,st.allow),w.grade)})),B=OP.budget(rows,{cont:10,freight:'',frPct:pct(st.frStd)}),mk=setting(w,'mk',0);
     const T=w.need?OP.schedule({need:w.need,buffer:7,approval:14,lead:70},today()):null;
     return {w,rows,B,mk,fixed:0,budget:+w.budget||0,slack:T?OP.diff(w.need,T.arrive):null,order:T?.release||'',tnote:'Assumes 10 weeks lead time and 2 weeks for approval'}}
   const s=S[pi];if(!s)return null;
@@ -1282,9 +1300,9 @@ const pmode=()=>st.pmode||(matchMedia('(max-width:760px)').matches?'site':'full'
 const vPlanArea=()=>`<div class="pm" role="group" aria-label="View"><button type="button" data-pmode="site" aria-pressed="${pmode()=='site'}">On-site check</button><button type="button" data-pmode="full" aria-pressed="${pmode()=='full'}">Estimator</button></div>${pmode()=='site'?vSite():vPlan()}`;
 function bidCopy(asText){
   const s=S[pi],B=bidRows(lines(s),s),T=bidTot(B,s),terms=st.terms??TERMS;
-  if(!asText){const r=[['Type','Description','Manufacturer','Catalog number','Qty','Unit',...(T.lot?[]:['Unit price','Extended']),'Lead time','Basis'],...B.map(b=>[b.sp.tag,b.pick.family,b.pick.mfr,b.ocode,b.qty,b.sp.unit,...(T.lot?[]:[isFinite(b.sell)?b.sell:'',isFinite(b.ext)?b.ext:'']),b.lead,b.basis]),...(T.fr&&!T.lot?[['','Freight','','','','','',T.fr]]:[]),T.lot?['','','','','','Lot price',T.grand]:['','','','','','','Total',T.grand]];
+  if(!asText){const r=[['Type','Description','Manufacturer','Catalog number','Qty','Unit',...(T.lot?[]:['Unit price','Extended']),'Lead time','Basis'],...B.map(b=>[b.sp.tag,b.pick.family,b.pick.mfr,b.ocode,b.qty,b.sp.unit,...(T.lot?[]:[isFinite(b.sell)?b.sell:'',isFinite(b.ext)?b.ext:'']),b.lead,b.basis]),...(T.fr&&!T.lot?[['','Freight','','','','','',T.fr]]:[]),...(()=>{const n=T.lot?5:6,w=(a,b)=>[...Array(n).fill(''),a,b];return [...(T.lot?[w('Lot price',T.sub)]:[]),...(T.tax?[w(taxName(T),T.taxAmt)]:[]),w(totName(T),T.grand),w('Deposit due with order, '+DEPOSIT+'%',T.dep),w('Balance, net 30',T.bal)]})()];
     return `${s.project} lighting quotation ${quoteNo(s)}\n`+r.map(x=>x.join('\t')).join('\n')+'\n\n'+terms}
-  return `${s.project}: lighting fixture quotation ${quoteNo(s)}\nArchitect: ${s.architect||'Not given'}. Bid date: ${fmtD(s.bid)||'Not set'}.\n\n`+B.map(b=>`Type ${b.sp.tag}: ${b.qty} ${b.sp.unit}, ${b.pick.mfr} ${b.ocode}`+(T.lot?'':`, ${money(b.sell)||'TBD'} each, ${money(b.ext)||'TBD'}`)+`, lead ${b.lead||'TBD'}`).join('\n')+(T.fr&&!T.lot?`\n\nFreight: ${money(T.fr)}`:'')+`\n\n${T.lot?'Lot price':'Total'}: ${money(T.grand)}\n\n${terms}`;
+  return `${s.project}: lighting fixture quotation ${quoteNo(s)}\nArchitect: ${s.architect||'Not given'}. Bid date: ${fmtD(s.bid)||'Not set'}.\n\n`+B.map(b=>`Type ${b.sp.tag}: ${b.qty} ${b.sp.unit}, ${b.pick.mfr} ${b.ocode}`+(T.lot?'':`, ${money(b.sell)||'TBD'} each, ${money(b.ext)||'TBD'}`)+`, lead ${b.lead||'TBD'}`).join('\n')+(T.fr&&!T.lot?`\n\nFreight: ${money(T.fr)}`:'')+(T.lot?`\n\nLot price: ${money(T.sub)}`:'')+(T.tax?`\n\n${taxName(T)}: ${money(T.taxAmt)}`:'')+`\n\n${totName(T)}: ${money(T.grand)}\nDeposit due with order (${DEPOSIT}%): ${money(T.dep)}\nBalance, net 30: ${money(T.bal)}\n\n${terms}`;
 }
 async function askAi(k){
   let s=null,l=null;for(const x of S){const y=lines(x).find(z=>z.k==k);if(y){s=x;l=y;break}}if(!l)return;
@@ -1388,7 +1406,11 @@ $('out').addEventListener('change',e=>{const t=e.target,d=t.dataset;
   else if(d.lead!=null){setK(d.lead,'lead',t.value);render()}
   else if(t.id=='pdA'||t.id=='pdB'){const s=S[pi];s[t.id=='pdA'?'architect':'bid']=t.value;saveUp();touch(s.project);render()}
   else if(t.id=='mkstd'){st.mkStd=plainNum(t.value);save();S.forEach(x=>{if(ownMk(x.project)==='')touch(x.project)});render()}
-  else if(t.id=='mk'||t.id=='fr'){const s=S[pi];(st.bid=st.bid||{})[s.project]={...(st.bid[s.project]||{}),[t.id]:t.value};touch(s.project);render()}
+  else if(t.id=='frstd'){st.frStd=plainNum(t.value);save();S.forEach(x=>{if(ownVal(x.project,'fr')==='')touch(x.project)});render()}
+  else if(t.id=='stdset'){const o=readStd(t.value);if(!o.n){toast('Nothing recognised. Copy the whole settings line from Bid_Terms.');return}
+    if(o.markup!=null)st.mkStd=o.markup;if(o.freight!=null)st.frStd=o.freight;st.taxBy={...(st.taxBy||{}),...o.tax};save();S.forEach(x=>touch(x.project));render();
+    toast(`Saved: ${o.markup!=null?'markup, ':''}${o.freight!=null?'freight, ':''}sales tax for ${Object.keys(o.tax).length} projects`)}
+  else if(/^(mk|fr|zip|tax)$/.test(t.id)){const s=S[pi];(st.bid=st.bid||{})[s.project]={...(st.bid[s.project]||{}),[t.id]:t.value};touch(s.project);render()}
   else if(t.id=='lot'){const s=S[pi];(st.bid=st.bid||{})[s.project]={...(st.bid[s.project]||{}),lot:t.checked};touch(s.project);render()}
   else if(t.id=='siteJob'){if(t.value=='new')newWalk();else if(/^w/.test(t.value))st.walk=t.value;else{st.walk='';pi=+t.value;st.pi=pi}save();render()}
   else if(d.site){const w=walkOf(),v=/budget|mk/.test(d.site)?plainNum(t.value):t.value.trim(),s=S[pi];if(v!=t.value)t.value=v;

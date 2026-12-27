@@ -1,9 +1,9 @@
 // node tests/markup.test.mjs : one standard markup for every project, added to fixture cost, never to freight
 import { readFileSync } from 'node:fs';
-const h=readFileSync(new URL('../index.html',import.meta.url),'utf8'),a=h.indexOf('const ownMk='),b=h.indexOf('// Prices valid',a)>0?h.indexOf('// Prices valid',a):h.indexOf('const TERMS=',a);
+const h=readFileSync(new URL('../index.html',import.meta.url),'utf8'),a=h.indexOf('const ownMk='),b=h.indexOf('const TERMS=',a);
 if(a<0||b<0)throw new Error('markup code moved');
 const pn=/const plainNum=.*?(?=\n)/.exec(h)||/function plainNum\(.*?(?=\n)/.exec(h);if(!pn)throw new Error('plainNum moved');
-const run=st=>new Function('st','S','pi',pn[0]+'\n'+h.slice(a,b)+';return {bidOpt,bidRows,bidTot}')(st,[],0);
+const run=st=>new Function('st','S','pi',pn[0]+'\n'+h.slice(a,b)+';return {bidOpt,bidRows,bidTot,readStd,stdTax}')(st,[],0);
 const eq=(m,g,w)=>{const p=JSON.stringify(g)===JSON.stringify(w);if(!p)process.exitCode=1;console.log((p?'PASS ':'FAIL ')+m+(p?'':'  got '+JSON.stringify(g)))};
 const s={project:'P'},L=[{pick:{},sp:{flags:{}},price:100,qty:3},{pick:{},sp:{flags:{}},price:NaN,qty:2}];
 const tot=st=>{const R=run(st);const B=R.bidRows(L,s);return [B[0].sell,R.bidTot(B,s)]};
@@ -14,3 +14,13 @@ eq('own markup of zero is kept',tot({mkStd:'20',bid:{P:{mk:'0'}}})[0],100);
 eq('a cleared project goes back to standard',tot({mkStd:'20',bid:{P:{mk:''}}})[0],120);
 eq('no standard set means no markup',tot({})[0],100);
 eq('no company markup is written in the public code',/mkStd\s*(\?\?|\|\|)\s*['"]?\d/.test(h),false);
+const full=run({mkStd:'20',frStd:'5',bid:{P:{tax:'10',zip:'00000'}}}),F=full.bidTot(full.bidRows(L,s),s);
+eq('freight is a share of cost, before markup',F.fr,15);
+eq('tax covers fixtures and freight',[F.sub,F.taxAmt,F.grand],[375,37.5,412.5]);
+eq('deposit and balance add up to the total',[F.dep,F.bal],[206.25,206.25]);
+eq('a typed freight amount wins, even zero',[tot({frStd:'5',bid:{P:{fr:'9'}}})[1].fr,tot({frStd:'5',bid:{P:{fr:'0'}}})[1].fr],[9,0]);
+eq('no rate means no tax',tot({frStd:'5'})[1].taxAmt,0);
+const R=run({}).readStd('markup=20|freight=5%|tax:EQX North_Town=00000@7.5|tax:Bad=1@99');
+eq('settings line is read, bad parts skipped',[R.markup,R.freight,R.tax,R.n],['20','5',{northtown:{zip:'00000',rate:'7.5'}},3]);
+const Q=run({taxBy:R.tax});eq('project names match across spellings',[Q.stdTax('EQUINOX NORTH TOWN')?.rate,Q.stdTax('EQU_North Town Phase 2')?.rate,Q.stdTax('Elsewhere')],['7.5','7.5',null]);
+eq('bid terms',/Prices valid 90 days/.test(h)&&/50% deposit/.test(h)&&/net 30 days/.test(h),true);
