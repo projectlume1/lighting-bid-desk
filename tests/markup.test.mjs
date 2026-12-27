@@ -33,3 +33,8 @@ eq('a corrected ZIP does not keep the old rate',fx('07030',{zip:'90001'}),0);
 eq('a state not checked is taxed',fx('60601',{fr:'20'}),38);
 eq('a project can override the state rule',[fx('10001',{frTax:'N'}),fx('90001',{frTax:'Y',fr:'20'})],[36,38]);
 eq('ZIPs map to states',['33137','37203','91505','90265','07302','10583','75230','60601',''].map(run({}).zipState),['FL','TN','CA','CA','NJ','NY','TX','other','']);
+const rs=(own,std)=>{const X=run({mkStd:'20',frStd:'5',taxBy:{p:{zip:'10001',rate:'10',fr:'Y',...(std?{resale:1}:{})}},bid:{P:own||{}}});const q=X.bidTot(X.bidRows(L,s),s);return [q.taxAmt,q.grand,q.dep]};
+eq('no certificate: tax is charged',rs(),[37.5,412.5,206.25]);
+eq('resale certificate: no sales tax on fixtures or freight',[rs({resale:'Y'}),rs({},1)],[[0,375,187.5],[0,375,187.5]]);
+eq('a certificate can be turned off for one project',rs({resale:'N'},1)[0],37.5);
+eq('certificate is read from the settings line',run({}).readStd('tax:A=00000@10+Y+R|tax:B=00000@10+A').tax,{a:{zip:'00000',rate:'10',fr:'Y',resale:1},b:{zip:'00000',rate:'10',fr:'A'}});
