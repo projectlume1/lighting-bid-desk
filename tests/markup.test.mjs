@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 const h=readFileSync(new URL('../index.html',import.meta.url),'utf8'),a=h.indexOf('const ownMk='),b=h.indexOf('const TERMS=',a);
 if(a<0||b<0)throw new Error('markup code moved');
 const pn=/const plainNum=.*?(?=\n)/.exec(h)||/function plainNum\(.*?(?=\n)/.exec(h);if(!pn)throw new Error('plainNum moved');
-const run=st=>new Function('st','S','pi',pn[0]+'\n'+h.slice(a,b)+';return {bidOpt,bidRows,bidTot,readStd,stdTax,zipState}')(st,[],0);
+const run=st=>new Function('st','S','pi',pn[0]+'\n'+h.slice(a,b)+';return {bidOpt,bidRows,bidTot,readStd,stdTax,zipState,label:T=>[subName(T),frName(T),taxName(T),totName(T)]}')(st,[],0);
 const eq=(m,g,w)=>{const p=JSON.stringify(g)===JSON.stringify(w);if(!p)process.exitCode=1;console.log((p?'PASS ':'FAIL ')+m+(p?'':'  got '+JSON.stringify(g)))};
 const s={project:'P'},L=[{pick:{},sp:{flags:{}},price:100,qty:3},{pick:{},sp:{flags:{}},price:NaN,qty:2}];
 const tot=st=>{const R=run(st);const B=R.bidRows(L,s);return [B[0].sell,R.bidTot(B,s)]};
@@ -39,3 +39,9 @@ eq('resale certificate: no sales tax on fixtures or freight',[rs({resale:'Y'}),r
 eq('a certificate can be turned off for one project',rs({resale:'N'},1)[0],37.5);
 eq('certificate is read from the settings line',run({}).readStd('tax:A=00000@10+Y+R|tax:B=00000@10+A').tax,{a:{zip:'00000',rate:'10',fr:'Y',resale:1},b:{zip:'00000',rate:'10',fr:'A'}});
 eq('balance wording is the same on screen, in both copies and in the terms',(h.match(/Final payment, due 30 days after materials invoice/g)||[]).length,4);
+const lb=(own)=>{const X=run({mkStd:'20',frStd:'5',taxBy:{p:{zip:'10001',city:'New York',rate:'10',fr:'Y'}},bid:{P:own||{}}});return X.label(X.bidTot(X.bidRows(L,s),s))};
+eq('line names',lb(),['Fixture Subtotal','Estimated Freight','State Sales Tax, New York, 10001, 10%','Total Project Cost']);
+eq('a typed freight amount is not called estimated',lb({fr:'9'})[1],'Freight');
+eq('city follows the ZIP',lb({zip:'90001',tax:'9'})[2],'State Sales Tax, 90001, 9%');
+eq('no rate: total says so',lb({zip:'90001'})[3],'Total Project Cost before sales tax');
+eq('city is read from the settings line',run({}).readStd('tax:A=00000 St. Paul@10+Y+R').tax.a,{zip:'00000',rate:'10',fr:'Y',city:'St. Paul',resale:1});
