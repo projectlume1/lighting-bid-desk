@@ -238,6 +238,7 @@ html:has(.onsite){scroll-padding-top:120px}.site{max-width:40em}.sjob,.sq label{
 <script src="lib/decode.js"></script>
 <script src="lib/cutsheets.js"></script>
 <script src="lib/scan.js"></script>
+<script src="lib/proposal.js"></script>
 <script src="lib/order.js"></script>
 <script>
 {
@@ -405,7 +406,8 @@ async function readFile(f){
   }
   if(/\.xlsx?$/i.test(f.name)){
     if(!window.XLSX)throw new Error('Excel reader did not load. Save the sheet as CSV.');
-    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),out=[];
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array',sheetRows:3000}),out=[];
+    if(wb.SheetNames.some(n=>PROP.isProposal(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true,blankrows:false}))))throw new Error('this is a pricing proposal, not a schedule. Open its project, go to Bid package and use Load pricing proposal.');
     for(const sn of wb.SheetNames){const s=toSchedule(XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false}),{...info,project:info.project+(wb.SheetNames.length>1?' · '+sn:''),reader:'Excel'});if(s&&s.rows.length)out.push(s)}
     return out;
   }
@@ -437,6 +439,31 @@ async function sheetTiles(pg){
   for(const q of [.8,.6,.45,.3]){const im=T.tiles.map((t,i)=>({...t,data:cs[i].toDataURL('image/jpeg',q).split(',')[1]}));if(im.reduce((n,x)=>n+encodeURIComponent(x.data).length,0)<4.7e6)return im}
   throw new Error('the sheet is too detailed to send');
 }
+/* ---------- pricing proposals (lib/proposal.js) ---------- */
+// The proposal's costs, quantities and lead times go onto the project's own types. Costs only: its freight, fee and tax lines are not used.
+async function propLoad(s,f){
+  try{
+    if(!window.XLSX)throw new Error('the Excel reader did not load');
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array',sheetRows:3000});let P=null;
+    for(const n of wb.SheetNames){P=PROP.read(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true,blankrows:false}));if(P&&P.lines.length)break}
+    if(!P||!P.lines.length)throw new Error('no table with TYPE, QTY and UNIT COST columns');
+    const old=s.rows.filter(r=>r.prop),rows=s.rows.filter(r=>!r.prop),L=lines({...s,rows});
+    const G=PROP.group(P,L.map(l=>({tag:l.sp.tag,qty:l.sp.qty,perFt:l.sp.perFt||l.sp.wPerFt,mfr:l.sp.specMfr||l.sp.mfr,cct:l.sp.cct,omit:l.sp.flags.omit||l.sp.flags.byOwner})));
+    const hit=G.filter(g=>g.known&&g.total>0),add=G.filter(g=>!g.known&&g.total>0),none=G.filter(g=>!(g.total>0)),miss=L.filter(l=>!l.sp.flags.omit&&!l.sp.flags.byOwner&&!G.some(g=>g.tag==l.sp.tag));
+    if(!hit.length)throw new Error('none of its types are on this project\'s schedule');
+    if(!confirm(`Load ${f.name} into ${s.project}?\n\n${P.lines.length} lines, ${money(P.total)} total cost.\n${hit.length} of ${L.length} schedule types priced${add.length?', '+add.length+' more not on the schedule':''}.\n\nThis replaces the unit costs, quantities and lead times already entered for those types.`))return;
+    const R=roles(s.headers),mk=t=>s.project+':'+t,put=(g,x)=>{const k=mk(g.tag),u=st.k[k]=st.k[k]||{};u.price=String(g.unit);u.qty=String(g.qty);u.lead=g.lead;u.ok=true;delete u.altOk;delete u.prod;u.pick='spec';if(x)u.prod=x};
+    for(const r of old)delete st.k[mk(r.cells[R.tag])];
+    hit.forEach(g=>put(g,g.other?{mfr:g.maker,code:g.code}:null));
+    s.rows=rows.concat(add.map((g,i)=>{const c=s.headers.map(()=>'');c[R.tag]=g.tag;if(R.desc!=null)c[R.desc]=g.desc;if(R.mfr!=null)c[R.mfr]=R.cat==null?g.maker+'\n'+g.code:g.maker;if(R.cat!=null)c[R.cat]=g.code;put(g);return {cells:c,line:rows.length+i+2,prop:1}}));
+    s._r=null;const N=lines(s),got=r2(bidRows(N,s).filter(b=>G.some(g=>g.tag==b.sp.tag)).reduce((a,b)=>a+(b.cost||0),0));
+    st.prop=st.prop||{};st.prop[s.project]={file:f.name,at:new Date().toISOString().slice(0,10),n:P.lines.length,total:P.total,got,list:[...(Math.abs(got-P.total)>.5?[['','The bid holds '+money(got)+' of the '+money(P.total)+'. Check the types below.']]:[]),...P.bad.map(x=>['',x]),...G.filter(g=>g.note.length&&g.total>0).map(g=>[g.tag,g.note.join('; ')]),...add.map(g=>[g.tag,'not on the schedule, added from the proposal: '+g.desc]),...none.filter(g=>g.qty>0||!g.known).map(g=>[g.tag,'no price on the proposal: '+g.desc]),...miss.map(l=>[l.sp.tag,'on the schedule, not on the proposal'])]};
+    touch(s.project);save();if(s.uploaded)saveUp();render();toast(`${hit.length+add.length} types priced from the proposal`);
+  }catch(e){toast(f.name+': '+(e.message||'could not be read'))}
+}
+function propHtml(s){const p=(st.prop||{})[s.project];
+  return `<div class="ctl"><label class="btn" for="propf">Load pricing proposal (Excel)</label><input id="propf" type="file" accept=".xlsx,.xls" style="position:absolute;width:1px;height:1px;opacity:0"></div>
+  ${p?`<details class="raw" ${p.list.length?'open':''}><summary>${esc(p.file)}: ${p.n} lines, ${money(p.total)} cost, loaded ${esc(fmtD(p.at))}. ${p.list.length?p.list.length+' to check':'Nothing to check'}</summary><ul>${p.list.map(([t,x])=>`<li>${t?`<b>${esc(t)}</b> `:''}${esc(x)}</li>`).join('')}</ul></details>`:''}`}
 /* ---------- error alerts ---------- */
 // Failures on the site go to the Errors tab of the Register, which the morning digest reads. No project, client or file names.
 const ERRS={n:0};
@@ -872,6 +899,7 @@ function lines(s){
     const sel=u.pick==null?a.rec:u.pick;
     const hit=sel&&sel!='spec'?(m.find(x=>x.f.id==sel)||rankAll(sp).find(x=>x.f.id==sel)||(LIB.find(f=>f.id==sel)?{f:LIB.find(f=>f.id==sel),score:0,why:[]}:null)):null;
     const pick=sp.flags.byOwner?null:hit?{mfr:hit.f.mfr,family:hit.f.family,sheet:hit.f.sheet,url:hit.f.url,from:'archive',x:hit}:sel=='spec'&&sp.specMfr?{mfr:sp.specMfr,family:sp.desc.split(',')[0].toLowerCase().replace(/^\w/,c=>c.toUpperCase()),sheet:'Cut sheet requested',from:'spec'}:null;
+    if(u.prod&&pick)Object.assign(pick,{mfr:u.prod.mfr,family:'',sheet:'Cut sheet requested',url:'',from:'proposal',x:null});
     const qty=u.qty!=null&&u.qty!==''?+u.qty:(sp.qty||s.takeoff?.[sp.tag]||0);
     const sp0=s.prices?.[sp.tag]||[];
     const price=u.price!=null&&u.price!==''?+u.price:sp0[0]??NaN,lead=u.lead??sp0[1]??'';
@@ -879,7 +907,7 @@ function lines(s){
     const basis=sp.flags.byOwner?'Excluded, by owner':!pick?'Not in bid':pick.from=='spec'?'As specified, sourcing':pick.x?.bod?'Basis of design':sp.specMfr?'Substitution for '+sp.specMfr:'Selected';
     // an alternate is only final once the client says yes to that exact product
     const isAlt=!!(pick&&pick.from!='spec'&&!pick.x?.bod&&sp.specMfr),altOk=isAlt&&u.altOk===sel;
-    const ocode=pick?.from=='spec'?(sp.order||'Catalog number to confirm'):hit?.bod&&sp.order?sp.order:code(hit?.f,sp);
+    const ocode=pick?.from=='proposal'?u.prod.code:pick?.from=='spec'?(sp.order||'Catalog number to confirm'):hit?.bod&&sp.order?sp.order:code(hit?.f,sp);
     return {k,sp,m,a,state,sel,pick,qty,price,lead,basis:isAlt?`Alternate for ${sp.specMfr}, ${altOk?'approved by client':'client to confirm'}`:basis,ocode,isAlt,altOk,row:r};
   });
 }
@@ -1129,6 +1157,7 @@ function vBid(s,L){
   <div class="pd"><label>Standard markup %, all projects<input id="mkstd" inputmode="decimal" value="${stdMk()||''}" placeholder="0" style="width:6em"></label><label>Markup % for this project only<input id="mk" inputmode="decimal" value="${esc(ownMk(s.project))}" placeholder="${stdMk()} (standard)" style="width:9em"></label><label>Standard freight % of fixture cost<input id="frstd" inputmode="decimal" value="${pct(st.frStd)||''}" placeholder="0" style="width:6em"></label><label>Freight $ for this project only<input id="fr" inputmode="decimal" value="${esc(ownVal(s.project,'fr'))}" placeholder="${r2(T.cost*o.frPct/100)} (${o.frPct}%)" style="width:10em"></label><label>Jobsite city<input id="city" value="${esc(((st.bid||{})[s.project]||{}).city||'')}" placeholder="${esc(o.city||'City')}" style="width:9em"></label><label>Jobsite ZIP<input id="zip" inputmode="numeric" value="${esc(((st.bid||{})[s.project]||{}).zip||'')}" placeholder="${esc(o.zip||'ZIP')}" style="width:6em"></label><label>Sales tax %<input id="tax" inputmode="decimal" value="${esc(ownVal(s.project,'tax'))}" placeholder="${o.tax||'not set'}" style="width:6em"></label><label>Tax freight?<select id="frTax"><option value="">${(x=>FR_STATE[x]?`By state, ${x}: ${bidOpt({project:s.project}).frTax=='A'?T.frTaxed?'yes, estimate':'no, actual cost':'yes'}`:x?'State not checked: yes':'Add ZIP: yes')(zipState(o.zip))}</option>${['Y','N'].map(v=>`<option value="${v}" ${((st.bid||{})[s.project]||{}).frTax==v?'selected':''}>${v=='Y'?'Yes':'No'}</option>`).join('')}</select></label><label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px"><input type="checkbox" id="resale" ${o.resale?'checked':''} style="width:22px;height:22px;min-height:0"> Resale certificate on file, no sales tax</label><label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px"><input type="checkbox" id="lot" ${o.lot?'checked':''} style="width:22px;height:22px;min-height:0"> Quote as one lot price</label>
   <span class="raw">Cost ${money(T.cost)} · Sell ${money(T.sell)} · Margin ${money(T.margin)}${T.sell?' ('+T.pct.toFixed(1)+'%)':''} · Freight ${money(T.fr)||'$0.00'}${T.tax||T.resale?'':' · <span class="over">No sales tax rate set for this project and ZIP</span>'}${T.tax&&T.fr&&zipState(T.zip)=='other'?' · <span class="over">Check if this state taxes freight; it is taxed for now</span>':''}</span></div>
   ${wait?`<p class="cf">${wait} alternate${wait==1?'':'s'} waiting for the client's answer. The proposal has a box to check for each one; tick "Client approved" below when they say yes, or change the product back to the specified one.</p>`:''}
+  ${propHtml(s)}
   <details class="raw"><summary>Paste company settings</summary><p>Copy the settings line from the Bid_Terms tab of the Lume Register. It sets the standard markup, freight and each project's sales tax in this browser.</p><input id="stdset" aria-label="Company settings line" autocomplete="off" style="width:100%;max-width:40em"></details>
   <div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Manufacturer and code</th><th class="num">Qty</th><th class="num">Unit cost</th><th>Lead time</th><th class="num">Unit sell</th><th class="num">Extended sell</th></tr></thead><tbody>${B.map(b=>`<tr><td class="tag" data-l="Type">${esc(b.sp.tag)}</td><td data-l="Product">${esc(b.pick.mfr)}<div class="raw"><code>${esc(b.ocode)}</code></div>${b.isAlt?`<label class="raw" style="display:flex;align-items:center;gap:8px;margin-top:6px"><input type="checkbox" data-altok="${esc(b.k)}" data-sel="${esc(b.sel)}" ${b.altOk?'checked':''} style="width:20px;height:20px;min-height:0"> Client approved this alternate for ${esc(b.sp.specMfr)}${b.sp.cat?' '+esc(b.sp.cat):''}</label>`:''}</td><td class="num" data-l="Qty">${b.qty||'—'}<span class="unit">${b.sp.unit}</span></td>
   <td class="num" data-l="Unit price"><input inputmode="decimal" data-price="${esc(b.k)}" value="${isFinite(b.price)?b.price:''}" aria-label="Unit cost for ${esc(b.sp.tag)}"></td><td data-l="Lead time"><input class="lead" data-lead="${esc(b.k)}" value="${esc(b.lead)}" aria-label="Lead time for ${esc(b.sp.tag)}"></td><td class="num" data-l="Unit sell">${money(b.sell)||'—'}</td><td class="num" data-l="Extended sell">${money(b.ext)||'—'}</td></tr>`).join('')}</tbody></table></div>
@@ -1324,7 +1353,7 @@ async function askAi(k){
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
 function log(m){$('log').innerHTML=m}
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('Copy was blocked by the browser')}}
-function setK(k,f,v){(st.k[k]=st.k[k]||{})[f]=v;save();touch(k.slice(0,k.lastIndexOf(':')))}
+function setK(k,f,v){(st.k[k]=st.k[k]||{})[f]=v;if(f=='pick')delete st.k[k].prod;save();touch(k.slice(0,k.lastIndexOf(':')))}
 /* ---------- team register sync ---------- */
 let REG='',KEY='';try{KEY=localStorage.getItem('lbd1key')||''}catch(e){}
 const now=()=>new Date().toISOString();
@@ -1418,6 +1447,7 @@ $('out').addEventListener('change',e=>{const t=e.target,d=t.dataset;
   else if(d.lead!=null){setK(d.lead,'lead',t.value);render()}
   else if(d.altok!=null){setK(d.altok,'altOk',t.checked?d.sel:'');render()}
   else if(t.id=='pdA'||t.id=='pdB'){const s=S[pi];s[t.id=='pdA'?'architect':'bid']=t.value;saveUp();touch(s.project);render()}
+  else if(t.id=='propf'){const f=t.files[0];t.value='';if(f)propLoad(S[pi],f)}
   else if(t.id=='mkstd'){st.mkStd=plainNum(t.value);save();S.forEach(x=>{if(ownMk(x.project)==='')touch(x.project)});render()}
   else if(t.id=='frstd'){st.frStd=plainNum(t.value);save();S.forEach(x=>{if(ownVal(x.project,'fr')==='')touch(x.project)});render()}
   else if(t.id=='stdset'){const o=readStd(t.value);if(!o.n){toast('Nothing recognised. Copy the whole settings line from Bid_Terms.');return}
