@@ -256,7 +256,7 @@ const NOM=[
  ['dim','0-10V','0-10V dimming',/0-10/,'0-10V, DIM'],['dim','DALI','DALI',/\bdali\b/,'DALI'],['dim','ELV','ELV / reverse phase',/\belv\b|reverse phase/,'ELV, REVERSE PHASE'],['dim','none','Non-dimming',/non\s?-?\s?dim/,'NON-DIM'],
  ['volt','UNV','Universal 120-277V',/\bunv\b|mvolt|120\s*[-\/]\s*277/,'UNV, MVOLT, 120/277V, 120-277'],['volt','24V','24V DC',/24\s*v/,'24V'],['volt','120','120V',/\b120\s*v?\b/,'120V'],['volt','277','277V',/\b277\s*v?\b/,'277V'],
  ['flag','em','Emergency battery',/\bem\b|emergency|battery/,'EM, EMERGENCY, BATTERY PACK'],['flag','orEqual','Or approved equal',/or (approved )?equal/,'OR EQUAL, OR APPROVED EQUAL'],['flag','noSub','No substitutions',/no substitution/,'NO SUBSTITUTIONS'],
- ['flag','omit','Not used on this project',/omitted from project|^\s*not used|\|\s*not used\b/,'NOT USED, OMITTED FROM PROJECT'],['flag','byOwner','By owner, not in bid',/by owner|owner furnished|\bofci\b|\bofoi\b/,'BY OWNER, OWNER FURNISHED, OFCI'],['flag','pc','Photocell',/photocell|\bpc\b/,'PHOTOCELL, PC'],['flag','wet','Wet or damp location',/\bwet\b|\bdamp\b|\bip\s?-?6[5-9]k?\b|\bsteam[- ]?(?:room|rated|shower)s?\b/,'WET, DAMP LABEL, IP65 AND UP, STEAM ROOM']
+ ['flag','omit','Not used on this project',/omitted from project|^\s*not used|\|\s*not used\b/,'NOT USED, OMITTED FROM PROJECT'],['flag','byOwner','By owner, not in bid',/owner[\s-]*(?:furnished|supplied|provided|purchased)|(?:furnished|supplied|provided|purchased)\s+by\s+(?:the\s+)?(?:owner|client)|(?:^|[|(;\n-])\s*by\s+owner\b|\bofci\b|\bofoi\b/,'BY OWNER, OWNER FURNISHED, FURNISHED BY OWNER, OFCI'],['flag','pc','Photocell',/photocell|\bpc\b/,'PHOTOCELL, PC'],['flag','wet','Wet or damp location',/\bwet\b|\bdamp\b|\bip\s?-?6[5-9]k?\b|\bsteam[- ]?(?:room|rated|shower)s?\b/,'WET, DAMP LABEL, IP65 AND UP, STEAM ROOM']
 ];
 const NOMX=[['40K, 35K, 4000K','Color temperature in kelvin'],['80 CRI, 90+ CRI','Color rendering index'],['LM, LM/FT','Lumens, lumens per foot'],['AFF','Above finished floor'],['SAME AS TYPE A1','Copies type A1, then applies the differences']];
 const STATE={archive:'In archive',swap:'Swap recommended',source:'Needs sourcing',owner:'By owner',out:'Left out'};
@@ -870,7 +870,7 @@ function lines(s){
     const k=s.project+':'+sp.tag,u=st.k[k]||{},m=rank(sp),a=assess(sp,m);
     const sel=u.pick==null?a.rec:u.pick;
     const hit=sel&&sel!='spec'?(m.find(x=>x.f.id==sel)||rankAll(sp).find(x=>x.f.id==sel)||(LIB.find(f=>f.id==sel)?{f:LIB.find(f=>f.id==sel),score:0,why:[]}:null)):null;
-    const pick=hit?{mfr:hit.f.mfr,family:hit.f.family,sheet:hit.f.sheet,url:hit.f.url,from:'archive',x:hit}:sel=='spec'&&sp.specMfr?{mfr:sp.specMfr,family:sp.desc.split(',')[0].toLowerCase().replace(/^\w/,c=>c.toUpperCase()),sheet:'Cut sheet requested',from:'spec'}:null;
+    const pick=sp.flags.byOwner?null:hit?{mfr:hit.f.mfr,family:hit.f.family,sheet:hit.f.sheet,url:hit.f.url,from:'archive',x:hit}:sel=='spec'&&sp.specMfr?{mfr:sp.specMfr,family:sp.desc.split(',')[0].toLowerCase().replace(/^\w/,c=>c.toUpperCase()),sheet:'Cut sheet requested',from:'spec'}:null;
     const qty=u.qty!=null&&u.qty!==''?+u.qty:(sp.qty||s.takeoff?.[sp.tag]||0);
     const sp0=s.prices?.[sp.tag]||[];
     const price=u.price!=null&&u.price!==''?+u.price:sp0[0]??NaN,lead=u.lead??sp0[1]??'';
@@ -1134,7 +1134,7 @@ function vBid(s,L){
     ${T.tax?`<tr><td></td><td colspan="${T.lot?4:5}">${esc(taxName(T))}</td><td class="num">${money(T.taxAmt)}</td><td colspan="${T.lot?1:2}"></td></tr>`:''}
     <tr class="tot"><td colspan="${T.lot?5:6}">${totName(T)}${miss?` (${miss} line${miss==1?'':'s'} not priced yet)`:''}</td><td class="num">${money(T.grand)}</td><td colspan="${T.lot?1:2}"></td></tr>
     ${T.grand?`<tr><td></td><td colspan="${T.lot?4:5}">Deposit due with order, ${DEPOSIT}%</td><td class="num">${money(T.dep)}</td><td colspan="${T.lot?1:2}"></td></tr><tr><td></td><td colspan="${T.lot?4:5}">Balance, net 30 days from invoice</td><td class="num">${money(T.bal)}</td><td colspan="${T.lot?1:2}"></td></tr>`:''}</tbody></table></div>
-    <div class="terms"><div><h3>Not included</h3><ul>${ex.map(l=>`<li>Type ${esc(l.sp.tag)}: ${esc(l.sp.flags.byOwner?'by owner':'not in this bid')}</li>`).join('')||'<li>Nothing excluded</li>'}</ul></div>
+    <div class="terms"><div><h3>Not included</h3><ul>${ex.map(l=>`<li>Type ${esc(l.sp.tag)}: ${esc(l.sp.flags.byOwner?'owner furnished':'not in this bid')}</li>`).join('')||'<li>Nothing excluded</li>'}</ul></div>
     <div><h3>Terms and notes</h3><textarea id="terms" aria-label="Terms and notes">${esc(st.terms??TERMS)}</textarea></div></div>
   </div>
   <div class="acts"><button class="solid" type="button" id="cpX">Copy for Excel</button><button type="button" id="cpT">Copy as email text</button></div>`;
