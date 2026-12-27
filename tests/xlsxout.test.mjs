@@ -8,6 +8,8 @@ const text = b => new TextDecoder().decode(b), go = m => { const r = X.proposal(
 const a = go({});
 eq('subtotal and total with taxed freight', [a.subtotal, a.total], [273.4, 311.74]);
 eq('freight left out of the tax where it is not taxed', go({ freight: { ...base.freight, taxed: false } }).total, 310.74);
+const mk=go({ markup: { label: 'Fixture Mark-Up', pct: 10 } });
+eq('mark-up line sits under freight and is taxed', [mk.total, mk.t.indexOf('ESTIMATED FREIGHT') < mk.t.indexOf('FIXTURE MARK-UP'), mk.t.indexOf('FIXTURE MARK-UP') < mk.t.indexOf('STATE SALES TAX')], [341.81, true, true]);
 eq('no sales tax with a resale certificate', go({ tax: { label: 'State Sales Tax, not charged', none: 1 } }).total, 283.4);
 eq('one lot price shows no unit prices', (r => [r.subtotal, /UNIT PRICE/.test(r.t), /<v>12\.34/.test(r.t)])(go({ lot: true, sell: 500 })), [500, false, false]);
 eq('a type without a price is marked, not counted as zero', /NOT QUOTED/.test(a.t), true);

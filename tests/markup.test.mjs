@@ -1,4 +1,4 @@
-// node tests/markup.test.mjs : one standard markup for every project, added to fixture cost, never to freight
+// node tests/markup.test.mjs : one standard markup for every project, on its own line, never in a unit price or on freight
 import { readFileSync } from 'node:fs';
 const h=readFileSync(new URL('../index.html',import.meta.url),'utf8'),a=h.indexOf('const ownMk='),b=h.indexOf('const TERMS=',a);
 if(a<0||b<0)throw new Error('markup code moved');
@@ -6,17 +6,17 @@ const pn=/const plainNum=.*?(?=\n)/.exec(h)||/function plainNum\(.*?(?=\n)/.exec
 const run=st=>new Function('st','S','pi',pn[0]+'\n'+h.slice(a,b)+';return {bidOpt,bidRows,bidTot,readStd,stdTax,zipState,label:T=>[subName(T),frName(T),taxName(T),totName(T)]}')(st,[],0);
 const eq=(m,g,w)=>{const p=JSON.stringify(g)===JSON.stringify(w);if(!p)process.exitCode=1;console.log((p?'PASS ':'FAIL ')+m+(p?'':'  got '+JSON.stringify(g)))};
 const s={project:'P'},L=[{pick:{},sp:{flags:{}},price:100,qty:3},{pick:{},sp:{flags:{}},price:NaN,qty:2}];
-const tot=st=>{const R=run(st);const B=R.bidRows(L,s);return [B[0].sell,R.bidTot(B,s)]};
-let [sell,T]=tot({mkStd:'20',bid:{P:{fr:'50'}}});
-eq('markup is added to cost',sell,120);eq('freight carries no markup',[T.sell,T.fr,T.grand],[360,50,410]);
-eq('a project can set its own',tot({mkStd:'20',bid:{P:{mk:'8'}}})[0],108);
-eq('own markup of zero is kept',tot({mkStd:'20',bid:{P:{mk:'0'}}})[0],100);
-eq('a cleared project goes back to standard',tot({mkStd:'20',bid:{P:{mk:''}}})[0],120);
-eq('no standard set means no markup',tot({})[0],100);
+const tot=st=>{const R=run(st);const B=R.bidRows(L,s);const T=R.bidTot(B,s);return [T.mkAmt,T,B[0].sell]};
+let [mk,T,unit]=tot({mkStd:'20',bid:{P:{fr:'50'}}});
+eq('markup is its own line; the unit price stays at cost',[unit,T.sell,mk],[100,300,60]);eq('freight carries no markup',[T.fr,T.grand],[50,410]);
+eq('a project can set its own',tot({mkStd:'20',bid:{P:{mk:'8'}}})[0],24);
+eq('own markup of zero is kept',tot({mkStd:'20',bid:{P:{mk:'0'}}})[0],0);
+eq('a cleared project goes back to standard',tot({mkStd:'20',bid:{P:{mk:''}}})[0],60);
+eq('no standard set means no markup',tot({})[0],0);
 eq('no company markup is written in the public code',/mkStd\s*(\?\?|\|\|)\s*['"]?\d/.test(h),false);
 const full=run({mkStd:'20',frStd:'5',bid:{P:{tax:'10',zip:'00000'}}}),F=full.bidTot(full.bidRows(L,s),s);
 eq('freight is a share of cost, before markup',F.fr,15);
-eq('tax covers fixtures and freight',[F.sub,F.taxAmt,F.grand],[375,37.5,412.5]);
+eq('tax covers fixtures, mark-up and freight',[F.sub,F.taxAmt,F.grand],[375,37.5,412.5]);
 eq('deposit and balance add up to the total',[F.dep,F.bal],[206.25,206.25]);
 eq('a typed freight amount wins, even zero',[tot({frStd:'5',bid:{P:{fr:'9'}}})[1].fr,tot({frStd:'5',bid:{P:{fr:'0'}}})[1].fr],[9,0]);
 eq('no rate means no tax',tot({frStd:'5'})[1].taxAmt,0);
