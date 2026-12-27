@@ -1090,7 +1090,9 @@ function vReqs(s,bid){
   <div class="reqs">${M.map(m=>{const r=(st.rq||{})[s.project+':'+m]||{};return `<section class="req"><header><h2>${esc(m)}</h2><button type="button" data-copyreq="${esc(m)}">Copy email</button></header>
   <div class="opts" style="margin:0 0 8px"><button type="button" class="small" data-rq="${esc(m)}" data-f="sent" aria-pressed="${!!r.sent}">${r.sent?'Sent '+esc(fmtD(r.sent)):'Mark sent'}</button><button type="button" class="small" data-rq="${esc(m)}" data-f="recv" aria-pressed="${!!r.recv}">${r.recv?'Quote in '+esc(fmtD(r.recv)):'Mark quote received'}</button>${r.sent&&!r.recv?`<span class="raw" style="align-self:center">Waiting ${Math.max(0,Math.round((Date.now()-new Date(r.sent+'T12:00').getTime())/864e5))} days</span>`:''}</div><pre>${esc(reqText(s,m,by[m]))}</pre></section>`}).join('')||'<div class="empty">Nothing is in the bid yet.</div>'}</div>`;
 }
-function bidOpt(s){const b=(st.bid||{})[s.project]||{};return {mk:b.mk===''||b.mk==null?0:+b.mk||0,fr:+b.fr||0,lot:!!b.lot}}
+const ownMk=p=>{const v=((st.bid||{})[p]||{}).mk;return v==null||String(v).trim()===''?'':plainNum(String(v))}; // a project's own markup, '' = use the standard one
+const stdMk=()=>{const n=+st.mkStd;return n>0?n:0};
+function bidOpt(s){const b=(st.bid||{})[s.project]||{},m=ownMk(s.project);return {mk:m===''?stdMk():Math.max(0,+m||0),fr:+b.fr||0,lot:!!b.lot}}
 const r2=n=>Math.round(n*100)/100;
 function bidRows(L,s){const o=bidOpt(s||S[pi]);return L.filter(l=>l.pick&&!l.sp.flags.byOwner).map(l=>{const sell=isFinite(l.price)?r2(l.price*(1+o.mk/100)):NaN;return {...l,cost:l.qty&&isFinite(l.price)?l.price*l.qty:NaN,sell,ext:isFinite(sell)&&l.qty?r2(sell*l.qty):NaN}})}
 function bidTot(B,s){const o=bidOpt(s),cost=B.reduce((a,b)=>a+(isFinite(b.cost)?b.cost:0),0),sell=B.reduce((a,b)=>a+(isFinite(b.ext)?b.ext:0),0);return {cost,sell,fr:o.fr,grand:sell+o.fr,margin:sell-cost,pct:sell?(sell-cost)/sell*100:0,lot:o.lot}}
@@ -1099,8 +1101,8 @@ const TERMS='Prices valid 30 days from quote date.\nFreight to jobsite included,
 function vBid(s,L){
   const B=bidRows(L,s),T=bidTot(B,s),o=bidOpt(s),miss=B.filter(b=>!isFinite(b.ext)).length,ex=L.filter(l=>!l.pick);
   const today=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-  return `<div class="lede"><div><h2>Pricing and bid package</h2><p>Enter the manufacturer's cost per unit and lead time as quotes come in. Markup turns cost into the sell price on the quote; freight is added as one line. Cost and margin stay on this screen and never go on the quote.</p></div></div>
-  <div class="pd"><label>Markup %<input id="mk" inputmode="decimal" value="${o.mk||''}" placeholder="0" style="width:6em"></label><label>Freight $<input id="fr" inputmode="decimal" value="${o.fr||''}" placeholder="0" style="width:8em"></label><label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px"><input type="checkbox" id="lot" ${o.lot?'checked':''} style="width:22px;height:22px;min-height:0"> Quote as one lot price</label>
+  return `<div class="lede"><div><h2>Pricing and bid package</h2><p>Enter the manufacturer's cost per unit and lead time as quotes come in. Markup is added to each fixture's cost to make the sell price: a $100 fixture at 20% sells for $120. The standard markup covers every project unless one has its own. Freight is added as one line with no markup. Cost and margin stay on this screen and never go on the quote.</p></div></div>
+  <div class="pd"><label>Standard markup %, all projects<input id="mkstd" inputmode="decimal" value="${stdMk()||''}" placeholder="0" style="width:6em"></label><label>Markup % for this project only<input id="mk" inputmode="decimal" value="${esc(ownMk(s.project))}" placeholder="${stdMk()} (standard)" style="width:9em"></label><label>Freight $<input id="fr" inputmode="decimal" value="${o.fr||''}" placeholder="0" style="width:8em"></label><label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px"><input type="checkbox" id="lot" ${o.lot?'checked':''} style="width:22px;height:22px;min-height:0"> Quote as one lot price</label>
   <span class="raw">Cost ${money(T.cost)} · Sell ${money(T.sell)} · Margin ${money(T.margin)}${T.sell?' ('+T.pct.toFixed(1)+'%)':''}</span></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Manufacturer and code</th><th class="num">Qty</th><th class="num">Unit cost</th><th>Lead time</th><th class="num">Unit sell</th><th class="num">Extended sell</th></tr></thead><tbody>${B.map(b=>`<tr><td class="tag" data-l="Type">${esc(b.sp.tag)}</td><td data-l="Product">${esc(b.pick.mfr)}<div class="raw"><code>${esc(b.ocode)}</code></div></td><td class="num" data-l="Qty">${b.qty||'—'}<span class="unit">${b.sp.unit}</span></td>
   <td class="num" data-l="Unit price"><input inputmode="decimal" data-price="${esc(b.k)}" value="${isFinite(b.price)?b.price:''}" aria-label="Unit cost for ${esc(b.sp.tag)}"></td><td data-l="Lead time"><input class="lead" data-lead="${esc(b.k)}" value="${esc(b.lead)}" aria-label="Lead time for ${esc(b.sp.tag)}"></td><td class="num" data-l="Unit sell">${money(b.sell)||'—'}</td><td class="num" data-l="Extended sell">${money(b.ext)||'—'}</td></tr>`).join('')}</tbody></table></div>
@@ -1238,7 +1240,7 @@ const KINDS=[['downlight','ea','Downlight'],['troffer','ea','Troffer or flat pan
 const GRADES=[['basic','Basic'],['standard','Standard'],['high','High end']];
 const walks=()=>st.walks=st.walks||[];
 const walkOf=()=>walks().find(w=>w.id==st.walk)||null;
-function newWalk(){const w={id:'w'+Date.now().toString(36),name:'',n:{},grade:'standard',mk:st.walkMk??'',budget:'',need:'',notes:'',at:today()};walks().unshift(w);st.walk=w.id;save();return w}
+function newWalk(){const w={id:'w'+Date.now().toString(36),name:'',n:{},grade:'standard',mk:stdMk()||st.walkMk||'',budget:'',need:'',notes:'',at:today()};walks().unshift(w);st.walk=w.id;save();return w}
 // one shape for both a walk-through and a schedule: cost range, time and how firm the numbers are
 function siteFacts(){
   const w=walkOf();
@@ -1385,6 +1387,7 @@ $('out').addEventListener('change',e=>{const t=e.target,d=t.dataset;
   else if(d.price!=null){setK(d.price,'price',t.value);render()}
   else if(d.lead!=null){setK(d.lead,'lead',t.value);render()}
   else if(t.id=='pdA'||t.id=='pdB'){const s=S[pi];s[t.id=='pdA'?'architect':'bid']=t.value;saveUp();touch(s.project);render()}
+  else if(t.id=='mkstd'){st.mkStd=plainNum(t.value);save();S.forEach(x=>{if(ownMk(x.project)==='')touch(x.project)});render()}
   else if(t.id=='mk'||t.id=='fr'){const s=S[pi];(st.bid=st.bid||{})[s.project]={...(st.bid[s.project]||{}),[t.id]:t.value};touch(s.project);render()}
   else if(t.id=='lot'){const s=S[pi];(st.bid=st.bid||{})[s.project]={...(st.bid[s.project]||{}),lot:t.checked};touch(s.project);render()}
   else if(t.id=='siteJob'){if(t.value=='new')newWalk();else if(/^w/.test(t.value))st.walk=t.value;else{st.walk='';pi=+t.value;st.pi=pi}save();render()}
