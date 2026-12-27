@@ -38,3 +38,4 @@ eq('no certificate: tax is charged',rs(),[37.5,412.5,206.25]);
 eq('resale certificate: no sales tax on fixtures or freight',[rs({resale:'Y'}),rs({},1)],[[0,375,187.5],[0,375,187.5]]);
 eq('a certificate can be turned off for one project',rs({resale:'N'},1)[0],37.5);
 eq('certificate is read from the settings line',run({}).readStd('tax:A=00000@10+Y+R|tax:B=00000@10+A').tax,{a:{zip:'00000',rate:'10',fr:'Y',resale:1},b:{zip:'00000',rate:'10',fr:'A'}});
+eq('balance wording is the same on screen, in both copies and in the terms',(h.match(/net 30 days from invoice of materials/g)||[]).length,4);
