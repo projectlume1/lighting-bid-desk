@@ -239,6 +239,7 @@ html:has(.onsite){scroll-padding-top:120px}.site{max-width:40em}.sjob,.sq label{
 <script src="lib/cutsheets.js"></script>
 <script src="lib/scan.js"></script>
 <script src="lib/proposal.js"></script>
+<script src="lib/xlsxout.js"></script>
 <script src="lib/order.js"></script>
 <script>
 {
@@ -407,7 +408,7 @@ async function readFile(f){
   if(/\.xlsx?$/i.test(f.name)){
     if(!window.XLSX)throw new Error('Excel reader did not load. Save the sheet as CSV.');
     const wb=XLSX.read(await f.arrayBuffer(),{type:'array',sheetRows:3000}),out=[];
-    if(wb.SheetNames.some(n=>PROP.isProposal(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true,blankrows:false}))))throw new Error('this is a pricing proposal, not a schedule. Open its project, go to Bid package and use Load pricing proposal.');
+    if(wb.SheetNames.some(n=>PROP.isProposal(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true,blankrows:false}))))throw new Error('this is a finished proposal, not a lighting schedule. Start a bid from the schedule; the proposal is made from it under Bid package.');
     for(const sn of wb.SheetNames){const s=toSchedule(XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false}),{...info,project:info.project+(wb.SheetNames.length>1?' · '+sn:''),reader:'Excel'});if(s&&s.rows.length)out.push(s)}
     return out;
   }
@@ -531,7 +532,7 @@ function parse(s,row,seen){
   if(fi>=0&&row.cells[fi])sp.finish=row.cells[fi].replace(/[~\s]+/g,' ').trim();
   else for(const x of String(sp.desc||'').toLowerCase().split(/[.;,]\s*/)){const m=x.match(FC);if(m&&(/finish|painted|\bcolou?r\b/.test(x)||new RegExp(m[1]+'\\s+(trim|housing|shade|bevel|baffle|reflector)').test(x))){sp.finish=m[1]+(/bevel/.test(x)?' bevel':/reflector/.test(x)?' reflector':'');break}}
   if(!sp.finish)finishFrom(sp,pc,FC);
-  const qt=R.qty!=null?c('qty'):'';sp.qty=num(qt);sp.unit=/ft/i.test(qt)||sp.perFt||sp.category=='tape'?'ft':'ea';
+  const qt=R.qty!=null?c('qty'):'';sp.qty=num(qt);sp.unit=sp.wU=='/sq ft'?'sq ft':/ft/i.test(qt)||sp.perFt||sp.wPerFt||sp.category=='tape'?'ft':'ea';
   // "Same as L1, except ...": whatever this row does not say comes from that row
   if(from&&from!==sp){for(const g of [['cct','ccts','cctAll'],['cri','criPlus'],['watts','wU','wAll']])if(sp[g[0]]==null)for(const k of g)sp[k]=from[k];
     for(const k of ['category','mount','volt','dim','drv','beam','size','shape','finish','mfr','series'])if(sp[k]==null||sp[k]==='')sp[k]=from[k];
@@ -1127,19 +1128,21 @@ const pct=v=>{const n=+v;return n>0&&n<100?n:0},DEPOSIT=50;
 const ownVal=(p,k)=>{const v=((st.bid||{})[p]||{})[k];return v==null||String(v).trim()===''?'':plainNum(String(v))};
 const projKey=p=>String(p||'').toLowerCase().replace(/^\s*(equinox|eqx|equ)[\s_-]+/,'').replace(/[^a-z0-9]/g,'');
 // tax rate by jobsite, from the pasted company settings: an exact project name first, then the same place name inside a longer one
-const stdTax=p=>{const T=st.taxBy||{},k=projKey(p);if(T[k])return T[k];const f=Object.keys(T).filter(x=>x.length>5&&k.length>5&&(k.includes(x)||x.includes(k)));return f.length==1?T[f[0]]:null};
+const stdFor=(T,p)=>{T=T||{};const k=projKey(p);if(T[k])return T[k];const f=Object.keys(T).filter(x=>x.length>5&&k.length>5&&(k.includes(x)||x.includes(k)));return f.length==1?T[f[0]]:null},stdTax=p=>stdFor(st.taxBy,p);
 // does the state tax freight? Y yes, A only when it is an estimate. Checked Dec 2026 against each state's own tax site; a state not listed is taxed and flagged
 const FR_STATE={FL:'Y',TN:'Y',CA:'A',NJ:'Y',NY:'Y',TX:'Y'};
 const zipState=z=>{if(!/^\d{5}$/.test(z))return '';const n=+z.slice(0,3);return n>=320&&n<=349&&n!=340?'FL':n>=370&&n<=385?'TN':n>=900&&n<=961?'CA':n>=70&&n<=89?'NJ':n==5||n>=100&&n<=149?'NY':n==733||n>=750&&n<=799||n==885?'TX':'other'};
 function bidOpt(s){const b=(st.bid||{})[s.project]||{},m=ownMk(s.project),f=ownVal(s.project,'fr'),t=ownVal(s.project,'tax'),d=stdTax(s.project);
   const resale=b.resale?b.resale=='Y':!!(d&&d.resale); // certificate on file: no sales tax at all
-  return {resale,mk:m===''?stdMk():Math.max(0,+m||0),fr:f===''?null:Math.max(0,+f||0),frPct:pct(st.frStd),tax:t===''?(d&&(!b.zip||String(b.zip).trim()==d.zip)?pct(d.rate):0):pct(t), /* a rate never follows a changed ZIP */frTax:/^[YN]$/.test(b.frTax)?b.frTax:FR_STATE[zipState(String(b.zip||(d&&d.zip)||'').trim())]||'Y',zip:String(b.zip||(d&&d.zip)||'').trim(),city:String(b.city||(d&&(!b.zip||String(b.zip).trim()==d.zip)&&d.city)||'').trim(),lot:!!b.lot}}
+  return {resale,mk:m===''?stdMk():Math.max(0,+m||0),fr:f===''?null:Math.max(0,+f||0),frPct:pct(st.frStd),tax:t===''?(d&&(!b.zip||String(b.zip).trim()==d.zip)?pct(d.rate):0):pct(t), /* a rate never follows a changed ZIP */frTax:/^[YN]$/.test(b.frTax)?b.frTax:FR_STATE[zipState(String(b.zip||(d&&d.zip)||'').trim())]||'Y',zip:String(b.zip||(d&&d.zip)||'').trim(),city:String(b.city||(d&&(!b.zip||String(b.zip).trim()==d.zip)&&d.city)||'').trim(),addr:String(b.addr||(d&&(!b.zip||String(b.zip).trim()==d.zip)&&stdFor(st.addrBy,s.project))||'').trim(),cust:String(b.cust||'').trim(),lot:!!b.lot}}
 // company settings as one line, copied from the private Bid_Terms tab: markup=..|freight=..|tax:PROJECT=ZIP CITY@RATE+F, and +R at the end once a resale certificate is on file
 // F says if that state taxes freight: Y yes, N no, A only when it is an estimate (an actual carrier cost, typed in as dollars, is not taxed)
 function readStd(t){const o={tax:{}};for(const x of String(t).split('|')){let m;
-  if(m=/^\s*(markup|freight)\s*=\s*([\d.]+)\s*%?\s*$/i.exec(x)){if(+m[2]<100)o[m[1].toLowerCase()]=m[2]}
+  if(m=/^\s*co:(.+)$/i.exec(x))o.co=m[1].split(';').map(y=>y.trim()).filter(Boolean).join('\n');
+  else if((m=/^\s*addr:(.+?)=(.+)$/i.exec(x))&&projKey(m[1])){(o.addr=o.addr||{})[projKey(m[1])]=m[2].trim()}
+  else if(m=/^\s*(markup|freight)\s*=\s*([\d.]+)\s*%?\s*$/i.exec(x)){if(+m[2]<100)o[m[1].toLowerCase()]=m[2]}
   else if(m=/^\s*tax:(.+?)=\s*(\d{5})\s*([a-z][a-z .'-]*?)?\s*@\s*([\d.]+)\s*%?\s*(?:\+\s*([YNA]))?\s*(\+\s*R)?\s*$/i.exec(x))if(+m[4]<20&&projKey(m[1]))o.tax[projKey(m[1])]={zip:m[2],rate:m[4],fr:(m[5]||'Y').toUpperCase(),...(m[3]?{city:m[3]}:{}),...(m[6]?{resale:1}:{})}}
-  o.n=(o.markup!=null)+(o.freight!=null)+Object.keys(o.tax).length;return o}
+  o.n=(o.markup!=null)+(o.freight!=null)+Object.keys(o.tax).length+(o.co?1:0);return o}
 const r2=n=>Math.round(n*100)/100;
 function bidRows(L,s){const o=bidOpt(s||S[pi]);return L.filter(l=>l.pick&&!l.sp.flags.byOwner).map(l=>{const sell=isFinite(l.price)?r2(l.price*(1+o.mk/100)):NaN;return {...l,cost:l.qty&&isFinite(l.price)?l.price*l.qty:NaN,sell,ext:isFinite(sell)&&l.qty?r2(sell*l.qty):NaN}})}
 function bidTot(B,s){const o=bidOpt(s),cost=B.reduce((a,b)=>a+(isFinite(b.cost)?b.cost:0),0),sell=B.reduce((a,b)=>a+(isFinite(b.ext)?b.ext:0),0);const fr=o.fr==null?r2(cost*o.frPct/100):o.fr,sub=r2(sell+fr),frTaxed=o.frTax=='Y'||o.frTax=='A'&&o.fr==null,tax=o.resale?0:o.tax,taxAmt=r2((sell+(frTaxed?fr:0))*tax/100),grand=r2(sub+taxAmt),dep=r2(grand*DEPOSIT/100);return {cost,sell,fr,sub,frEst:o.fr==null,frTaxed,city:o.city,resale:o.resale,tax,zip:o.zip,taxAmt,grand,dep,bal:r2(grand-dep),margin:sell-cost,pct:sell?(sell-cost)/sell*100:0,lot:o.lot}}
@@ -1154,10 +1157,10 @@ function vBid(s,L){
   const B=bidRows(L,s),T=bidTot(B,s),o=bidOpt(s),miss=B.filter(b=>!isFinite(b.ext)).length,ALT=B.filter(b=>b.isAlt),wait=ALT.filter(b=>!b.altOk).length,ex=L.filter(l=>!l.pick);
   const today=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
   return `<div class="lede"><div><h2>Pricing and bid package</h2><p>Enter the manufacturer's cost per unit and lead time as quotes come in. Markup is added to each fixture's cost to make the sell price: a $100 fixture at 20% sells for $120. The standard markup covers every project unless one has its own. Freight is a share of total fixture cost, with no markup. Whether freight is taxed is set by the state of the jobsite ZIP. In California a freight amount you type in is treated as the actual carrier cost and is not taxed; the standard percent is an estimate, so it is. Cost and margin stay on this screen and never go on the quote.</p></div></div>
-  <div class="pd"><label>Standard markup %, all projects<input id="mkstd" inputmode="decimal" value="${stdMk()||''}" placeholder="0" style="width:6em"></label><label>Markup % for this project only<input id="mk" inputmode="decimal" value="${esc(ownMk(s.project))}" placeholder="${stdMk()} (standard)" style="width:9em"></label><label>Standard freight % of fixture cost<input id="frstd" inputmode="decimal" value="${pct(st.frStd)||''}" placeholder="0" style="width:6em"></label><label>Freight $ for this project only<input id="fr" inputmode="decimal" value="${esc(ownVal(s.project,'fr'))}" placeholder="${r2(T.cost*o.frPct/100)} (${o.frPct}%)" style="width:10em"></label><label>Jobsite city<input id="city" value="${esc(((st.bid||{})[s.project]||{}).city||'')}" placeholder="${esc(o.city||'City')}" style="width:9em"></label><label>Jobsite ZIP<input id="zip" inputmode="numeric" value="${esc(((st.bid||{})[s.project]||{}).zip||'')}" placeholder="${esc(o.zip||'ZIP')}" style="width:6em"></label><label>Sales tax %<input id="tax" inputmode="decimal" value="${esc(ownVal(s.project,'tax'))}" placeholder="${o.tax||'not set'}" style="width:6em"></label><label>Tax freight?<select id="frTax"><option value="">${(x=>FR_STATE[x]?`By state, ${x}: ${bidOpt({project:s.project}).frTax=='A'?T.frTaxed?'yes, estimate':'no, actual cost':'yes'}`:x?'State not checked: yes':'Add ZIP: yes')(zipState(o.zip))}</option>${['Y','N'].map(v=>`<option value="${v}" ${((st.bid||{})[s.project]||{}).frTax==v?'selected':''}>${v=='Y'?'Yes':'No'}</option>`).join('')}</select></label><label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px"><input type="checkbox" id="resale" ${o.resale?'checked':''} style="width:22px;height:22px;min-height:0"> Resale certificate on file, no sales tax</label><label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px"><input type="checkbox" id="lot" ${o.lot?'checked':''} style="width:22px;height:22px;min-height:0"> Quote as one lot price</label>
+  <div class="pd"><label>Standard markup %, all projects<input id="mkstd" inputmode="decimal" value="${stdMk()||''}" placeholder="0" style="width:6em"></label><label>Markup % for this project only<input id="mk" inputmode="decimal" value="${esc(ownMk(s.project))}" placeholder="${stdMk()} (standard)" style="width:9em"></label><label>Standard freight % of fixture cost<input id="frstd" inputmode="decimal" value="${pct(st.frStd)||''}" placeholder="0" style="width:6em"></label><label>Freight $ for this project only<input id="fr" inputmode="decimal" value="${esc(ownVal(s.project,'fr'))}" placeholder="${r2(T.cost*o.frPct/100)} (${o.frPct}%)" style="width:10em"></label><label>Customer<input id="cust" value="${esc(((st.bid||{})[s.project]||{}).cust||'')}" placeholder="${esc(crm(s.project).gc||'Name on the proposal')}" style="width:12em"></label><label>Jobsite address<input id="addr" value="${esc(((st.bid||{})[s.project]||{}).addr||'')}" placeholder="${esc(o.addr||'Street')}" style="width:16em"></label><label>Jobsite city<input id="city" value="${esc(((st.bid||{})[s.project]||{}).city||'')}" placeholder="${esc(o.city||'City')}" style="width:9em"></label><label>Jobsite ZIP<input id="zip" inputmode="numeric" value="${esc(((st.bid||{})[s.project]||{}).zip||'')}" placeholder="${esc(o.zip||'ZIP')}" style="width:6em"></label><label>Sales tax %<input id="tax" inputmode="decimal" value="${esc(ownVal(s.project,'tax'))}" placeholder="${o.tax||'not set'}" style="width:6em"></label><label>Tax freight?<select id="frTax"><option value="">${(x=>FR_STATE[x]?`By state, ${x}: ${bidOpt({project:s.project}).frTax=='A'?T.frTaxed?'yes, estimate':'no, actual cost':'yes'}`:x?'State not checked: yes':'Add ZIP: yes')(zipState(o.zip))}</option>${['Y','N'].map(v=>`<option value="${v}" ${((st.bid||{})[s.project]||{}).frTax==v?'selected':''}>${v=='Y'?'Yes':'No'}</option>`).join('')}</select></label><label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px"><input type="checkbox" id="resale" ${o.resale?'checked':''} style="width:22px;height:22px;min-height:0"> Resale certificate on file, no sales tax</label><label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px"><input type="checkbox" id="lot" ${o.lot?'checked':''} style="width:22px;height:22px;min-height:0"> Quote as one lot price</label>
   <span class="raw">Cost ${money(T.cost)} · Sell ${money(T.sell)} · Margin ${money(T.margin)}${T.sell?' ('+T.pct.toFixed(1)+'%)':''} · Freight ${money(T.fr)||'$0.00'}${T.tax||T.resale?'':' · <span class="over">No sales tax rate set for this project and ZIP</span>'}${T.tax&&T.fr&&zipState(T.zip)=='other'?' · <span class="over">Check if this state taxes freight; it is taxed for now</span>':''}</span></div>
   ${wait?`<p class="cf">${wait} alternate${wait==1?'':'s'} waiting for the client's answer. The proposal has a box to check for each one; tick "Client approved" below when they say yes, or change the product back to the specified one.</p>`:''}
-  ${propHtml(s)}
+  <details class="raw" ${st.company?'':'open'}><summary>Company heading on the proposal</summary><p>Company name on the first line, then address, phone and website, one per line. Used on every project.</p><textarea id="coname" aria-label="Company heading" rows="4" style="width:100%;max-width:40em">${esc(st.company||'')}</textarea></details>
   <details class="raw"><summary>Paste company settings</summary><p>Copy the settings line from the Bid_Terms tab of the Lume Register. It sets the standard markup, freight and each project's sales tax in this browser.</p><input id="stdset" aria-label="Company settings line" autocomplete="off" style="width:100%;max-width:40em"></details>
   <div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Manufacturer and code</th><th class="num">Qty</th><th class="num">Unit cost</th><th>Lead time</th><th class="num">Unit sell</th><th class="num">Extended sell</th></tr></thead><tbody>${B.map(b=>`<tr><td class="tag" data-l="Type">${esc(b.sp.tag)}</td><td data-l="Product">${esc(b.pick.mfr)}<div class="raw"><code>${esc(b.ocode)}</code></div>${b.isAlt?`<label class="raw" style="display:flex;align-items:center;gap:8px;margin-top:6px"><input type="checkbox" data-altok="${esc(b.k)}" data-sel="${esc(b.sel)}" ${b.altOk?'checked':''} style="width:20px;height:20px;min-height:0"> Client approved this alternate for ${esc(b.sp.specMfr)}${b.sp.cat?' '+esc(b.sp.cat):''}</label>`:''}</td><td class="num" data-l="Qty">${b.qty||'—'}<span class="unit">${b.sp.unit}</span></td>
   <td class="num" data-l="Unit price"><input inputmode="decimal" data-price="${esc(b.k)}" value="${isFinite(b.price)?b.price:''}" aria-label="Unit cost for ${esc(b.sp.tag)}"></td><td data-l="Lead time"><input class="lead" data-lead="${esc(b.k)}" value="${esc(b.lead)}" aria-label="Lead time for ${esc(b.sp.tag)}"></td><td class="num" data-l="Unit sell">${money(b.sell)||'—'}</td><td class="num" data-l="Extended sell">${money(b.ext)||'—'}</td></tr>`).join('')}</tbody></table></div>
@@ -1174,7 +1177,8 @@ function vBid(s,L){
     <div class="terms"><div><h3>Not included</h3><ul>${ex.map(l=>`<li>Type ${esc(l.sp.tag)}: ${esc(l.sp.flags.byOwner?'owner furnished':'not in this bid')}</li>`).join('')||'<li>Nothing excluded</li>'}</ul></div>
     <div><h3>Terms and notes</h3><textarea id="terms" aria-label="Terms and notes">${esc(st.terms??TERMS)}</textarea></div></div>
   </div>
-  <div class="acts"><button class="solid" type="button" id="cpX">Copy for Excel</button><button type="button" id="cpT">Copy as email text</button></div>`;
+  <div class="acts"><button class="solid" type="button" id="dlX">Download proposal (Excel)</button><button type="button" id="cpX">Copy for Excel</button><button type="button" id="cpT">Copy as email text</button></div>
+  <details class="raw"><summary>Internal testing: fill in prices from an Excel file</summary>${propHtml(s)}</details>`;
 }
 let AF={q:'',cat:'',brand:'',src:''};
 function archParts(){
@@ -1339,6 +1343,25 @@ function vSite(){
 function siteTouch(){save();const el=$('siteOut');if(el)el.innerHTML=vSiteAnswer()}
 const pmode=()=>st.pmode||(matchMedia('(max-width:760px)').matches?'site':'full');
 const vPlanArea=()=>`<div class="pm" role="group" aria-label="View"><button type="button" data-pmode="site" aria-pressed="${pmode()=='site'}">On-site check</button><button type="button" data-pmode="full" aria-pressed="${pmode()=='full'}">Estimator</button></div>${pmode()=='site'?vSite():vPlan()}`;
+// state by the first three digits of the ZIP
+const ZIP3='005NY 006PR 010MA 028RI 030NH 039ME 050VT 055MA 056VT 060CT 070NJ 100NY 150PA 197DE 200DC 201VA 202DC 206MD 220VA 247WV 270NC 290SC 300GA 320FL 340 341FL 350AL 370TN 386MS 398GA 400KY 430OH 460IN 480MI 500IA 530WI 550MN 569DC 570SD 580ND 590MT 600IL 630MO 660KS 680NE 700LA 716AR 730OK 733TX 734OK 750TX 800CO 820WY 832ID 840UT 850AZ 870NM 885TX 889NV 900CA 967HI 969 970OR 980WA 995AK'.split(' ').map(x=>[+x.slice(0,3),x.slice(3)]);
+const stateOf=z=>/^\d{5}$/.test(z)?(ZIP3.filter(x=>x[0]<=+z.slice(0,3)).pop()||[0,''])[1]:'';
+// the client's proposal as a formatted Excel file (lib/xlsxout.js). Sell prices only
+function propModel(s){
+  const L=lines(s),B=bidRows(L,s),T=bidTot(B,s),o=bidOpt(s),miss=B.filter(b=>!isFinite(b.ext)),ex=L.filter(l=>!l.pick);
+  return {company:String(st.company||'').split('\n').map(x=>x.trim()),title:miss.length?'DRAFT PROPOSAL':'PROPOSAL',customer:o.cust||crm(s.project).gc||'',project:s.project,address:o.addr,city:[o.city,[stateOf(o.zip),o.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '),date:new Date().toLocaleDateString('en-US'),quote:quoteNo(s),lot:T.lot,sell:T.sell,subtotal:subName(T),
+    rows:B.map(b=>{const P=String(b.ocode||'').split(' + ');return {type:b.sp.tag,lead:b.lead,desc:[b.pick.mfr+' '+P[0],...P.slice(1)],qty:b.qty,unit:/sq/.test(b.sp.unit)?'sq ft':/ft/.test(b.sp.unit)?'ft':'',price:b.sell,note:b.isAlt?b.basis:''}}),
+    freight:T.fr?{label:frName(T),amount:T.fr,taxed:T.frTaxed}:null,tax:T.tax?{label:taxName(T),rate:T.tax}:T.resale?{label:NOTAX,none:1}:null,total:{label:totName(T)},
+    deposit:T.grand?{label:`Deposit due with order, ${DEPOSIT}%`,pct:DEPOSIT}:null,final:{label:'Final payment, due 30 days after materials invoice'},
+    alternates:B.filter(b=>b.isAlt).map(b=>[b.sp.tag,specName(b),b.pick.mfr+' '+b.ocode,b.altOk]),excluded:ex.filter(l=>!l.sp.flags.omit).map(l=>`Type ${l.sp.tag}: ${l.sp.flags.byOwner?'owner furnished':'not in this proposal'}`),
+    notes:[...(miss.length?['Not quoted yet and not in the total: '+miss.map(b=>b.sp.tag).join(', ')+'.']:[]),...(st.terms??TERMS).split('\n').map(x=>x.trim()).filter(Boolean)],T,miss:miss.length};
+}
+function propSave(s){
+  const m=propModel(s);if(!m.rows.length){toast('Nothing in this bid yet');return}
+  const x=XOUT.proposal(m),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x.bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download=(s.project.replace(/[^\p{L}\d ._-]+/gu,' ').replace(/\s+/g,' ').trim()||'Project')+' Proposal.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  toast(m.miss?`Draft downloaded: ${m.miss} type${m.miss==1?' has':'s have'} no price yet`:'Proposal downloaded');
+}
 function bidCopy(asText){
   const s=S[pi],B=bidRows(lines(s),s),T=bidTot(B,s),terms=st.terms??TERMS;
   if(!asText){const r=[['Type','Description','Manufacturer','Catalog number','Qty','Unit',...(T.lot?[]:['Unit price','Extended']),'Lead time','Basis'],...B.map(b=>[b.sp.tag,b.pick.family,b.pick.mfr,b.ocode,b.qty,b.sp.unit,...(T.lot?[]:[isFinite(b.sell)?b.sell:'',isFinite(b.ext)?b.ext:'']),b.lead,b.basis]),...(()=>{const n=T.lot?5:6,w=(a,b)=>[...Array(n).fill(''),a,b];return [w(subName(T),T.sell),...(T.fr?[w(frName(T),T.fr)]:[]),...(T.tax?[w(taxName(T),T.taxAmt)]:T.resale?[w(NOTAX,0)]:[]),w(totName(T),T.grand),w('Deposit due with order, '+DEPOSIT+'%',T.dep),w('Final payment, due 30 days after materials invoice',T.bal)]})()];
@@ -1451,9 +1474,10 @@ $('out').addEventListener('change',e=>{const t=e.target,d=t.dataset;
   else if(t.id=='mkstd'){st.mkStd=plainNum(t.value);save();S.forEach(x=>{if(ownMk(x.project)==='')touch(x.project)});render()}
   else if(t.id=='frstd'){st.frStd=plainNum(t.value);save();S.forEach(x=>{if(ownVal(x.project,'fr')==='')touch(x.project)});render()}
   else if(t.id=='stdset'){const o=readStd(t.value);if(!o.n){toast('Nothing recognised. Copy the whole settings line from Bid_Terms.');return}
-    if(o.markup!=null)st.mkStd=o.markup;if(o.freight!=null)st.frStd=o.freight;st.taxBy={...(st.taxBy||{}),...o.tax};save();S.forEach(x=>touch(x.project));render();
+    if(o.markup!=null)st.mkStd=o.markup;if(o.freight!=null)st.frStd=o.freight;st.taxBy={...(st.taxBy||{}),...o.tax};if(o.addr)st.addrBy={...(st.addrBy||{}),...o.addr};if(o.co)st.company=o.co;save();S.forEach(x=>touch(x.project));render();
     toast(`Saved: ${o.markup!=null?'markup, ':''}${o.freight!=null?'freight, ':''}sales tax for ${Object.keys(o.tax).length} projects`)}
-  else if(/^(mk|fr|city|zip|tax|frTax)$/.test(t.id)){const s=S[pi];(st.bid=st.bid||{})[s.project]={...(st.bid[s.project]||{}),[t.id]:t.value};touch(s.project);render()}
+  else if(t.id=='coname'){st.company=t.value.trim();save();render()}
+  else if(/^(mk|fr|city|zip|tax|frTax|addr|cust)$/.test(t.id)){const s=S[pi];(st.bid=st.bid||{})[s.project]={...(st.bid[s.project]||{}),[t.id]:t.value};touch(s.project);render()}
   else if(t.id=='resale'){const s=S[pi];(st.bid=st.bid||{})[s.project]={...(st.bid[s.project]||{}),resale:t.checked?'Y':'N'};touch(s.project);render()}
   else if(t.id=='lot'){const s=S[pi];(st.bid=st.bid||{})[s.project]={...(st.bid[s.project]||{}),lot:t.checked};touch(s.project);render()}
   else if(t.id=='siteJob'){if(t.value=='new')newWalk();else if(/^w/.test(t.value))st.walk=t.value;else{st.walk='';pi=+t.value;st.pi=pi}save();render()}
@@ -1505,6 +1529,7 @@ $('out').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.cplink)copy(portalLink(d.cplink),'Portal link copied');
   if(d.revoke)revoke(d.revoke,d.cl);
   if(d.fup){const s=S.find(x=>x.project==d.fup);copy(fupText(s),'Follow-up email copied')}
+  if(t.id=='dlX')propSave(S[pi]);
   if(t.id=='cpX')copy(bidCopy(false),'Copied. Paste into Excel.');
   if(t.id=='cpT')copy(bidCopy(true),'Quote text copied')});
 
