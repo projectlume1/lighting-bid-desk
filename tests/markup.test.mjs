@@ -24,3 +24,4 @@ const R=run({}).readStd('markup=20|freight=5%|tax:EQX North_Town=00000@7.5|tax:B
 eq('settings line is read, bad parts skipped',[R.markup,R.freight,R.tax,R.n],['20','5',{northtown:{zip:'00000',rate:'7.5'}},3]);
 const Q=run({taxBy:R.tax});eq('project names match across spellings',[Q.stdTax('EQUINOX NORTH TOWN')?.rate,Q.stdTax('EQU_North Town Phase 2')?.rate,Q.stdTax('Elsewhere')],['7.5','7.5',null]);
 eq('bid terms',/Prices valid 90 days/.test(h)&&/50% deposit/.test(h)&&/net 30 days/.test(h),true);
+eq('freight is never folded into a lot price',/freight included|T\.fr&&!T\.lot/.test(h),false);
