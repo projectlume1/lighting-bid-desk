@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "note": "Cut sheet for each product series, found on the makers' own sites where possible. conf \"check\" means confirm the sheet matches before it goes in a submittal. \"match\": every word must be in the series or family; a leading = means the whole name. Links only, no project or client data.",
  "sheets": [
   {
@@ -91,14 +91,16 @@
     "Elco"
    ],
    "prefixes": [
-    "E1L"
+    "E1L",
+    "E1LDRV60"
    ],
    "not": [
     "architectural"
    ],
    "page": "https://elcolighting.com/systems/oak-system",
    "conf": "exact",
-   "checked": "2026-12-22"
+   "checked": "2026-12-22",
+   "note": "Covers the Oak fixtures and the E1LDRV60 driver"
   },
   {
    "maker": "Elco Lighting",
@@ -154,7 +156,7 @@
    "match": [
     "as9"
    ],
-   "url": "https://genledbrands.com/wp-content/uploads/2021/04/Aco_spec_ch_AS9_30OCT26.pdf",
+   "url": "https://genledbrands.com/wp-content/uploads/2021/04/Aco_spec_ch_AS9_11NOV26.pdf",
    "prefixes": [
     "CHAS9"
    ],
@@ -163,7 +165,7 @@
    ],
    "note": "Channel sheet. The RibbonLyte tape and driver have their own sheets",
    "conf": "exact",
-   "checked": "2026-12-22"
+   "checked": "2026-12-27"
   },
   {
    "maker": "Acolyte",
@@ -270,9 +272,9 @@
    "prefixes": [
     "8-OC1"
    ],
-   "note": "8 ft sheet, distributor copy, not opened to check",
-   "conf": "check",
-   "checked": "2026-12-26",
+   "note": "8 ft sheet, distributor copy",
+   "conf": "exact",
+   "checked": "2026-12-27",
    "kind": "pdf"
   },
   {
@@ -282,7 +284,13 @@
    ],
    "url": "https://www.kelvix.com/media/spec-sheets/Kelvix-UniCab-SpecSheet.pdf",
    "prefixes": [
-    "UNICAB"
+    "UNICAB",
+    "UC9",
+    "UC22",
+    "UC32",
+    "UC40",
+    "UC-JP",
+    "UC-HW"
    ],
    "page": "https://www.kelvix.com/products/fixtures/unicab/",
    "conf": "exact",
@@ -561,34 +569,34 @@
    "match": [
     "dimple sconce"
    ],
-   "url": "https://www.triodedesign.com/docs/fiches/dimplesconce_topdesignerledlightingmanufacturercompanyinnewyork-69f8a978ec6ca.pdf",
+   "url": "https://rbw.com/products/dimple-sconce",
    "aliases": [
     "RBW"
    ],
    "prefixes": [
     "DP-WS"
    ],
-   "page": "https://rbw.com/products/dimple-sconce",
-   "note": "2024 copy. The maker page has the current version",
-   "conf": "exact",
-   "checked": "2026-12-22"
+   "note": "RBW makes the spec sheet on this page: choose the options, then print",
+   "conf": "check",
+   "checked": "2026-12-27",
+   "kind": "page"
   },
   {
    "maker": "Rich Brilliant Willing",
    "match": [
     "ripple sconce"
    ],
-   "url": "https://www.triodedesign.com/docs/fiches/ripplesconce_topdesignerledlightingmanufacturercompanyinnewyork-6a422e079c4c4.pdf",
+   "url": "https://rbw.com/products/ripple-sconce",
    "aliases": [
     "RBW"
    ],
    "prefixes": [
     "RP-WS"
    ],
-   "page": "https://rbw.com/products/ripple-sconce/ripple-sconce",
-   "note": "2024 copy. The maker page has the current version",
-   "conf": "exact",
-   "checked": "2026-12-22"
+   "note": "RBW makes the spec sheet on this page: choose the options, then print",
+   "conf": "check",
+   "checked": "2026-12-27",
+   "kind": "page"
   },
   {
    "maker": "Prudential Lighting",
@@ -621,7 +629,8 @@
    ],
    "page": "https://coronetled.com/crd3-series/",
    "conf": "exact",
-   "checked": "2026-12-22"
+   "checked": "2026-12-27",
+   "note": "Direct version"
   },
   {
    "maker": "Coronet",
@@ -635,11 +644,11 @@
    "prefixes": [
     "CRD3"
    ],
-   "conf": "check",
-   "checked": "2026-12-26",
+   "conf": "exact",
+   "checked": "2026-12-27",
    "page": "https://coronetled.com/crd3-series/",
    "kind": "pdf",
-   "note": "Direct version. Linked from Coronet's page and LightAZ, not opened to check"
+   "note": "Direct version"
   },
   {
    "maker": "Ecosense",
@@ -675,7 +684,7 @@
    "match": [
     "brunswick"
    ],
-   "url": "https://kuzcolighting.com/specsheets/FM43522-5CCT%20Spec%20Sheet.pdf",
+   "url": "https://s3-us-west-2.amazonaws.com/catsy.870/FM43522-5CCT_Spec_Sheet.pdf",
    "aliases": [
     "Kuzco"
    ],
@@ -685,7 +694,7 @@
    ],
    "page": "https://kuzcolighting.com/products/brunswick-fm43522-kuzco",
    "conf": "exact",
-   "checked": "2026-12-22"
+   "checked": "2026-12-27"
   },
   {
    "maker": "Cooledge",
@@ -1411,11 +1420,10 @@
    "prefixes": [
     "FLRD"
    ],
-   "conf": "check",
-   "checked": "2026-12-24",
+   "conf": "exact",
+   "checked": "2026-12-27",
    "kind": "pdf",
-   "page": "https://coronetled.com/full-round/",
-   "note": "Linked from Coronet's page, not opened to check"
+   "page": "https://coronetled.com/full-round/"
   },
   {
    "maker": "Metalumen",
@@ -1525,7 +1533,10 @@
    "note": "1.6 in round handrail",
    "conf": "exact",
    "checked": "2026-12-24",
-   "kind": "pdf"
+   "kind": "pdf",
+   "aliases": [
+    "Organic Lighitng"
+   ]
   },
   {
    "maker": "Lodes",
@@ -2406,17 +2417,17 @@
    "match": [
     "ripple sconce"
    ],
-   "url": "https://www.triodedesign.com/docs/fiches/ripplesconce_topdesignerledlightingmanufacturercompanyinnewyork-6a422e079c4c4.pdf",
+   "url": "https://rbw.com/products/ripple-sconce",
    "aliases": [
     "Rich Brilliant Willing"
    ],
    "prefixes": [
     "RP-S24"
    ],
-   "note": "2024 dealer copy. The maker page has the current version",
+   "note": "RBW makes the spec sheet on this page: choose the options, then print",
    "conf": "check",
-   "checked": "2026-12-24",
-   "kind": "pdf"
+   "checked": "2026-12-27",
+   "kind": "page"
   },
   {
    "maker": "QTL",
@@ -2584,6 +2595,223 @@
    "conf": "exact",
    "checked": "2026-12-26",
    "kind": "pdf"
+  },
+  {
+   "maker": "AND",
+   "match": [
+    "vale pendant"
+   ],
+   "url": "https://cdn.shopify.com/s/files/1/0279/4577/files/Specsheet_-_AND_-_Vale_Pendant.pdf",
+   "aliases": [
+    "A-N-D",
+    "ANDlight"
+   ],
+   "prefixes": [
+    "VAL-1-P"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-27",
+   "kind": "pdf",
+   "note": "Maker sheet, dealer copy"
+  },
+  {
+   "maker": "AND",
+   "match": [
+    "iris ceiling",
+    "iris wall"
+   ],
+   "url": "https://cdn.shopify.com/s/files/1/0279/4577/files/Specsheet_-_AND_-_Iris_Ceiling_and_Wall.pdf",
+   "aliases": [
+    "A-N-D",
+    "ANDlight"
+   ],
+   "prefixes": [
+    "IRI-90-CW"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-27",
+   "kind": "pdf",
+   "note": "Maker sheet, dealer copy"
+  },
+  {
+   "maker": "RBW",
+   "match": [
+    "dimple dash"
+   ],
+   "url": "https://rbw.com/products/dimple-dash",
+   "aliases": [
+    "Rich Brilliant Willing"
+   ],
+   "prefixes": [
+    "DP-D-WS"
+   ],
+   "conf": "check",
+   "checked": "2026-12-27",
+   "kind": "page",
+   "note": "RBW makes the spec sheet on this page: choose the options, then print"
+  },
+  {
+   "maker": "RBW",
+   "match": [
+    "crepe sconce"
+   ],
+   "url": "https://rbw.com/products/crepe-sconce",
+   "aliases": [
+    "Rich Brilliant Willing"
+   ],
+   "prefixes": [
+    "CRP-WS"
+   ],
+   "conf": "check",
+   "checked": "2026-12-27",
+   "kind": "page",
+   "note": "RBW makes the spec sheet on this page: choose the options, then print"
+  },
+  {
+   "maker": "Scout Lighting",
+   "match": [],
+   "url": "https://scoutlighting.com/wp-content/products/components/drivers/cc/SDRVCC01060/SDRVCC01060_Full_Spec.pdf",
+   "prefixes": [
+    "SDRVCC01060"
+   ],
+   "page": "https://scoutlighting.com/driver/60-watt-0-10-led-driver/",
+   "conf": "exact",
+   "checked": "2026-12-27",
+   "kind": "pdf",
+   "note": "60 W 0-10V remote driver"
+  },
+  {
+   "maker": "Scout Lighting",
+   "match": [],
+   "url": "https://scoutlighting.com/wp-content/products/components/drivers/cc/SDRVCC01075/SDRVCC01075_Full_Spec.pdf",
+   "prefixes": [
+    "SDRVCC01075"
+   ],
+   "page": "https://scoutlighting.com/driver/75-watt-0-10/",
+   "conf": "exact",
+   "checked": "2026-12-27",
+   "kind": "pdf",
+   "note": "75 W 0-10V remote driver"
+  },
+  {
+   "maker": "USAI Lighting",
+   "match": [],
+   "url": "https://usailighting.com/contentmgr/showdetails.php/id/41856",
+   "aliases": [
+    "USAI"
+   ],
+   "prefixes": [
+    "RPD",
+    "RED-3821",
+    "RED- 3821",
+    "RED-2121",
+    "RED- 2121"
+   ],
+   "conf": "check",
+   "checked": "2026-12-27",
+   "kind": "pdf",
+   "note": "USAI remote driver and enclosure guide. Confirm the enclosure size and driver count"
+  },
+  {
+   "maker": "Oracle Lighting",
+   "match": [
+    "fpl bl led"
+   ],
+   "url": "https://cdn.gescan.com/PIM_Docs/Docs/STEP_ASSETS_PDF/282512606.pdf",
+   "aliases": [
+    "Oracle"
+   ],
+   "prefixes": [
+    "22-FPL-BL"
+   ],
+   "conf": "check",
+   "checked": "2026-12-27",
+   "kind": "pdf",
+   "note": "2 x 2 back-lit panel, distributor copy. Lists 35K, 40K and 50K; confirm the 30K option"
+  },
+  {
+   "maker": "Lithonia Lighting",
+   "match": [
+    "edgr"
+   ],
+   "url": "https://www.acuitybrands.com/products/detail/47576/Lithonia_Lighting/SOLO/Architectural-Oval-Exit",
+   "aliases": [
+    "Lithonia"
+   ],
+   "prefixes": [
+    "EDGR"
+   ],
+   "conf": "check",
+   "checked": "2026-12-27",
+   "kind": "page",
+   "note": "Spec sheet link is on this product page"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [],
+   "url": "https://genledbrands.com/wp-content/uploads/2025/09/Aco_spec_0-10VELVMLV_DimmableDriver_60W96W288W_29JUN26.pdf",
+   "prefixes": [
+    "DRVW-24-60-TRI010",
+    "DRVW-24-96-TRI010",
+    "DRVW-24-288-TRI010"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-27",
+   "kind": "pdf",
+   "note": "60, 96 and 288 W dimmable driver"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [],
+   "url": "https://genledbrands.com/wp-content/uploads/2025/09/Aco_spec_0-10VELVMLV_DimmableDriver_60W96W288W_29JUN26.pdf",
+   "prefixes": [
+    "DRVW-24-96-10P",
+    "DRVW-24-WATTAGE-10P",
+    "DRVW-24-60-10P",
+    "DRVW-24-288-10P"
+   ],
+   "conf": "check",
+   "checked": "2026-12-27",
+   "kind": "pdf",
+   "note": "Current dimmable driver, codes end TRI010. The schedule code ends 10P, so confirm the replacement"
+  },
+  {
+   "maker": "Acolyte",
+   "match": [],
+   "url": "https://genledbrands.com/wp-content/uploads/2022/11/Acolyte_SpecSheet_0-10V-Dimmable-90W-VW-WD-Driver_22APR2026.pdf",
+   "prefixes": [
+    "DRVRFWDVW2490120"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-27",
+   "kind": "pdf",
+   "note": "90 W warm dim and variable white driver"
+  },
+  {
+   "maker": "QTL",
+   "match": [],
+   "url": "https://cutsheets.qtl.lighting/pdfs/power-supply-1/QTL_QZ-PRO.pdf",
+   "prefixes": [
+    "QZ-PRO"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-27",
+   "kind": "pdf",
+   "note": "30 to 288 W power supply",
+   "page": "https://www.qtl.lighting/products/power-supplies-qz-ph0-10v/"
+  },
+  {
+   "maker": "QTL",
+   "match": [],
+   "url": "https://cutsheets.qtl.lighting/pdfs/power-supply-1/QTL_QZ-PH_0-10V.pdf",
+   "prefixes": [
+    "QZ-PH/0-10V",
+    "QZ-PH"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-27",
+   "kind": "pdf",
+   "note": "30 to 288 W power supply"
   }
  ]
 }

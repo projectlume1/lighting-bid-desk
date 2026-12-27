@@ -17,3 +17,5 @@ eq('company name is escaped and in the footer', [a.t.includes('Sample &lt;Co&gt;
 eq('nothing internal in the file', /markup|\bmargin\b|\bcost to us\b/i.test(a.t), false);
 eq('totals are live formulas', (a.t.match(/<f>/g) || []).length >= 6, true);
 eq('starts and ends like a zip', [text(a.bytes.slice(0, 2)), a.bytes[a.bytes.length - 22]], ['PK', 0x50]);
+const lk = go({ rows: [{ ...base.rows[0], link: 'https://example.com/a.pdf?x=1&y=2' }, base.rows[1]] });
+eq('cut sheet column appears only when there is a link', [/CUT SHEET/.test(a.t), /CUT SHEET/.test(lk.t), lk.t.includes('HYPERLINK(&quot;https://example.com/a.pdf?x=1&amp;y=2&quot;,&quot;View&quot;)')], [false, true, true]);
