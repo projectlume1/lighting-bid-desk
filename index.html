@@ -794,10 +794,9 @@ const CSED=[['warm dim',/warm.?dim/i],['tunable white',/tunable|variable.?white|
 // "ELCO Lighting - The Koto System" or "AXIS, DIA 2x4" in one manufacturer cell: the maker, then the series
 function csSplit(mfr,series){const m=!series&&String(mfr||'').match(/^(.+?)(?:\s+[-–]\s+|,\s+|\s+(?=["“]))["“]?(.+?)["”]?$/);return m?[m[1],m[2]]:[mfr,series||'']}
 function csChecked(sp,q){
-  const [mk,series]=csSplit(q.maker||sp.mfr,q.maker?q.series:sp.series),lead=!(sp.parts||[]).length||sp.parts[0].code==q.code;
-  const e=CSL.lookup(CSM,{maker:mk,series:'',codes:[q.code]})||(lead?CSL.lookup(CSM,{maker:mk,series,codes:[q.code]}):null);if(!e)return null;
+  const [mk,series]=csSplit(q.maker||sp.mfr,q.maker?q.series:sp.series),M=CSL.match(CSM,{maker:mk,series,codes:[q.code],part:q.part});if(!M)return null;const e=M.e;
   const pdf=(e.kind||CSL.kind(e.url))=='pdf';if(!pdf)return {page:e.url,title:e.note||'Product page'};
-  let conf=e.conf=='check'?'family':'exact',title=e.note||(e.match||[''])[0].replace(/^=/,'');
+  let conf=M.conf=='check'?'family':'exact',title=e.note||(e.match||[''])[0].replace(/^=/,'');
   for(const [n,re] of CSED)if(re.test(series)&&!re.test(e.url+' '+(e.match||[]).join(' '))){conf='family';title='The schedule asks for the '+n+' version'}
   return {url:e.url,title,conf,page:e.page||''};
 }
@@ -1159,9 +1158,9 @@ const outRows=B=>B.flatMap(b=>{const u=b.sp.unit=='ea'?'':b.sp.unit,one={tag:b.s
 // the checked cut sheet for one printed line. Only an exact match goes to a client; anything still to confirm stays on the desk
 function rowCut(b,r){const sp=r.mfr==b.sp.mfr||r.mfr==b.sp.specMfr||PROP.sameMaker(r.mfr,b.sp.mfr||'')?{...b.sp,mfr:b.sp.mfr||r.mfr}:{mfr:r.mfr,series:''};
   if(b.pick.from=='archive'&&!b.pick.x?.bod)return isUrl(b.pick.url)?{url:b.pick.url,conf:'exact'}:null;
-  // a driver, clip or enclosure is matched by its own number only, never by the fixture's series
-  const own=PROP.counted.test(r.part||''),k={code:String(r.code||'').split(' + ')[0]},s1={...sp,parts:own?[{code:'~'}]:[],series:own?'':sp.series},ck=csChecked(s1,k);
-  if(ck&&ck.url&&ck.conf=='exact')return ck;const c=cutFor(s1,k);return c&&c.url?c:null}
+  // by maker and part number first; a driver, bulb or clip never borrows the fixture's sheet
+  const own=PROP.counted.test(r.part||''),k={code:String(r.code||'').split(' + ')[0],part:own?'DRIVER':r.part||''},s1={...sp,parts:own?[{code:'~'}]:[],series:own?'':sp.series},c=cutFor(s1,k);
+  return c&&c.url?c:null}
 const extTx=r=>r.incl?'Included':money(r.ext)||'—';
 function quoteNo(s){const d=new Date();return 'Q-'+s.project.split(/\s+/).map(w=>w[0]).join('').toUpperCase().replace(/[^A-Z0-9]/g,'')+'-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
 const TERMS='Prices valid 90 days from quote date.\n50% deposit of the project total due with order. Final payment, due 30 days after materials invoice.\nFreight to jobsite, one drop, is a separate line item.\nSales tax, where shown, is estimated from the jobsite ZIP code; the rate in effect at invoice applies. No sales tax is charged once a valid resale certificate for the jobsite state is provided.\nAlternates are offered only where shown and need the client\'s written approval; all other fixtures are as specified.\nExcludes installation, lamps for owner-furnished fixtures and controls programming.\nLead times start at approved submittals and receipt of deposit.';

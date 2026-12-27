@@ -182,7 +182,7 @@
        "90° lens"
       ]
      },
-     "cutsheet": "https://www.cansandfans.com/content/spec_sheet/ELCO_koto-architectural-led-light-engine.pdf"
+     "cutsheet": "https://elcolighting.com/api/spec-sheet/koto-architectural-led-light-engine"
     },
     {
      "match": "^(ELK2818)",
@@ -214,7 +214,7 @@
     {
      "match": "^(E2LK)-?(34|35)-?(ICAD|ICA)?(?![A-Z])",
      "name": "2\" shallow IC airtight housing",
-     "cutsheet": "https://www.cansandfans.com/content/spec_sheet/ELCO_2-koto-architectural-shallow-maximum-adjustability-ic-airtight-housing.pdf",
+     "cutsheet": "https://elcolighting.com/api/spec-sheet/2-koto-architectural-maximum-adjustability-ic-airtight-housing",
      "codes": {
       "34": [
        "voltage",

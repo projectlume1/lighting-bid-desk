@@ -55,3 +55,11 @@ ok(!p, 'a sister product of the same maker is not passed off as a match');
 p = C.pick(ans(['https://genledbrands.com/acolyte/product/neon-apex/', 'Neon Apex - Acolyte'], ['https://genledbrands.com/wp-content/uploads/2021/05/Aco_spec_NeonApex_14SEP26.pdf', 'NEON APEX']), { maker: 'Acolyte', series: 'Neon Apex', codes: [] });
 ok(p?.kind == 'page', 'falls back to the product page when the PDF does not name the maker');
 ok(!C.pick('', { maker: 'X', series: 'Y' }) && !C.pick('quota', { maker: 'Xyz', series: 'Abc' }), 'empty or odd answers give nothing');
+
+// the rule: maker and the first part of the number, before any series name
+const m = (maker, series, code, part) => C.match(list, { maker, series, part, codes: code ? [code] : [] }), mu = (...a) => m(...a)?.e.url || '';
+ok(['E2LK-35-ICAD', 'E2LK35ICAD', 'E2LK-95-ICAD'].every(c => /spec-sheet\/2-koto-architectural/.test(mu('ELCO LIGHTING', 'The Koto System', c, 'RECESSED HOUSING'))), 'Elco E2LK opens the E2LK housing sheet');
+ok(/spec-sheet\/3-koto-architectural/.test(mu('Elco', 'The Koto System', 'E3LK-85-ICAD')) && /light-engine/.test(mu('Elco', '', 'ELK-21-30D')) && /light-engine/.test(mu('Elco', '', 'ELK2130D')) && /round-deep/.test(mu('Elco', '', 'ELK2818-W-MXM')) && /frosted-diffuser/.test(mu('Elco', '', 'L49')), 'each Elco part opens its own sheet');
+ok(/architectural-oak/.test(mu('Elco', 'The Oak System', 'E1AK-02-F-30')) && /oak-housings/.test(mu('Elco', 'The Oak System', 'E1LF1ICAJ-DX')), 'the number wins over the series name');
+ok(/rb_Series2SW_2.2/.test(mu('Acolyte', 'AC2 Channel + 2.2 Ribbonlyte', 'RB-90-SWS220-2.2-30', 'LED tape light')) && /ch_AS13/.test(mu('Acolyte', 'Static White Series 2 Ribbonlyte 6.0', 'CHAS13-RM', 'AS13 CHANNEL FIXTURE')), 'tape and channel each open their own sheet');
+ok(!m('Verner Panton', 'Spiegel', 'PORC-II-6W-2700K', 'BULB Porcelain II') && !m('Flos', 'Running Magnet 2.0 Spot Module', '08.8427.14', 'Fixture'), 'a bulb or another number never borrows the fixture sheet');

@@ -27,21 +27,19 @@
    ],
    "url": "https://scoutlighting.com/wp-content/2024/products/reveal/reveal_spec_2024.pdf",
    "conf": "exact",
-   "checked": "2026-12-22"
+   "checked": "2026-12-22",
+   "on": [
+    "SS-SLR"
+   ]
   },
   {
    "maker": "Elco Lighting",
    "match": [
     "koto system"
    ],
-   "url": "https://assets.elcolighting.com/s3fs-public/Elco-2-Standard-Koto-System-New-Spec-Sheets_02.pdf",
+   "url": "https://assets.elcolighting.com/s3fs-public/Elco-2-Architectural-Koto-System-New-Spec-Sheets-1-2026-12-20.pdf",
    "aliases": [
     "Elco"
-   ],
-   "prefixes": [
-    "E2LK",
-    "E3LK",
-    "ELK"
    ],
    "not": [
     "canless",
@@ -60,9 +58,9 @@
     "architectural"
    ],
    "page": "https://elcolighting.com/systems/standard-koto-system",
-   "note": "Covers the standard Koto system: housings, light engines and trims",
-   "conf": "exact",
-   "checked": "2026-12-22"
+   "note": "2 in Architectural Koto system. Used only when a part has no sheet of its own",
+   "conf": "check",
+   "checked": "2026-12-27"
   },
   {
    "maker": "Elco Lighting",
@@ -90,17 +88,13 @@
    "aliases": [
     "Elco"
    ],
-   "prefixes": [
-    "E1L",
-    "E1LDRV60"
-   ],
    "not": [
     "architectural"
    ],
    "page": "https://elcolighting.com/systems/oak-system",
-   "conf": "exact",
+   "conf": "check",
    "checked": "2026-12-22",
-   "note": "Covers the Oak fixtures and the E1LDRV60 driver"
+   "note": "Oak system. Used only when a part has no sheet of its own"
   },
   {
    "maker": "Elco Lighting",
@@ -111,11 +105,9 @@
    "aliases": [
     "Elco"
    ],
-   "prefixes": [
-    "E1AK"
-   ],
-   "conf": "exact",
-   "checked": "2026-12-22"
+   "conf": "check",
+   "checked": "2026-12-22",
+   "note": "Architectural Oak system. Used only when a part has no sheet of its own"
   },
   {
    "maker": "Acolyte",
@@ -158,7 +150,9 @@
    ],
    "url": "https://genledbrands.com/wp-content/uploads/2021/04/Aco_spec_ch_AS9_11NOV26.pdf",
    "prefixes": [
-    "CHAS9"
+    "CHAS9",
+    "CHMAG0.5",
+    "RB-90-SWMC20"
    ],
    "not": [
     "micro"
@@ -191,7 +185,9 @@
    ],
    "url": "https://genledbrands.com/wp-content/uploads/2021/04/Aco_spec_NeonSilhouettePlus_16SEP26.pdf",
    "prefixes": [
-    "NLSP"
+    "NLSP",
+    "NLSPMOUNTCLIPV2",
+    "NLSPCHV2"
    ],
    "page": "https://genledbrands.com/acolyte/product/neon-silhouette-plus/",
    "conf": "exact",
@@ -294,7 +290,10 @@
    ],
    "page": "https://www.kelvix.com/products/fixtures/unicab/",
    "conf": "exact",
-   "checked": "2026-12-22"
+   "checked": "2026-12-22",
+   "on": [
+    "ITEM"
+   ]
   },
   {
    "maker": "Cosine Lighting",
@@ -304,7 +303,10 @@
    "url": "https://cosineltg.com/wp-content/uploads/2024/04/CS-Channel-V8.pdf",
    "page": "https://cosineltg.com/composition-system/",
    "conf": "exact",
-   "checked": "2026-12-22"
+   "checked": "2026-12-22",
+   "on": [
+    "COCO"
+   ]
   },
   {
    "maker": "Cosine Lighting",
@@ -315,7 +317,10 @@
    "page": "https://cosineltg.com/composition-system/",
    "note": "The adjustable cylinder has a separate sheet on the product page",
    "conf": "exact",
-   "checked": "2026-12-22"
+   "checked": "2026-12-22",
+   "on": [
+    "COCO"
+   ]
   },
   {
    "maker": "Cosine Lighting",
@@ -325,7 +330,10 @@
    "url": "https://cosineltg.com/wp-content/uploads/2024/04/CS-Cubist-Insert-48V-V3.pdf",
    "page": "https://cosineltg.com/composition-system/",
    "conf": "exact",
-   "checked": "2026-12-22"
+   "checked": "2026-12-22",
+   "on": [
+    "COCO"
+   ]
   },
   {
    "maker": "Cosine Lighting",
@@ -345,7 +353,10 @@
    "url": "https://cosineltg.com/wp-content/uploads/dlm_uploads/2024/03/CS-Linear-Insert-Continuous-48V-V3.pdf",
    "page": "https://cosineltg.com/composition-system/",
    "conf": "exact",
-   "checked": "2026-12-22"
+   "checked": "2026-12-22",
+   "on": [
+    "COCO"
+   ]
   },
   {
    "maker": "RAB",
@@ -373,7 +384,8 @@
    ],
    "url": "https://kkdc.lighting/media/product-attachments/MOMO%20Sauna%20A008%20Spec.pdf",
    "prefixes": [
-    "MS-SA"
+    "MS-SA",
+    "KKCP-03"
    ],
    "page": "https://www.kkdc.lighting/en/products/momo-sauna/a008-280lm-m-35lm-w",
    "note": "A008 version, 8 W. R007 is a separate sheet",
@@ -518,7 +530,10 @@
     "indirect"
    ],
    "conf": "exact",
-   "checked": "2026-12-22"
+   "checked": "2026-12-22",
+   "on": [
+    "B2SQWD"
+   ]
   },
   {
    "maker": "Axis Lighting",
@@ -534,7 +549,10 @@
    ],
    "conf": "exact",
    "checked": "2026-12-24",
-   "page": "https://www.axislighting.com/products/beam-2-square-surface"
+   "page": "https://www.axislighting.com/products/beam-2-square-surface",
+   "on": [
+    "B2SQS"
+   ]
   },
   {
    "maker": "Axis Lighting",
@@ -664,7 +682,10 @@
    ],
    "page": "https://www.ecosenselighting.com/products/lumium/oxygen-3-1/",
    "conf": "exact",
-   "checked": "2026-12-22"
+   "checked": "2026-12-22",
+   "on": [
+    "O3.1"
+   ]
   },
   {
    "maker": "Ecosense",
@@ -716,7 +737,13 @@
    "page": "https://www.cooledgelighting.com/products/lighting-systems/tile-interior",
    "note": "Metric edition",
    "conf": "exact",
-   "checked": "2026-12-22"
+   "checked": "2026-12-22",
+   "on": [
+    "TACC",
+    "TCBL",
+    "EPSS",
+    "TILE"
+   ]
   },
   {
    "maker": "Cooledge",
@@ -746,7 +773,12 @@
    ],
    "page": "https://www.cooledgelighting.com/products/luminous-ceilings/skyspan",
    "conf": "exact",
-   "checked": "2026-12-22"
+   "checked": "2026-12-22",
+   "on": [
+    "SKYS",
+    "EPSS",
+    "CTR"
+   ]
   },
   {
    "maker": "Minimis",
@@ -814,8 +846,8 @@
     "curvia"
    ],
    "page": "https://lumenwerx.com/en/products/via-3-seal-perimeter",
-   "note": "2025 edition: wet ratings are written as IP codes, not WET or WETL",
-   "conf": "exact",
+   "note": "2025 edition: wet ratings are written as IP codes, not WET or WETL. The maker blocks automatic checks. Open once to confirm",
+   "conf": "check",
    "checked": "2026-12-22"
   },
   {
@@ -904,9 +936,10 @@
     "SL2RD"
    ],
    "page": "https://www.usailighting.com/2-inch-recessed-round-led-downlights-littletwos-nxt-sl2rd-ho",
-   "conf": "exact",
+   "conf": "check",
    "checked": "2026-12-24",
-   "kind": "pdf"
+   "kind": "pdf",
+   "note": "The maker blocks automatic checks. Open once to confirm"
   },
   {
    "maker": "USAI Lighting",
@@ -952,8 +985,8 @@
     "M1RD"
    ],
    "page": "https://www.usailighting.com/littleones-micro-1-25-inch-recessed-led-downlights",
-   "note": "High output, one driver per fixture. Standard output has its own sheet",
-   "conf": "exact",
+   "note": "High output, one driver per fixture. Standard output has its own sheet. The maker blocks automatic checks. Open once to confirm",
+   "conf": "check",
    "checked": "2026-12-24",
    "kind": "pdf"
   },
@@ -972,9 +1005,10 @@
     "B3RCM"
    ],
    "page": "https://www.usailighting.com/beveled-mini-complete-3-inch-recessed-led-ceiling-lights",
-   "conf": "exact",
+   "conf": "check",
    "checked": "2026-12-24",
-   "kind": "pdf"
+   "kind": "pdf",
+   "note": "The maker blocks automatic checks. Open once to confirm"
   },
   {
    "maker": "USAI Lighting",
@@ -989,9 +1023,10 @@
     "N3M"
    ],
    "page": "https://www.usailighting.com/small-in-one-mini-3-inch-recessed-lighting",
-   "conf": "exact",
+   "conf": "check",
    "checked": "2026-12-24",
-   "kind": "pdf"
+   "kind": "pdf",
+   "note": "The maker blocks automatic checks. Open once to confirm"
   },
   {
    "maker": "Zaniboni Lighting",
@@ -1070,8 +1105,8 @@
     "rgbw"
    ],
    "page": "https://www.acuitybrands.com/products/detail/1380740/mark-architectural-lighting/markcove-102/markcove-102-cove-lighting-solution-with-static-white-tunable-white-static-color-dynamic-color-and-warm-dimming",
-   "note": "Static white and static color version",
-   "conf": "exact",
+   "note": "Static white and static color version. The maker blocks automatic checks. Open once to confirm",
+   "conf": "check",
    "checked": "2026-12-24",
    "kind": "pdf"
   },
@@ -1212,7 +1247,10 @@
    "url": "https://kkdc.lighting/media/product-attachments/TIMI%20Micro%20RS07%20Spec.pdf",
    "conf": "exact",
    "checked": "2026-12-24",
-   "kind": "pdf"
+   "kind": "pdf",
+   "on": [
+    "TMC"
+   ]
   },
   {
    "maker": "Ecosense",
@@ -1228,7 +1266,10 @@
    ],
    "conf": "exact",
    "checked": "2026-12-24",
-   "kind": "pdf"
+   "kind": "pdf",
+   "on": [
+    "O3"
+   ]
   },
   {
    "maker": "DMF Lighting",
@@ -1377,7 +1418,8 @@
    "note": "Shows the 2 m black feed profile. Confirm length, finish and US version",
    "conf": "check",
    "checked": "2026-12-24",
-   "kind": "pdf"
+   "kind": "pdf",
+   "strict": true
   },
   {
    "maker": "Tegan",
@@ -1386,7 +1428,8 @@
    ],
    "url": "https://teganlighting.com/wp-content/uploads/2022/04/tegan-lighting-exterior-exton-pendant-direct-tensionedsystem-spec-sheet-453-1.pdf",
    "prefixes": [
-    "POWERSPAN CABLE"
+    "POWERSPAN CABLE",
+    "D-DM-240"
    ],
    "note": "Tension mounted system",
    "conf": "exact",
@@ -1406,7 +1449,10 @@
    "checked": "2026-12-24",
    "kind": "pdf",
    "page": "https://teganlighting.com/wp-content/uploads/2024/07/tegan-lighting-exterior-exton-cable-pendant-mount-alloptions.pdf",
-   "note": "EX5 downlight, 35 degree beam, honeycomb louver, direct cable mount. Confirm the P15 stem version"
+   "note": "EX5 downlight, 35 degree beam, honeycomb louver, direct cable mount. Confirm the P15 stem version",
+   "on": [
+    "EX5"
+   ]
   },
   {
    "maker": "Coronet",
@@ -1490,7 +1536,10 @@
    "page": "https://a-n-d.com/COLUMN-PENDANT",
    "conf": "exact",
    "checked": "2026-12-24",
-   "kind": "pdf"
+   "kind": "pdf",
+   "on": [
+    "COL"
+   ]
   },
   {
    "maker": "AND",
@@ -1536,7 +1585,11 @@
    "kind": "pdf",
    "aliases": [
     "Organic Lighitng"
-   ]
+   ],
+   "on": [
+    "012067"
+   ],
+   "strict": true
   },
   {
    "maker": "Lodes",
@@ -1573,7 +1626,10 @@
    "note": "Covers the 120 and 160",
    "conf": "exact",
    "checked": "2026-12-24",
-   "kind": "pdf"
+   "kind": "pdf",
+   "on": [
+    "BUITENHUIS"
+   ]
   },
   {
    "maker": "RBW",
@@ -1725,7 +1781,8 @@
    "checked": "2026-12-24",
    "kind": "pdf",
    "page": "https://visplay.com/en/systems/xero/downloads",
-   "note": "US and Canada drawings and instructions for Xero L. Confirm the system is Xero L"
+   "note": "US and Canada drawings and instructions for Xero L. Confirm the system is Xero L",
+   "strict": true
   },
   {
    "maker": "Roll & Hill",
@@ -1936,7 +1993,8 @@
    "note": "Sheet is the black 14 degree spot at 3000K. Confirm beam and version",
    "conf": "check",
    "checked": "2026-12-24",
-   "kind": "pdf"
+   "kind": "pdf",
+   "strict": true
   },
   {
    "maker": "CB2",
@@ -1960,10 +2018,10 @@
     "Lost Profile"
    ],
    "page": "https://wareco.co/products/colossal-pendant",
-   "conf": "exact",
+   "conf": "check",
    "checked": "2026-12-26",
    "kind": "pdf",
-   "note": "This is the 900. The dealer page has the 1250 and 1800 vertical sheets too"
+   "note": "This is the 900. The dealer page has the 1250 and 1800 vertical sheets too. The maker blocks automatic checks. Open once to confirm"
   },
   {
    "maker": "B-TD",
@@ -2286,7 +2344,8 @@
    ],
    "url": "https://genledbrands.com/wp-content/uploads/2021/04/Aco_spec_ch_AS13_04NOV26.pdf",
    "prefixes": [
-    "CHAS13"
+    "CHAS13",
+    "TILTSTANDST"
    ],
    "page": "https://genledbrands.com/acolyte/product/as13/",
    "conf": "exact",
@@ -2359,7 +2418,11 @@
    "page": "https://www.qtl.lighting/products/anybend/",
    "conf": "exact",
    "checked": "2026-12-24",
-   "kind": "pdf"
+   "kind": "pdf",
+   "on": [
+    "ANBD",
+    "BN"
+   ]
   },
   {
    "maker": "Elco Lighting",
@@ -2370,16 +2433,11 @@
    "aliases": [
     "Elco"
    ],
-   "prefixes": [
-    "E-3CKT",
-    "ECKT35",
-    "EKCL3663"
-   ],
    "not": [
     "multiples"
    ],
    "page": "https://elcolighting.com/systems/koto-max-system/3-koto-max",
-   "conf": "exact",
+   "conf": "check",
    "checked": "2026-12-24",
    "kind": "pdf"
   },
@@ -2394,9 +2452,10 @@
     "US-DP8455"
    ],
    "page": "https://originalbtc.com/products/awh-wall-light-us?country=us",
-   "conf": "exact",
+   "conf": "check",
    "checked": "2026-12-24",
-   "kind": "pdf"
+   "kind": "pdf",
+   "note": "The maker blocks automatic checks. Open once to confirm"
   },
   {
    "maker": "Lemieux",
@@ -2455,7 +2514,10 @@
    "page": "https://www.qtl.lighting/products/linear-led-strips-shield-sw-he2430/",
    "conf": "exact",
    "checked": "2026-12-24",
-   "kind": "pdf"
+   "kind": "pdf",
+   "on": [
+    "PCH"
+   ]
   },
   {
    "maker": "QTL",
@@ -2469,7 +2531,10 @@
    "page": "https://www.qtl.lighting/products/linear-led-strips-shield-sw-he2415/",
    "conf": "exact",
    "checked": "2026-12-24",
-   "kind": "pdf"
+   "kind": "pdf",
+   "on": [
+    "PCH"
+   ]
   },
   {
    "maker": "QTL",
@@ -2486,7 +2551,11 @@
    "note": "Static white WALA. Part numbers that start ZALA with 2.0 or 4.0 W are this product",
    "conf": "exact",
    "checked": "2026-12-24",
-   "kind": "pdf"
+   "kind": "pdf",
+   "on": [
+    "ZALA",
+    "BN"
+   ]
   },
   {
    "maker": "QTL",
@@ -2516,7 +2585,10 @@
    ],
    "conf": "exact",
    "checked": "2026-12-24",
-   "kind": "pdf"
+   "kind": "pdf",
+   "on": [
+    "QV"
+   ]
   },
   {
    "maker": "QTL",
@@ -2527,7 +2599,10 @@
    "page": "https://www.qtl.lighting/products/led-lighting-quova-smooth-mudin/",
    "conf": "exact",
    "checked": "2026-12-26",
-   "kind": "pdf"
+   "kind": "pdf",
+   "on": [
+    "QV"
+   ]
   },
   {
    "maker": "A-N-D",
@@ -2554,7 +2629,8 @@
    "url": "https://arch.flosusa.com/systems/running-magnet-2-0/",
    "conf": "exact",
    "checked": "2026-12-24",
-   "kind": "page"
+   "kind": "page",
+   "strict": true
   },
   {
    "maker": "Sonneman",
@@ -2579,11 +2655,6 @@
    "aliases": [
     "Elco"
    ],
-   "prefixes": [
-    "EKCL10",
-    "EKCL21",
-    "EKCL28"
-   ],
    "not": [
     "multiples",
     "3",
@@ -2592,7 +2663,7 @@
    ],
    "page": "https://elcolighting.com/systems/canless-koto-system/2-canless-koto",
    "note": "2 in canless system: power packs, LED modules and trims",
-   "conf": "exact",
+   "conf": "check",
    "checked": "2026-12-26",
    "kind": "pdf"
   },
@@ -2812,6 +2883,454 @@
    "checked": "2026-12-27",
    "kind": "pdf",
    "note": "30 to 288 W power supply"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/2-koto-architectural-maximum-adjustability-ic-airtight-housing",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/2-koto-architectural-maximum-adjustability-ic-airtight-housing",
+   "prefixes": [
+    "E2LK34",
+    "E2LK-34",
+    "E2LK35",
+    "E2LK-35",
+    "E2LK41",
+    "E2LK-41",
+    "E2LK42",
+    "E2LK-42",
+    "E2LK94",
+    "E2LK-94",
+    "E2LK95",
+    "E2LK-95"
+   ],
+   "conf": "exact",
+   "note": "E2LK 2 in Architectural Koto housing",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/3-koto-architectural-maximum-adjustability-high-lumen-ic-airtight-housing",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/3-koto-architectural-maximum-adjustability-high-lumen-ic-airtight-housing",
+   "prefixes": [
+    "E3LK53",
+    "E3LK-53",
+    "E3LK54",
+    "E3LK-54",
+    "E3LK84",
+    "E3LK-84",
+    "E3LK85",
+    "E3LK-85"
+   ],
+   "conf": "exact",
+   "note": "E3LK 3 in high lumen housing",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/3-koto-architectural-shallow-maximum-adjustability-ic-airtight-housing",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/3-koto-architectural-shallow-maximum-adjustability-ic-airtight-housing",
+   "prefixes": [
+    "E3LK76",
+    "E3LK-76",
+    "E3LK77",
+    "E3LK-77"
+   ],
+   "conf": "exact",
+   "note": "E3LK 3 in shallow housing",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/koto-architectural-led-light-engine",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/koto-architectural-led-light-engine",
+   "prefixes": [
+    "ELK19",
+    "ELK-19",
+    "ELK21",
+    "ELK-21",
+    "ELK24",
+    "ELK-24",
+    "ELK1927",
+    "ELK1930",
+    "ELK1935",
+    "ELK1940",
+    "ELK2127",
+    "ELK2130",
+    "ELK2135",
+    "ELK2140",
+    "ELK2427",
+    "ELK2430",
+    "ELK2435",
+    "ELK2440"
+   ],
+   "conf": "exact",
+   "note": "ELK19, ELK21 and ELK24 light engines",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/pex-2-round-deep-reflector",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/pex-2-round-deep-reflector",
+   "prefixes": [
+    "ELK2818"
+   ],
+   "conf": "exact",
+   "note": "2 in round deep reflector",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/pex-2-round-sleek-reflector",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/pex-2-round-sleek-reflector",
+   "prefixes": [
+    "ELK2863"
+   ],
+   "conf": "exact",
+   "note": "2 in round sleek reflector",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/pex-2-round-adjustable-reflector",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/pex-2-round-adjustable-reflector",
+   "prefixes": [
+    "ELK2829"
+   ],
+   "conf": "exact",
+   "note": "2 in round adjustable reflector",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/pex-2-round-sleek-lensed-wall-wash-reflector",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/pex-2-round-sleek-lensed-wall-wash-reflector",
+   "prefixes": [
+    "ELK2883"
+   ],
+   "conf": "exact",
+   "note": "2 in round lensed wall wash",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/koto-frosted-diffuser",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/koto-frosted-diffuser",
+   "prefixes": [
+    "L49"
+   ],
+   "conf": "exact",
+   "note": "Koto frosted diffuser",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/oak-housings-12v-ac-transformer",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/oak-housings-12v-ac-transformer",
+   "prefixes": [
+    "E1LF1"
+   ],
+   "conf": "exact",
+   "note": "Oak housing",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/1-round-recessed-oak-downlight",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/1-round-recessed-oak-downlight",
+   "prefixes": [
+    "E1L02",
+    "E1L02F"
+   ],
+   "conf": "exact",
+   "note": "1 in round Oak downlight",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/enclosed-electronic-transformer",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/enclosed-electronic-transformer",
+   "prefixes": [
+    "E1LDRV60"
+   ],
+   "conf": "exact",
+   "note": "60 W enclosed transformer",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/canless-koto-remodel-ic-power-pack",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/canless-koto-remodel-ic-power-pack",
+   "prefixes": [
+    "EKCL10RIC"
+   ],
+   "conf": "exact",
+   "note": "Canless remodel power pack",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/canless-koto-led-module",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/canless-koto-led-module",
+   "prefixes": [
+    "EKCL21"
+   ],
+   "conf": "exact",
+   "note": "Canless Koto LED module",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/pex-2-canless-round-deep-reflector",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/pex-2-canless-round-deep-reflector",
+   "prefixes": [
+    "EKCL2818",
+    "EKCL2818W"
+   ],
+   "conf": "exact",
+   "note": "2 in canless round deep reflector",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/pex-3-canless-round-sleek-reflector",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/pex-3-canless-round-sleek-reflector",
+   "prefixes": [
+    "EKCL3663",
+    "EKCL3663W"
+   ],
+   "conf": "exact",
+   "note": "3 in canless round sleek reflector",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/koto-field-changeable-lens",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/koto-field-changeable-lens",
+   "prefixes": [
+    "EP739",
+    "EP739C"
+   ],
+   "conf": "exact",
+   "note": "Koto field changeable lens",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/koto-max-led-module",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/koto-max-led-module",
+   "prefixes": [
+    "ECKT35"
+   ],
+   "conf": "exact",
+   "note": "Koto MAX LED module",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/3-koto-max-new-construction-frame",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/3-koto-max-new-construction-frame",
+   "prefixes": [
+    "E3CKT",
+    "E-3CKT"
+   ],
+   "conf": "exact",
+   "note": "3 in Koto MAX frame",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/oak-architectural-ic-new-construction-frame-downlights",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/oak-architectural-ic-new-construction-frame-downlights",
+   "prefixes": [
+    "E1DWN",
+    "E1-DWN"
+   ],
+   "conf": "exact",
+   "note": "Architectural Oak downlight frame",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/oak-architectural-ic-new-construction-frame-trimless-downlights",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/oak-architectural-ic-new-construction-frame-trimless-downlights",
+   "prefixes": [
+    "E1TRL",
+    "E1-TRL"
+   ],
+   "conf": "exact",
+   "note": "Architectural Oak trimless frame",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/1-round-recessed-architectural-oak-downlight",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/1-round-recessed-architectural-oak-downlight",
+   "prefixes": [
+    "E1AK02",
+    "E1AK-02"
+   ],
+   "conf": "exact",
+   "note": "1 in round Architectural Oak downlight",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/1-round-architectural-oak-trimless-downlight",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/1-round-architectural-oak-trimless-downlight",
+   "prefixes": [
+    "E1AK61",
+    "E1AK-61",
+    "EL01SFR"
+   ],
+   "conf": "exact",
+   "note": "1 in round Architectural Oak trimless, with spackle flange EL01SFR",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/1-round-architectural-oak-trimless-downlight",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/1-round-architectural-oak-trimless-downlight",
+   "prefixes": [
+    "ELOSFR"
+   ],
+   "conf": "check",
+   "note": "Schedule says ELOSFR; Elco lists the spackle flange as EL01SFR",
+   "checked": "2026-12-27"
+  },
+  {
+   "maker": "Elco Lighting",
+   "match": [],
+   "aliases": [
+    "Elco"
+   ],
+   "url": "https://elcolighting.com/api/spec-sheet/pex-3-round-adjustable-reflector",
+   "kind": "pdf",
+   "page": "https://elcolighting.com/items/pex-3-round-adjustable-reflector",
+   "prefixes": [
+    "ELK362"
+   ],
+   "conf": "check",
+   "note": "Schedule says ELK362; Elco has ELK3620, ELK3622, ELK3627 and ELK3629. Confirm which",
+   "checked": "2026-12-27"
   }
  ]
 }
