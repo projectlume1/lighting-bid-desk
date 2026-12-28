@@ -492,6 +492,7 @@ function parse(s,row,seen){
   if(/\n|\s\+\s|"|:\s*\S*\d|^[-_]+$|^spec/i.test(sp.mfr||'')){const P=mfrCell(sp.mfr);sp.mfr=P.maker;sp.series=P.series;sp.parts=P.parts;sp.rep=P.rep;sp.other=P.other}
   if(sp.cat){const P=/\n|\s\+\s|:\s*\S*\d/.test(sp.cat)?mfrCell(sp.cat,true):{parts:[{part:'',code:sp.cat}],other:[]};
     const had=new Set((sp.parts||[]).map(x=>norm(x.code)));sp.parts=P.parts.filter(x=>!had.has(norm(x.code))).concat(sp.parts||[]);sp.other=(sp.other||[]).concat(P.series?[P.series]:[],P.other)}
+  for(const x of sp.parts||[]){const c=CSL.trueCode(x.code);if(c!=x.code){x.printed=x.code;x.code=c}}
   {const N=(sp.parts||[]).filter(x=>x.code);if(N.length){sp.cat=N[0].code;sp.order=N.map(x=>(x.qty?'('+x.qty+') ':'')+x.code).join(' + ')}else sp.order=sp.cat;sp.tbd=(sp.parts||[]).filter(x=>!x.code);if(sp.parts)sp.parts=N}
   // every filled column of the row, under the schedule's own heading
   sp.cols=s.headers.map((h,i)=>[h,row.cells[i]||'']).filter((x,i)=>x[1]&&i!=R.tag);
