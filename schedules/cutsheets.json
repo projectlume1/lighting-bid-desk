@@ -2824,12 +2824,18 @@
    "prefixes": [
     "DRVW-24-60-TRI010",
     "DRVW-24-96-TRI010",
-    "DRVW-24-288-TRI010"
+    "DRVW-24-288-TRI010",
+    "DRVW-24-WATTAGE-TRI010",
+    "DRVW2460TRI010",
+    "DRVW2496TRI010",
+    "DRVW24288TRI010",
+    "DRVW2430",
+    "DRVW2431"
    ],
    "conf": "exact",
    "checked": "2026-12-27",
    "kind": "pdf",
-   "note": "60, 96 and 288 W dimmable driver"
+   "note": "DRVW-24 waterproof driver, 60, 96 or 288 W. Some schedules print it as DRVW2430 or DRVW2431"
   },
   {
    "maker": "Acolyte",
@@ -2839,7 +2845,8 @@
     "DRVW-24-96-10P",
     "DRVW-24-WATTAGE-10P",
     "DRVW-24-60-10P",
-    "DRVW-24-288-10P"
+    "DRVW-24-288-10P",
+    "0-10V DIMMABLE DRIVER"
    ],
    "conf": "check",
    "checked": "2026-12-27",
