@@ -492,7 +492,7 @@ function parse(s,row,seen){
   if(/\n|\s\+\s|"|:\s*\S*\d|^[-_]+$|^spec/i.test(sp.mfr||'')){const P=mfrCell(sp.mfr);sp.mfr=P.maker;sp.series=P.series;sp.parts=P.parts;sp.rep=P.rep;sp.other=P.other}
   if(sp.cat){const P=/\n|\s\+\s|:\s*\S*\d/.test(sp.cat)?mfrCell(sp.cat,true):{parts:[{part:'',code:sp.cat}],other:[]};
     const had=new Set((sp.parts||[]).map(x=>norm(x.code)));sp.parts=P.parts.filter(x=>!had.has(norm(x.code))).concat(sp.parts||[]);sp.other=(sp.other||[]).concat(P.series?[P.series]:[],P.other)}
-  for(const x of sp.parts||[]){const c=x.code?CSL.trueCode(x.code,x.maker||sp.mfr):CSL.driverFor(x.part,x.maker||sp.mfr,sp.series);if(c!=x.code){x.printed=x.code;x.code=c}}
+  for(const x of sp.parts||[]){const [mk,sr]=csSplit(x.maker||sp.mfr||'',sp.series),c=x.code?CSL.trueCode(x.code,mk):CSL.driverFor(x.part,mk,sr);if(c!=x.code){if(!x.code){const b=CSL.driverMaker(x.part,mk,sr);if(b){x.maker=b;x.by=b;x.series=''}}x.printed=x.code;x.code=c}}
   {const N=(sp.parts||[]).filter(x=>x.code);if(N.length){sp.cat=N[0].code;sp.order=N.map(x=>(x.qty?'('+x.qty+') ':'')+x.code).join(' + ')}else sp.order=sp.cat;sp.tbd=(sp.parts||[]).filter(x=>!x.code);if(sp.parts)sp.parts=N}
   // every filled column of the row, under the schedule's own heading
   sp.cols=s.headers.map((h,i)=>[h,row.cells[i]||'']).filter((x,i)=>x[1]&&i!=R.tag);
@@ -809,6 +809,7 @@ function fixSheet(f){
   f.page=f.page||(e?e.url:'')||(CSL.kind(f.url)=='page'?f.url:'');f.url='';f.sheet='';
 }
 function cutFor(sp,q){
+  if(CSL.noSheet(q.maker||sp.mfr,q.code))return {none:true,std:true};
   const m=CS[csKey(sp,q)];if(m&&isUrl(m.url))return {url:m.url,title:m.title,conf:m.conf};
   const sp0=sp;if(q.maker)sp={mfr:q.maker,series:q.series};{const [m1,s1]=csSplit(sp.mfr,sp.series);if(s1&&!sp.series)sp={...sp,mfr:m1,series:s1}}
   const mine=sp.mfr?LIB.filter(f=>brandIs(sp.mfr,f)):[],c=String(q.code).toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -821,6 +822,7 @@ function cutFor(sp,q){
   return m&&m.none?{none:true,page:pg}:pg?{page:pg}:null;
 }
 function cutHtml(sp,q){const c=cutFor(sp,q),mk=q.maker||sp.mfr,set=mk&&csRoot(q.code)?` <button type="button" class="link" data-csset="${esc(csKey(sp,q))}" data-m="${esc(mk)}" data-s="${esc((q.maker?q.series:sp.series)||'')}" data-r="${esc(csRoot(q.code).toUpperCase())}">${c&&c.url?'Change':'Add link'}</button>`:'';
+  if(c&&c.std)return `<span class="raw">No standard cut sheet</span>`;
   if(c&&c.url)return `<a href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.title||'')}">${c.conf=='exact'?'Cut sheet':'Family cut sheet, confirm'}</a>${set}`;
   if(c&&isUrl(c.page))return `<a href="${esc(c.page)}" target="_blank" rel="noopener" title="${esc(c.title||'')}">Product page, no cut sheet yet</a>${set}`;
   return `<a href="${srch([mk,q.code,'spec sheet pdf'].join(' '))}" target="_blank" rel="noopener">${c?'No cut sheet found, search':csBusy?'Finding cut sheet':'Search for cut sheet'}</a>${set}`}
@@ -847,7 +849,7 @@ async function csRun(s){
   try{
     for(const l of (await hook({action:'list'})).split('\n')){try{const x=JSON.parse(l);if(x.k)CS[x.k]=x}catch(e){}}csSave();
     const todo={},old=Date.now()-30*864e5;
-    for(const l of lines(s)){const sp=l.sp;if(sp.flags.omit||sp.flags.byOwner||!sp.mfr)continue;for(const q of sp.parts||[]){const k=csKey(sp,q),c=cutFor(sp,q);if(csRoot(q.code).length<3||c&&c.url||CS[k]&&CS[k].none&&Date.parse(CS[k].at)>old)continue;todo[k]=todo[k]||{sp,q}}}
+    for(const l of lines(s)){const sp=l.sp;if(sp.flags.omit||sp.flags.byOwner||!sp.mfr)continue;for(const q of sp.parts||[]){const k=csKey(sp,q),c=cutFor(sp,q);if(csRoot(q.code).length<3||c&&(c.url||c.std)||CS[k]&&CS[k].none&&Date.parse(CS[k].at)>old)continue;todo[k]=todo[k]||{sp,q}}}
     const K=Object.keys(todo);csMsg=K.length?`Finding ${K.length} cut sheet${K.length==1?'':'s'}`:'';render();
     for(const k of K.slice(0,40)){const {sp,q}=todo[k],root=csRoot(q.code),t=await hook({action:'find',q:[q.maker||sp.mfr,root.toUpperCase(),serW(q.maker?q.series:sp.series)?(q.maker?q.series:sp.series):'',q.part||'','spec sheet pdf'].filter(Boolean).join(' ')});
       if(!/^RESULTS/.test(t)){csMsg='Web search limit reached for this month. The rest will be found when it resets.';break}
@@ -1110,7 +1112,7 @@ function reqText(s,M,ls){
   const cuts=l=>(l.sp.parts||[]).map(q=>[q,cutFor(l.sp,q)]),asS=l=>l.pick.from=='spec'||l.pick.x?.bod,sc=ls.filter(l=>l.pick.from=='spec'&&!(cuts(l).length&&cuts(l).every(x=>x[1]&&x[1].url)));
   return `Subject: Price request, ${s.project}${s.bid?', bid '+fmtD(s.bid):''}\n\nHello ${M} team,\n\nPlease quote the fixtures below for ${s.project}${s.architect?' ('+s.architect+')':''}.${s.bid?' Bid date is '+fmtD(s.bid)+'.':''}\n\n`+
   ls.map(l=>{const o=readOrder(l),asSpec=l.pick.from=='spec'||l.pick.x?.bod,opt=asSpec?o.d.segs.filter(g=>g.val&&g.key!='series'&&g.key!='open').map(g=>g.val):[],unk=asSpec?o.d.segs.filter(g=>g.key=='unknown').map(g=>g.t):[];
-    return `Type ${l.sp.tag}: ${l.qty||'TBD'} ${l.sp.unit}, ${asSpec&&l.sp.parts&&l.sp.parts.length>1?l.sp.parts.length+' components'+l.sp.parts.map(q=>`\n   - ${q.qty?'('+q.qty+') ':''}${q.part?q.part+': ':''}${q.code}`).join(''):l.ocode}\n   ${l.pick.family}. ${l.basis}.${(n=>n?' Note: '+n+'.':'')(repSafe(l.sp.notes))}${(n=>n?' Notes of '+l.sp.base+', which also apply: '+n+'.':'')(repSafe(l.sp.baseNotes))}`+(asSpec&&(l.sp.lm||l.sp.cct||l.sp.cri||l.sp.watts)?`\n   Schedule calls for: ${[lmText(l.sp),l.sp.cct?l.sp.cct+'K':'',l.sp.cri?l.sp.cri+' CRI':'',l.sp.watts?l.sp.watts+'W'+(l.sp.wPerFt?'/ft':''):'',...(F=>[F.Dimming,F.Driver+' driver','voltage '+F.Voltage.replace(/\.$/,'')])(Object.fromEntries(fields(l.sp))).filter(x=>!/not on sch|no light/i.test(x))].filter(Boolean).join(', ')}.`:'')+(opt.length?`\n   As specified: ${opt.join('; ')}.`:'')+(asSpec&&l.sp.tbd&&l.sp.tbd.length?`\n   Also needed, no part number on the schedule, please specify: ${l.sp.tbd.map(q=>repSafe(q.part)+(n=>n?' ('+n+')':'')(repSafe(q.note))).filter(Boolean).join('; ')}.`:'')+(o2=>asSpec&&o2.length?`\n   Options the schedule leaves open: ${[...new Set(o2)].join(', ')}.`:'')(o.d.segs.filter(g=>g.key=='open').map(g=>g.t))+(asSpec&&o.drivers.length?`\n   Please show any upcharge for: ${o.drivers.join('; ')}.`:'')+(unk.length?`\n   Please confirm what ${unk.join(', ')} ${unk.length>1?'mean':'means'} in this catalog number.`:'')+o.conf.filter(c=>/separate|Required|Factory|disagrees|Ask the architect|^Catalog says \d+K/.test(c)).map(c=>`\n   ${c}.`).join('')}).join('\n')+
+    return `Type ${l.sp.tag}: ${l.qty||'TBD'} ${l.sp.unit}, ${asSpec&&l.sp.parts&&l.sp.parts.length>1?l.sp.parts.length+' components'+l.sp.parts.map(q=>`\n   - ${q.qty?'('+q.qty+') ':''}${q.part?q.part+': ':''}${q.by?q.by+' ':''}${q.code}`).join(''):l.ocode}\n   ${l.pick.family}. ${l.basis}.${(n=>n?' Note: '+n+'.':'')(repSafe(l.sp.notes))}${(n=>n?' Notes of '+l.sp.base+', which also apply: '+n+'.':'')(repSafe(l.sp.baseNotes))}`+(asSpec&&(l.sp.lm||l.sp.cct||l.sp.cri||l.sp.watts)?`\n   Schedule calls for: ${[lmText(l.sp),l.sp.cct?l.sp.cct+'K':'',l.sp.cri?l.sp.cri+' CRI':'',l.sp.watts?l.sp.watts+'W'+(l.sp.wPerFt?'/ft':''):'',...(F=>[F.Dimming,F.Driver+' driver','voltage '+F.Voltage.replace(/\.$/,'')])(Object.fromEntries(fields(l.sp))).filter(x=>!/not on sch|no light/i.test(x))].filter(Boolean).join(', ')}.`:'')+(opt.length?`\n   As specified: ${opt.join('; ')}.`:'')+(asSpec&&l.sp.tbd&&l.sp.tbd.length?`\n   Also needed, no part number on the schedule, please specify: ${l.sp.tbd.map(q=>repSafe(q.part)+(n=>n?' ('+n+')':'')(repSafe(q.note))).filter(Boolean).join('; ')}.`:'')+(o2=>asSpec&&o2.length?`\n   Options the schedule leaves open: ${[...new Set(o2)].join(', ')}.`:'')(o.d.segs.filter(g=>g.key=='open').map(g=>g.t))+(asSpec&&o.drivers.length?`\n   Please show any upcharge for: ${o.drivers.join('; ')}.`:'')+(unk.length?`\n   Please confirm what ${unk.join(', ')} ${unk.length>1?'mean':'means'} in this catalog number.`:'')+o.conf.filter(c=>/separate|Required|Factory|disagrees|Ask the architect|^Catalog says \d+K/.test(c)).map(c=>`\n   ${c}.`).join('')}).join('\n')+
   `\n\nPlease include unit pricing, lead time and freight terms, and flag any option in the codes above that you would change.`+
   (sc.length?`\n\nWe do not have current cut sheets for type${sc.length>1?'s':''} ${sc.map(l=>l.sp.tag).join(', ')}. Please send the spec sheet and ordering guide with your quote.`:'')+
   ((u=>u.length?`\n\nCut sheets we are working from:\n${u.join('\n')}`:'')([...new Set(ls.filter(asS).flatMap(cuts).filter(x=>x[1]&&x[1].url).map(([q,c])=>`${q.code}: ${c.url}`))]))+
@@ -1157,7 +1159,7 @@ const outRows=B=>B.flatMap(b=>{const u=b.sp.unit=='ea'?'':b.sp.unit,one={tag:b.s
   if(!b.pt)return [one];
   return b.pt.filter(p=>p.qty!==0).map((p,i)=>({...one,tag:partTag(b,p),mfr:p.maker,code:p.code,part:p.name,lead:p.lead||b.lead,basis:i?'':b.basis,alt:!i&&b.isAlt,...(b.pt.priced?{qty:p.qty,unit:p.ft?u:'',price:r2(p.price),ext:r2(r2(p.price)*p.qty)}:i?{qty:p.qty,unit:p.ft?u:'',price:NaN,ext:NaN,incl:isFinite(b.ext)}:{})}))});
 // the checked cut sheet for one printed line. Only an exact match goes to a client; anything still to confirm stays on the desk
-function rowCut(b,r){const sp=r.mfr==b.sp.mfr||r.mfr==b.sp.specMfr||PROP.sameMaker(r.mfr,b.sp.mfr||'')?{...b.sp,mfr:b.sp.mfr||r.mfr}:{mfr:r.mfr,series:''};
+function rowCut(b,r){if(/^part number to confirm$/i.test(r.code||''))return null;const sp=r.mfr==b.sp.mfr||r.mfr==b.sp.specMfr||PROP.sameMaker(r.mfr,b.sp.mfr||'')?{...b.sp,mfr:b.sp.mfr||r.mfr}:{mfr:r.mfr,series:''};
   if(b.pick.from=='archive'&&!b.pick.x?.bod)return isUrl(b.pick.url)?{url:b.pick.url,conf:'exact'}:null;
   // by maker and part number first; a driver, bulb or clip never borrows the fixture's sheet
   const own=PROP.counted.test(r.part||''),k={code:String(r.code||'').split(' + ')[0],part:own?'DRIVER':r.part||''},s1={...sp,parts:own?[{code:'~'}]:[],series:own?'':sp.series},c=cutFor(s1,k);
