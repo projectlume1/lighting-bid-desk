@@ -1706,9 +1706,9 @@
    "prefixes": [
     "SL-SA-X-S-R014"
    ],
-   "note": "KKDC calls it MIMI SL R014. Confirm the schedule means this one",
-   "conf": "check",
-   "checked": "2026-12-24",
+   "note": "MIMI SL R014. Some schedules print it as MMI SL R014",
+   "conf": "exact",
+   "checked": "2026-12-28",
    "kind": "pdf"
   },
   {
