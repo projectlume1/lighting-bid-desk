@@ -6,7 +6,7 @@
 // encrypted with AES-256-GCM under a key derived from the password (PBKDF2-SHA256, 600,000 rounds,
 // random salt). The published index.html holds only the ciphertext and a sign-in form; without the
 // password there is nothing to read. The client portal (portal/) is copied as is: it is public by
-// design and holds no data. Nothing else from the repository is published.
+// design and holds no data. So are the maker cut sheets in cutsheets/. Nothing else from the repository is published.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync, copyFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,5 +54,10 @@ const gate = readFileSync(join(root, 'tools/lock-page.html'), 'utf8')
   .replace('__LOCK__', JSON.stringify({ v: 1, rounds: ROUNDS, salt: b64(salt), iv: b64(iv), data: b64(ct) }));
 writeFileSync(join(out, 'index.html'), gate);
 copyFileSync(join(root, 'portal/index.html'), join(out, 'portal/index.html'));
+// makers' cut sheets that are not online anywhere else: public, so the link in a proposal opens for the customer
+if (existsSync(join(root, 'cutsheets'))) {
+  mkdirSync(join(out, 'cutsheets'), { recursive: true });
+  for (const f of readdirSync(join(root, 'cutsheets'))) if (/\.pdf$/i.test(f)) copyFileSync(join(root, 'cutsheets', f), join(out, 'cutsheets', f));
+}
 writeFileSync(join(out, '.nojekyll'), '');
 console.log(`Locked site written to ${out}: app ${(html.length / 1024).toFixed(0)} KB + ${Object.keys(files).length} data files, ${(ct.length / 1024).toFixed(0)} KB encrypted.`);
