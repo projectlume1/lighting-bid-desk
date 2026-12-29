@@ -2830,7 +2830,8 @@
     "DRVW2496TRI010",
     "DRVW24288TRI010",
     "DRVW2430",
-    "DRVW2431"
+    "DRVW2431",
+    "0-10V DIMMABLE DRIVER"
    ],
    "conf": "exact",
    "checked": "2026-12-27",
@@ -2845,8 +2846,7 @@
     "DRVW-24-96-10P",
     "DRVW-24-WATTAGE-10P",
     "DRVW-24-60-10P",
-    "DRVW-24-288-10P",
-    "0-10V DIMMABLE DRIVER"
+    "DRVW-24-288-10P"
    ],
    "conf": "check",
    "checked": "2026-12-27",
