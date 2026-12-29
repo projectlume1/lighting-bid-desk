@@ -796,7 +796,7 @@ const CSED=[['warm dim',/warm.?dim/i],['tunable white',/tunable|variable.?white|
 function csSplit(mfr,series){const m=!series&&String(mfr||'').match(/^(.+?)(?:\s+[-–]\s+|,\s+|\s+(?=["“]))["“]?(.+?)["”]?$/);return m?[m[1],m[2]]:[mfr,series||'']}
 function csChecked(sp,q){
   const [mk,series]=csSplit(q.maker||sp.mfr,q.maker?q.series:sp.series),M=CSL.match(CSM,{maker:mk,series,codes:[q.code],part:q.part});if(!M)return null;const e=M.e;
-  const pdf=(e.kind||CSL.kind(e.url))=='pdf';if(!pdf)return {page:e.url,title:e.note||'Product page'};
+  const pdf=(e.kind||CSL.kind(e.url))=='pdf'||e.spec;if(!pdf)return {page:e.url,title:e.note||'Product page'};
   let conf=M.conf=='check'?'family':'exact',title=e.note||(e.match||[''])[0].replace(/^=/,'');
   for(const [n,re] of CSED)if(re.test(series)&&!re.test(e.url+' '+(e.match||[]).join(' '))){conf='family';title='The schedule asks for the '+n+' version'}
   return {url:e.url,title,conf,page:e.page||''};

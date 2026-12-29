@@ -3338,6 +3338,25 @@
    "conf": "check",
    "note": "Schedule says ELK362; Elco has ELK3620, ELK3622, ELK3627 and ELK3629. Confirm which",
    "checked": "2026-12-27"
+  },
+  {
+   "maker": "TrimLED",
+   "match": [],
+   "aliases": [
+    "Trim LED",
+    "Neutek Labs",
+    "Smarts"
+   ],
+   "url": "https://www.swinpower.com/24v-96w-class-2-slimline-power-supply-for-outdoor-use_p388.html",
+   "kind": "page",
+   "spec": true,
+   "prefixes": [
+    "SMT-024-096VDSW",
+    "SMT024096VDSW"
+   ],
+   "conf": "exact",
+   "checked": "2026-12-28",
+   "note": "24 V 96 W 0-10V driver, full specifications from the factory (Smarts). TrimLED has no PDF of its own online"
   }
  ]
 }
