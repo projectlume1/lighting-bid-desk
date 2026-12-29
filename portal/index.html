@@ -199,7 +199,7 @@ function openForm(kind,project){
 }
 let LEN=false;
 /* built to a layout: the manufacturer quotes these from drawings. Same list as lib/portal.js */
-const LAYOUT=['L3','L7','L7R-W','L7S-W','L7S-B','L15','L15A','L17','L18'];
+const LAYOUT=['L3','L7','L15','L15A','L17','L18'];
 const tagKey=t=>String(t||'').toUpperCase().replace(/^\s*TYPE\b/,'').replace(/[^A-Z0-9]/g,'');
 const LKEY=LAYOUT.map(tagKey),layoutTags=()=>[...new Set([...document.querySelectorAll('.lt')].map(x=>LKEY.indexOf(tagKey(x.value))).filter(i=>i>=0))].map(i=>LAYOUT[i]);
 /* L2 needs one only with inside (IC) or outside (OC) corners in its part number; "IC CONTROLS" is integrated controls */

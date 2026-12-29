@@ -16,7 +16,7 @@ for (const [g, k] of [['mounting', 'mounting'], ['power feed', 'power_feed'], ['
   eq('Momo Sauna ' + g + ' options match the record', [...box.matchAll(/value="(.*?)"/g)].map(x => x[1]), momo[k]);
 }
 eq('the portal and the Bid Desk ask for drawings on the same types', JSON.parse(/const LAYOUT=(\[.*?\])/.exec(html)[1].replace(/'/g, '"')), P.LAYOUT);
-eq('only the named types need a layout drawing', ['L3', 'l15a', 'L18', 'L7R-W', 'L3-K', 'L7A', 'L1'].map(t => P.needsLayout(t)), [true, true, true, true, false, false, false]);
+eq('only the named types need a layout drawing', ['L3', 'l15a', 'L18', 'L7R-W', 'L3-K', 'L7A', 'L1'].map(t => P.needsLayout(t)), [true, true, true, false, false, false, false]);
 const L2 = ['BMPRLED-500-90-27-SO-RG3-20-IC-W', 'BMPRLED-500-2OC-W', 'BMPRLED-500-IC2-W', 'X-(1)IC/(2)OC', 'BMPRLED-500-90-27-SO-RG3-20-W', 'BMRLED-BATTERY-OTHER-IC CONTROLS', 'MCV102-MIC1-DOC', ''];
 eq('L2 needs a drawing only with corners', L2.map(c => P.needsLayout('L2', c)), [true, true, true, true, false, false, false, false]);
 eq('corners count on L2 types only', [P.needsLayout('L2-K', 'A-IC-B'), P.needsLayout('L8', 'M1RD-IC-RM'), P.needsLayout('L20', 'A-IC')], [true, false, false]);
