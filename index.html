@@ -242,6 +242,7 @@ html:has(.onsite){scroll-padding-top:120px}.site{max-width:40em}.sjob,.sq label{
 <script src="lib/xlsxout.js"></script>
 <script src="lib/order.js"></script>
 <script src="lib/portal.js"></script>
+<script src="lib/quotes.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1186,6 +1187,7 @@ function vBid(s,L){
   ${wait?`<p class="cf">${wait} alternate${wait==1?'':'s'} waiting for the client's answer. The proposal has a box to check for each one; tick "Client approved" below when they say yes, or change the product back to the specified one.</p>`:''}
   <details class="raw" ${st.company?'':'open'}><summary>Company heading on the proposal</summary><p>Company name on the first line, then address, phone and website, one per line. Used on every project.</p><textarea id="coname" aria-label="Company heading" rows="4" style="width:100%;max-width:40em">${esc(st.company||'')}</textarea></details>
   <details class="raw"><summary>Paste company settings</summary><p>Copy the settings line from the Bid_Terms tab of the Lume Register. It sets the standard markup, freight and each project's sales tax in this browser.</p><input id="stdset" aria-label="Company settings line" autocomplete="off" style="width:100%;max-width:40em"></details>
+  ${vQuotes(s,B)}
   <div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Manufacturer and code</th><th class="num">Qty</th><th class="num">Unit cost</th><th>Lead time</th><th class="num">Unit on proposal</th><th class="num">Extended</th></tr></thead><tbody>${B.map(b=>`<tr><td class="tag" data-l="Type">${esc(b.sp.tag)}</td><td data-l="Product">${esc(b.pick.mfr)}<div class="raw">${b.pt||b.isAlt||b.pick.from=='proposal'?`<code>${esc(b.ocode)}</code>`:pnBox('final',b.k,b.ocode,b.sp.tag)}</div>${b.isAlt?`<label class="raw" style="display:flex;align-items:center;gap:8px;margin-top:6px"><input type="checkbox" data-altok="${esc(b.k)}" data-sel="${esc(b.sel)}" ${b.altOk?'checked':''} style="width:20px;height:20px;min-height:0"> Client approved this alternate for ${esc(b.sp.specMfr)}${b.sp.cat?' '+esc(b.sp.cat):''}</label>`:''}</td><td class="num" data-l="Qty">${b.qty||'—'}<span class="unit">${b.sp.unit}</span></td>
   <td class="num" data-l="Unit price"><input inputmode="decimal" data-price="${esc(b.k)}" value="${isFinite(b.price)?r2(b.price*1e4)/1e4:''}" ${b.pt&&b.pt.priced?'disabled title="Adds up from the parts below"':b.pt?'placeholder="Set price"':''} aria-label="Unit cost for ${esc(b.sp.tag)}"></td><td data-l="Lead time"><input class="lead" data-lead="${esc(b.k)}" value="${esc(b.lead)}" aria-label="Lead time for ${esc(b.sp.tag)}"></td><td class="num" data-l="Unit on proposal">${money(b.sell)||'—'}</td><td class="num" data-l="Extended">${money(b.ext)||'—'}${b.gap?`<div class="raw over">${b.gap} part${b.gap==1?'':'s'} to price</div>`:''}</td></tr>${(b.pt||[]).map(p=>`<tr class="pt"><td data-l="Part">${esc(partTag(b,p))}</td><td data-l="Product"><span class="raw">${esc(p.maker)}</span> ${b.pt.quoted?`<code>${esc(p.code)}</code>`:pnBox('ptc',b.k+'|'+p.i,p.code,b.sp.tag+' '+p.name)}</td><td class="num" data-l="Qty"><input inputmode="decimal" data-ptq="${esc(b.k+'|'+p.i)}" value="${p.qty>=0?p.qty:''}" placeholder="Qty" aria-label="Quantity for ${esc(b.sp.tag+' '+p.name)}" style="width:5em"></td><td class="num" data-l="Unit cost"><input inputmode="decimal" data-ptp="${esc(b.k+'|'+p.i)}" value="${isFinite(p.price)?p.price:''}" placeholder="${b.pt.priced?'Cost':'In set'}" aria-label="Unit cost for ${esc(b.sp.tag+' '+p.name)}"></td><td data-l="Lead time">${esc(p.lead)}</td><td class="num" data-l="Unit on proposal">${money(r2(p.price))||'—'}</td><td class="num" data-l="Extended">${money(r2(r2(p.price)*p.qty))||'—'}</td></tr>`).join('')}`).join('')}</tbody></table></div>
   <div class="sheet">
@@ -1429,6 +1431,32 @@ async function sync(action){
   }catch(e){if(!/sync key/.test(e.message))report('Register sync',e);st.sync={...(st.sync||{}),msg:/Failed to fetch|NetworkError|Load failed/i.test(e.message)?'Could not reach the Register from here. Sync works on the GitHub Pages site; this preview blocks outside connections.':e.message}}
   save();paintSync();
 }
+/* ---------- prices from manufacturers' replies (lib/quotes.js). Kept in memory only; a price joins the bid when someone uses it ---------- */
+let QT={rows:null,msg:'',busy:false};
+async function quotesLoad(){
+  if(!REG||!KEY||QT.busy)return;QT.busy=true;QT.msg='Reading the replies…';
+  try{const r=await fetch(REG,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,action:'quotes'})}),j=await r.json();
+    if(!j.ok)throw new Error(j.error=='bad key'?'The Register did not accept the sync key.':j.error=='unknown action'?'The Register needs the new BidDesk.gs and a new web app version (see docs/DEPLOY.md).':j.error||'error');QT.rows=j.quotes||[];QT.msg=''}
+  catch(e){QT.rows=QT.rows||[];QT.msg=/Failed to fetch|NetworkError|Load failed/i.test(e.message)?'Could not reach the Register from here.':e.message}
+  QT.busy=false;if(area=='bid'&&tab=='bid')render();
+}
+const quotesFor=(s,B)=>QUOTES.match(QT.rows,s.project,B.map(b=>({tag:b.sp.tag,unit:b.sp.unit,mfr:b.pick.mfr,code:b.ocode})),new Date().toLocaleDateString('en-CA'),PROP.sameMaker);
+function vQuotes(s,B){
+  if(!REG||!KEY)return '';
+  if(QT.rows==null&&!QT.busy)setTimeout(quotesLoad,0);
+  const M=quotesFor(s,B),n=M.rows.length,by={};B.forEach(b=>by[b.sp.tag]=b);
+  return `<details class="raw" ${n?'open':''}><summary>Prices from manufacturer replies: ${QT.rows==null?'reading…':n?n+' for this project':QT.msg?'not connected. '+esc(QT.msg):'none for this project yet'}</summary>
+  <p>Read from the email replies in the Register. Nothing goes into the bid until you press Use price. Check it against the reply first. <button type="button" class="small" id="qtRe">Refresh</button> ${n?esc(QT.msg):''}</p>
+  ${n?`<div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Quoted item</th><th class="num">Unit cost</th><th>Lead time</th><th>Received</th><th>To check</th><th></th></tr></thead><tbody>${M.rows.map((q,i)=>{const b=by[q.tag],now=b.price,on=isFinite(q.price)&&Math.abs(now-q.price)<.005,part=b.pt&&b.pt.priced;
+    return `<tr><td class="tag" data-l="Type">${esc(q.tag)}</td><td data-l="Quoted item">${esc(q.maker)}${q.code?`<div class="raw"><code>${esc(q.code)}</code></div>`:''}</td><td class="num" data-l="Unit cost">${isFinite(q.price)?money(q.price)+`<span class="unit">/${q.perFt?'ft':'ea'}</span>`:'—'}</td><td data-l="Lead time">${esc(q.lead)}</td><td data-l="Received">${esc(fmtD(q.got))}<div class="raw">${esc(q.from)}${q.link?` · <a href="${esc(q.link)}" target="_blank" rel="noopener noreferrer">file</a>`:''}</div></td><td data-l="To check">${[q.block,...q.check].filter(Boolean).map(x=>`<div class="raw over">${esc(x[0].toUpperCase()+x.slice(1))}</div>`).join('')||'<span class="raw">Nothing flagged</span>'}</td><td>${q.block?'':part?'<span class="raw">Priced by part below</span>':on?'<span class="raw">In the bid</span>':`<button type="button" class="small" data-useq="${i}">Use price</button>${isFinite(now)?`<div class="raw">Bid has ${money(now)}</div>`:''}`}</td></tr>`}).join('')}</tbody></table></div>`:''}
+  ${M.loose.length?`<p>${M.loose.length} more for this project could not be matched to a type in the bid: ${esc(M.loose.map(q=>[q.type,q.code||q.maker].filter(Boolean).join(' ')||'no type given').join('; '))}. See the Quotes tab of the Register.</p>`:''}</details>`;
+}
+function useQuote(i){
+  const s=S[pi],B=bidRows(lines(s),s),q=quotesFor(s,B).rows[i],b=q&&B.find(b=>b.sp.tag==q.tag);if(!b||q.block||b.pt&&b.pt.priced)return;
+  const ask=[...q.check,...(isFinite(b.price)?['it replaces '+money(b.price)+' now in the bid']:[])];
+  if(ask.length&&!confirm(`Use ${money(q.price)} for type ${q.tag}?\n\nCheck first:\n- ${ask.join('\n- ')}`))return;
+  setK(b.k,'price',String(q.price));if(q.lead)setK(b.k,'lead',q.lead);render();toast(`Type ${q.tag} priced at ${money(q.price)}`);
+}
 /* ---------- client portal (access links and requests; clients only ever get client-safe fields) ---------- */
 let PORTAL={codes:null,intake:null,msg:'',busy:false};
 const portalBase=()=>meta.portal_url||new URL('portal/',location.href).href;
@@ -1546,7 +1574,7 @@ $('out').addEventListener('change',e=>{const t=e.target,d=t.dataset;
   else if(d.crm){const c=crm(d.crm);c[d.f]=t.type=='checkbox'?(t.checked?'show':'hide'):t.value;if(d.f=='qurl'&&t.value&&!/^https:\/\//i.test(t.value))toast('Clients only see links that start with https://');if(d.f=='status'&&/submitted/i.test(t.value)&&!c.subm)c.subm=new Date().toLocaleDateString('en-CA');touch(d.crm);render()}
   else if(d.intake){intakeStatus(d.intake,t.value)}
   else if(t.id=='shook'){const v=t.value.trim();if(v&&!/^https:\/\/hook\.[a-z0-9.]*make\.com\/\w+$/.test(v)){toast('That is not a Make webhook address');return}HOOK=v;try{localStorage.setItem('lbd1hook',HOOK)}catch(x){}toast(HOOK?'Make connected: cut sheets, AI reader and error alerts are on':'Make disconnected');if(HOOK)(async()=>{for(const s of S.filter(x=>x.uploaded))await csRun(s)})()}
-  else if(t.id=='skey'){KEY=t.value.trim();PORTAL.codes=PORTAL.intake=null;try{localStorage.setItem('lbd1key',KEY)}catch(x){}render();if(KEY)sync('pull')}
+  else if(t.id=='skey'){KEY=t.value.trim();PORTAL.codes=PORTAL.intake=null;QT={rows:null,msg:'',busy:false};try{localStorage.setItem('lbd1key',KEY)}catch(x){}render();if(KEY)sync('pull')}
   else if(t.id=='acat'){AF.cat=t.value;render()}else if(t.id=='abr'){AF.brand=t.value;render()}else if(t.id=='asrc'){AF.src=t.value;render()}});
 let atm;
 $('out').addEventListener('input',e=>{const t=e.target;if(t.id=='terms'){st.terms=t.value;save()}
@@ -1573,6 +1601,8 @@ $('out').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.po!=null||t.id=='planX'){const s=S[pi],p=plan(s.project),o=planOpt(s,p),R=planRows(s,p,o,priceHist(!!s.uploaded)),K=planPacks(R,p,o);if(d.po!=null)copy(poText(s,K.find(k=>k.m==d.po)),'Purchase order draft copied');else copy(planCsv(s,R,K),'Order plan copied. Paste into Excel.')}
   if(t.id=='sgo')sync('pull');
   if(t.id=='cpRe')portalLoad();
+  if(t.id=='qtRe')quotesLoad();
+  if(d.useq!=null)useQuote(+d.useq);
   if(d.uselen)useLengths(d.uselen);
   if(d.mkcode)mkCode(d.mkcode);
   if(d.cplink)copy(portalLink(d.cplink),'Portal link copied');

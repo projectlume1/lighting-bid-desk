@@ -27,6 +27,7 @@ Part numbers on a proposal: a loaded quote's own number wins, then one typed on 
 
 - `POST {key, action:"push", bids:[...], requests:[...]}` upserts one row per project (`BidDesk_Bids`) and one per project + manufacturer price request (`BidDesk_Requests`, including the request email text and a ready chase email).
 - `POST {key, action:"pull"}` returns both tabs.
+- `POST {key, action:"quotes"}` returns the rows of the `Quotes` tab that name a project (prices the inbox workflow read from manufacturers' replies; the start of `notes` only). `lib/quotes.js` matches them by project and type, and the Bid package tab lists them under **Prices from manufacturer replies**. They are held in memory, and a price joins the bid only when someone presses **Use price**. Expired prices, another maker or part number, rows marked REVIEW and several items for one type are flagged and need a confirmation; a per-foot price on a type counted each (or the reverse) cannot be used.
 - `POST {key, action:"client_codes_list" | "client_code_new" | "client_code_revoke" | "client_intake_list" | "client_intake_status"}` manages portal access and requests (`register/ClientPortal.gs`).
 - `POST {action:"client_view" | "client_intake"}` are the only actions that work without the key; see Client portal.
 - The key is a script property typed into the app once per browser; it is never in this repository.

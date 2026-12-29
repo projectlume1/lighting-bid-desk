@@ -18,6 +18,7 @@
  * Request body (POST, Content-Type text/plain, JSON):
  *   { key, action: "push", bids: [...], requests: [...] }  -> upserts by project / request_id
  *   { key, action: "pull" }                                -> { bids, requests }
+ *   { key, action: "quotes" }                              -> { quotes }  read only, from the Quotes tab
  * A row is only overwritten when the incoming updated_at is newer than the row's, so edits made
  * in the sheet (for example Make filling "received") win until the app changes that row again.
  */
@@ -29,6 +30,9 @@ var BD_BID_COLS = ['project', 'architect', 'bidding_to', 'contact', 'bid_date', 
   'updated_at', 'contact_email', 'follow_up_text', 'portal', 'client_note', 'quote_url'];
 var BD_REQ_COLS = ['request_id', 'project', 'manufacturer', 'rep_email', 'types', 'sent', 'received',
   'days_waiting', 'bid_date', 'request_text', 'chase_text', 'draft_state', 'updated_at'];
+var BD_QUOTES = 'Quotes';   // filled by the inbox workflow in Make; the app only reads it
+var BD_QUOTE_COLS = ['received_at', 'email_id', 'from', 'manufacturer', 'project', 'fixture_type', 'catalog_no',
+  'unit_price', 'lead_time', 'attachment_link', 'status', 'notes', 'valid_until'];
 var BD_APP_KEEP = { rep_email: 1, draft_state: 1 };   // columns the app never writes
 
 function setupBidDesk() {
@@ -71,6 +75,7 @@ function doPost(e) {
       bdRefreshWaiting_();
       return out({ ok: true, bids: bdRead_(BD_BIDS, BD_BID_COLS), requests: bdRead_(BD_REQ, BD_REQ_COLS) });
     }
+    if (body.action === 'quotes') return out({ ok: true, quotes: bdQuotes_() });
     return out({ ok: false, error: 'unknown action' });
   } finally { lock.releaseLock(); }
 }
@@ -88,6 +93,14 @@ function bdRead_(name, cols) {
   var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
   return sh.getRange(2, 1, n, head.length).getDisplayValues().map(function (row) {
     var o = {}; head.forEach(function (h, i) { if (h) o[h] = row[i]; }); return o;
+  });
+}
+
+/** Prices read from manufacturers' replies. Notes can hold a whole email, so only the start is sent. */
+function bdQuotes_() {
+  if (!SpreadsheetApp.getActiveSpreadsheet().getSheetByName(BD_QUOTES)) return [];
+  return bdRead_(BD_QUOTES).filter(function (r) { return r.project; }).map(function (r) {
+    var o = {}; BD_QUOTE_COLS.forEach(function (c) { o[c] = String(r[c] || '').slice(0, 300); }); return o;
   });
 }
 
