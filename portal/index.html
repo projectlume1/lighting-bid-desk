@@ -61,6 +61,7 @@ label input,label textarea{margin-top:4px;font-weight:400}
 .steps li.now{border-color:var(--hi);color:var(--ink);font-weight:700}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:0 0 12px}
 dt{font-size:13px;color:var(--mute)}dd{margin:0;font-weight:500}
+.len{border:1px solid var(--hair);padding:12px 14px;margin:0}.len legend{font-size:14px;font-weight:500;padding:0 6px}.lr{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-bottom:8px}
 .note{background:var(--soft);border:1px solid var(--hair);padding:10px 14px;margin:0 0 12px;white-space:pre-wrap}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px}
 .full{grid-column:1/-1}
@@ -116,7 +117,12 @@ footer.band{border-top:1px solid var(--hair);margin-top:40px;font-size:14px;colo
           <label class="pj">Bid date<input name="bid_date" type="date"></label>
           <label class="pj">Architect or designer<input name="architect" maxlength="200"></label>
           <label class="pj full">Link to drawings or lighting schedule<input name="files_link" type="url" placeholder="https://… (Dropbox, Google Drive, plan room)" maxlength="300"></label>
+          <fieldset class="full len" id="lenBox"><legend>Linear feet by type</legend>
+            <p class="raw" style="margin:0 0 8px">For fixtures sold by the foot. Use the type tag from the lighting schedule, such as L5, and the total length.</p>
+            <div id="lenRows"></div><button type="button" class="link" id="lenAdd">Add another type</button></fieldset>
           <label class="full"><span id="msgLabel">Anything we should know</span><textarea name="message" maxlength="3000"></textarea></label>
+          <label class="pm" id="momoBox">KKDC Momo Sauna mounting<select id="momo"><option value="">Not needed</option><option>KKCP-03</option><option>KKCP-09</option><option>KKCP-53</option><option>KKBK-07</option><option>KKBK-21</option></select></label>
+          <label class="full chk" id="mod27" hidden><input type="checkbox" id="mod27on"> KKDC MIMI SL R014 in 2700K (option MOD27, a modified version)</label>
           <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
         </div>
         <div class="row" style="margin-top:14px"><button type="submit" id="send">Send</button><button type="button" class="ghost" id="cancel">Back</button></div>
@@ -157,7 +163,7 @@ function card(b){
   return `<article class="card proj"><header><div><h3>${esc(b.project)}</h3>${b.updated?`<div class="raw">Updated ${esc(fmtD(b.updated))}</div>`:''}</div><span class="badge ${cls}">${esc(b.stage)}</span></header>
   ${steps}${facts.length?`<dl>${facts.map(f=>`<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>`:''}
   ${b.note?`<p class="note">${esc(b.note)}</p>`:''}
-  ${b.quote_url?`<a class="btn" href="${esc(b.quote_url)}" target="_blank" rel="noopener noreferrer">Open quotation</a>`:''}</article>`;
+  ${b.quote_url?`<a class="btn" href="${esc(b.quote_url)}" target="_blank" rel="noopener noreferrer">Open quotation</a>`:''}${closed?'':` <button type="button" class="ghost" data-form="lengths" data-project="${esc(b.project)}">Enter lengths</button>`}</article>`;
 }
 function paint(j){
   $('who').hidden=false;$('whoName').textContent=j.client;
@@ -177,30 +183,50 @@ async function signIn(code,keep){
   }catch(e){m.className='msg bad';m.textContent='Could not reach Lume just now. Check your connection and try again.';show('vSignin')}
   finally{$('go').disabled=false}
 }
-function openForm(kind){
-  $('kind').value=kind;const acc=kind=='access';
-  $('formTitle').textContent=acc?'Request access':'Send us a project';
-  $('formSub').textContent=acc?'Tell us who you are and which projects you are bidding. We will send you an access link by email.':'Tell us about the job and share the drawings or lighting schedule. We will confirm by email.';
+function openForm(kind,project){
+  const acc=kind=='access',len=kind=='lengths',f=$('fIntake');$('kind').value=acc?'access':'project';
+  $('formTitle').textContent=acc?'Request access':len?'Lengths for '+project:'Send us a project';
+  $('formSub').textContent=acc?'Tell us who you are and which projects you are bidding. We will send you an access link by email.':len?'Enter the total linear feet for each type. We will confirm by email.':'Tell us about the job and share the drawings or lighting schedule. We will confirm by email.';
   $('msgLabel').textContent=acc?'Projects you would like to follow':'Anything we should know';
-  document.querySelectorAll('.pj').forEach(e=>e.hidden=acc);
+  document.querySelectorAll('.pj').forEach(e=>e.hidden=acc||len);$('lenBox').hidden=$('momoBox').hidden=acc;$('momo').value='';
+  if(project!=null)f.elements.project.value=project;else if(LEN)f.elements.project.value='';
+  LEN=len;$('lenRows').innerHTML='';addLen();mod27();
   $('formMsg').className='msg';$('formMsg').textContent='';show('vForm');
-  $('fIntake').querySelector('input[name=contact]').focus();
+  f.querySelector('input[name=contact]').focus();
+}
+let LEN=false;
+function addLen(){const d=document.createElement('div');d.className='lr';d.innerHTML='<label>Type<input class="lt" maxlength="30" autocomplete="off"></label><label>Linear feet<input class="lf" inputmode="decimal" maxlength="10" autocomplete="off"></label><button type="button" class="link lx" aria-label="Remove this type">Remove</button>';$('lenRows').append(d);return d}
+/* the 2700K version of this product is a modification: offered once the client names the product */
+function mod27(){const on=$('kind').value!='access'&&/\bM(?:I)?MI[\s-]*SL\b|\bR014\b|\bMOD[\s:-]*27\b/i.test($('fIntake').elements.message.value);$('mod27').hidden=!on;if(!on)$('mod27on').checked=false}
+/* lengths and options go at the front of the message, in the form lib/portal.js reads. Returns an error, or null */
+function pack(body){
+  const L=[];
+  if($('kind').value!='access')for(const r of document.querySelectorAll('.lr')){const t=r.querySelector('.lt').value.replace(/[=;]/g,' ').replace(/\s+/g,' ').trim(),v=r.querySelector('.lf').value.replace(/,/g,'').replace(/\s*(ft|feet|')\.?$/i,'').trim();
+    if(!t&&!v)continue;if(!t)return 'Please add the type for each length.';if(!/^\d+(\.\d{1,2})?$/.test(v)||!+v)return 'Please add the length of '+t+' in feet, such as 48 or 12.5.';L.push(t+' = '+(+v)+' ft')}
+  const O=$('kind').value=='access'?[]:[$('mod27on').checked?'MOD27, KKDC MIMI SL R014 in 2700K':'',$('momo').value?'KKDC Momo Sauna mounting '+$('momo').value:''].filter(Boolean);
+  if(LEN&&!L.length&&!O.length)return 'Please add at least one length.';
+  body.message=[L.length?'Linear feet: '+L.join('; ')+'.':'',O.length?'Options: '+O.join('; ')+'.':'',body.message.trim()].filter(Boolean).join(' ');
+  return body.message.length>3000?'That is a little long. Please shorten your note.':null;
 }
 
 $('fSignin').addEventListener('submit',e=>{e.preventDefault();signIn($('code').value,$('remember').checked)});
 $('refresh').addEventListener('click',()=>signIn(CODE,!!localStorage.getItem('lumeCode')));
 $('signout').addEventListener('click',()=>{store.del('lumeCode');CODE='';$('who').hidden=true;$('code').value='';$('signinMsg').textContent='';show('vSignin')});
 $('cancel').addEventListener('click',()=>show(last));
-document.addEventListener('click',e=>{const b=e.target.closest('[data-form]');if(b)openForm(b.dataset.form)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-form]');if(b)openForm(b.dataset.form,b.dataset.project)});
+$('lenAdd').addEventListener('click',()=>addLen().querySelector('input').focus());
+$('lenRows').addEventListener('click',e=>{const b=e.target.closest('.lx');if(b){b.parentElement.remove();if(!$('lenRows').children.length)addLen()}});
+$('fIntake').elements.message.addEventListener('input',mod27);
 $('fIntake').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,m=$('formMsg'),body={action:'client_intake',code:CODE};
   for(const el of f.elements)if(el.name)body[el.name]=el.value;
   if(!body.contact.trim()){m.className='msg bad';m.textContent='Please add your name.';return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email.trim())){m.className='msg bad';m.textContent='Please add an email address we can reply to.';return}
   if(body.files_link&&!/^https?:\/\//i.test(body.files_link)){m.className='msg bad';m.textContent='The drawings link should start with https://';return}
+  const bad=pack(body);if(bad){m.className='msg bad';m.textContent=bad;return}
   $('send').disabled=true;m.className='msg';m.textContent='Sending…';
   try{const j=await call(body);
-    if(j.ok){f.reset();$('kind').value=body.kind;m.className='msg ok';m.textContent=body.kind=='access'?'Thank you. We will email you an access link.':'Thank you. We have it and will confirm by email.'}
+    if(j.ok){const pr=body.project;f.reset();$('kind').value=body.kind;if(LEN)f.elements.project.value=pr;$('lenRows').innerHTML='';addLen();mod27();m.className='msg ok';m.textContent=body.kind=='access'?'Thank you. We will email you an access link.':LEN?'Thank you. We have your lengths and will confirm by email.':'Thank you. We have it and will confirm by email.'}
     else{m.className='msg bad';m.textContent=j.error=='busy'?'We are receiving a lot of requests right now. Please try again shortly.':'That did not go through. Please check the email address and try again.'}}
   catch(x){m.className='msg bad';m.textContent='Could not reach Lume just now. Please try again.'}
   finally{$('send').disabled=false}

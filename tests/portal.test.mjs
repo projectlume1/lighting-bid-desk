@@ -1,0 +1,14 @@
+// node tests/portal.test.mjs : lengths a client enters in the portal reach the right types
+import { createRequire } from 'node:module';
+const P = createRequire(import.meta.url)('../lib/portal.js');
+const eq = (m, a, b) => { const x = JSON.stringify(a), y = JSON.stringify(b); console.log((x === y ? 'PASS ' : 'FAIL ') + m + (x === y ? '' : `  got ${x}  want ${y}`)); if (x !== y) process.exitCode = 1; };
+const msg = 'Linear feet: L15A = 48 ft; LP5 = 12.5 ft; l15a = 2 ft; D9 = 6 ft. Options: MOD27, KKDC MIMI SL R014 in 2700K. L2 = 90 ft is my note.';
+eq('lengths are read, repeats added, notes ignored', P.lengths(msg), [{ tag: 'L15A', ft: 50 }, { tag: 'LP5', ft: 12.5 }, { tag: 'D9', ft: 6 }]);
+eq('an ordinary message has none', P.lengths('Please quote Linear feet: L1 = 4 ft.'), []);
+const m = P.match(P.lengths(msg), [{ tag: 'L15A', unit: 'ft' }, { tag: 'LP5', unit: 'ea' }]);
+eq('only types sold by the foot are set', [m.hit.map(h => [h.type.tag, h.ft]), m.miss, m.each], [[['L15A', 50]], ['D9'], ['LP5']]);
+// the portal offers exactly the mounting part numbers recorded from the Momo Sauna sheet
+const fs = await import('node:fs'), rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+const cs = JSON.parse(rd('schedules/cutsheets.json')), momo = (Array.isArray(cs) ? cs : Object.values(cs).find(Array.isArray)).find(e => (e.match || []).includes('momo sauna'));
+const box = /id="momo">(.*?)<\/select>/.exec(rd('portal/index.html'))[1];
+eq('Momo Sauna mounting options match the record', [...box.matchAll(/<option>(.*?)<\/option>/g)].map(x => x[1]), momo.mounting);

@@ -241,6 +241,7 @@ html:has(.onsite){scroll-padding-top:120px}.site{max-width:40em}.sjob,.sq label{
 <script src="lib/proposal.js"></script>
 <script src="lib/xlsxout.js"></script>
 <script src="lib/order.js"></script>
+<script src="lib/portal.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1452,7 +1453,7 @@ function vPortal(){
   return head+`<div class="pd"><div style="flex:1 1 22em"><b>Access links</b><div class="raw">${PORTAL.msg?esc(PORTAL.msg):'Create a link from the Portal column in Clients. Send it yourself; nothing is emailed from here.'}</div></div><button type="button" class="small" id="cpRe">Refresh</button></div>
   ${codes.length?`<div class="scroll"><table class="stack"><thead><tr><th>Client</th><th>Created</th><th>Last opened</th><th class="num">Opens</th><th>Status</th><th></th></tr></thead><tbody>${codes.map(c=>{const on=String(c.active).toLowerCase()!='no';return `<tr><td data-l="Client"><b>${esc(c.client)}</b></td><td data-l="Created">${esc(fmtD(String(c.created).slice(0,10)))}</td><td data-l="Last opened">${c.last_seen?esc(fmtD(String(c.last_seen).slice(0,10))):'<span class="raw">Not yet</span>'}</td><td class="num" data-l="Opens">${esc(c.views||'0')}</td><td data-l="Status">${on?'Active':'<span class="raw">Revoked</span>'}</td><td>${on?`<button type="button" class="link" data-cplink="${esc(c.code)}">copy link</button> · <button type="button" class="link" data-revoke="${esc(c.code)}" data-cl="${esc(c.client)}">revoke</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:PORTAL.codes?'<p class="raw">No client links yet.</p>':''}
   <h2 class="sec">Requests from the portal${newN?` <span class="st source">${newN} new</span>`:''}</h2>
-  ${intake.length?`<div class="scroll"><table class="stack"><thead><tr><th>Received</th><th>From</th><th>Project</th><th>Message</th><th>Status</th></tr></thead><tbody>${intake.map(r=>`<tr><td data-l="Received">${esc(fmtD(String(r.received).slice(0,10)))}<div class="raw">${esc(r.kind)}</div></td><td data-l="From"><b>${esc(r.contact||r.company)}</b>${r.contact&&r.company?`<div>${esc(r.company)}</div>`:''}<div class="raw">${esc(r.email)}${r.phone?' · '+esc(r.phone):''}</div>${r.client_from_code?`<div class="raw">Signed in as ${esc(r.client_from_code)}</div>`:''}</td><td data-l="Project">${esc(r.project||'—')}${r.location?`<div class="raw">${esc(r.location)}</div>`:''}${r.bid_date?`<div class="raw">Bid ${esc(fmtD(r.bid_date))}</div>`:''}${r.architect?`<div class="raw">${esc(r.architect)}</div>`:''}${/^https?:\/\//i.test(r.files_link||'')?`<div><a href="${esc(r.files_link)}" target="_blank" rel="noopener noreferrer">Drawings</a></div>`:''}</td><td data-l="Message" style="white-space:pre-wrap;max-width:28em">${esc(r.message)}</td><td data-l="Status"><select data-intake="${esc(r.id)}" aria-label="Request status">${ISTAT.map(o=>`<option ${(r.status||'New')==o?'selected':''}>${o}</option>`).join('')}</select>${r.kind=='Access request'&&!activeCode(r.company||r.contact)?` <div><button type="button" class="link" data-mkcode="${esc(r.company||r.contact)}">create link</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`:PORTAL.intake?'<p class="raw">No requests yet. New projects and access requests that clients send from the portal show here.</p>':''}`;
+  ${intake.length?`<div class="scroll"><table class="stack"><thead><tr><th>Received</th><th>From</th><th>Project</th><th>Message</th><th>Status</th></tr></thead><tbody>${intake.map(r=>`<tr><td data-l="Received">${esc(fmtD(String(r.received).slice(0,10)))}<div class="raw">${esc(r.kind)}</div></td><td data-l="From"><b>${esc(r.contact||r.company)}</b>${r.contact&&r.company?`<div>${esc(r.company)}</div>`:''}<div class="raw">${esc(r.email)}${r.phone?' · '+esc(r.phone):''}</div>${r.client_from_code?`<div class="raw">Signed in as ${esc(r.client_from_code)}</div>`:''}</td><td data-l="Project">${esc(r.project||'—')}${r.location?`<div class="raw">${esc(r.location)}</div>`:''}${r.bid_date?`<div class="raw">Bid ${esc(fmtD(r.bid_date))}</div>`:''}${r.architect?`<div class="raw">${esc(r.architect)}</div>`:''}${/^https?:\/\//i.test(r.files_link||'')?`<div><a href="${esc(r.files_link)}" target="_blank" rel="noopener noreferrer">Drawings</a></div>`:''}</td><td data-l="Message" style="white-space:pre-wrap;max-width:28em">${esc(r.message)}${PORTALIN.lengths(r.message).length?`<div style="margin-top:6px"><button type="button" class="small" data-uselen="${esc(r.id)}">Use these lengths</button></div>`:''}</td><td data-l="Status"><select data-intake="${esc(r.id)}" aria-label="Request status">${ISTAT.map(o=>`<option ${(r.status||'New')==o?'selected':''}>${o}</option>`).join('')}</select>${r.kind=='Access request'&&!activeCode(r.company||r.contact)?` <div><button type="button" class="link" data-mkcode="${esc(r.company||r.contact)}">create link</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`:PORTAL.intake?'<p class="raw">No requests yet. New projects and access requests that clients send from the portal show here.</p>':''}`;
 }
 async function mkCode(client){
   const projects=S.filter(x=>norm(clientOf(x))==norm(client)).map(x=>x.project).join('|');
@@ -1463,6 +1464,16 @@ async function revoke(code,client){
   if(!confirm('Revoke the portal link for '+client+'? It stops working right away.'))return;
   try{await portalCall({action:'client_code_revoke',code});const c=(PORTAL.codes||[]).find(c=>c.code==code);if(c)c.active='no';render();toast('Link revoked')}
   catch(e){toast(e.message)}
+}
+// a client's linear feet become the bid quantities, after a look
+function useLengths(id){
+  const r=(PORTAL.intake||[]).find(r=>r.id==id);if(!r)return;
+  const s=S.find(x=>norm(x.project)==norm(r.project));if(!s){toast(`Open the ${r.project||'client'} schedule first; no project here has that name`);return}
+  const L=lines(s),m=PORTALIN.match(PORTALIN.lengths(r.message),L.map(l=>({tag:l.sp.tag,unit:l.sp.unit,l})));
+  const skip=[m.miss.length?'Not on the schedule: '+m.miss.join(', '):'',m.each.length?'Not sold by the foot: '+m.each.join(', '):''].filter(Boolean).join('\n');
+  if(!m.hit.length){alert('None of these lengths can be used.\n'+skip);return}
+  if(!confirm(`Set linear feet in ${s.project}?\n\n`+m.hit.map(h=>`${h.type.tag}: ${h.type.l.qty||'none'} to ${h.ft} ft`).join('\n')+(skip?'\n\n'+skip:'')))return;
+  for(const h of m.hit)setK(h.type.l.k,'qty',String(h.ft));render();toast(`${m.hit.length} length${m.hit.length==1?'':'s'} set in ${s.project}`)
 }
 async function intakeStatus(id,status){
   try{await portalCall({action:'client_intake_status',id,status});const r=(PORTAL.intake||[]).find(r=>r.id==id);if(r)r.status=status;toast('Saved')}
@@ -1543,6 +1554,7 @@ $('out').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.po!=null||t.id=='planX'){const s=S[pi],p=plan(s.project),o=planOpt(s,p),R=planRows(s,p,o,priceHist(!!s.uploaded)),K=planPacks(R,p,o);if(d.po!=null)copy(poText(s,K.find(k=>k.m==d.po)),'Purchase order draft copied');else copy(planCsv(s,R,K),'Order plan copied. Paste into Excel.')}
   if(t.id=='sgo')sync('pull');
   if(t.id=='cpRe')portalLoad();
+  if(d.uselen)useLengths(d.uselen);
   if(d.mkcode)mkCode(d.mkcode);
   if(d.cplink)copy(portalLink(d.cplink),'Portal link copied');
   if(d.revoke)revoke(d.revoke,d.cl);
