@@ -120,7 +120,7 @@ footer.band{border-top:1px solid var(--hair);margin-top:40px;font-size:14px;colo
           <label class="pj">Architect or designer<input name="architect" maxlength="200"></label>
           <fieldset class="full len" id="lenBox"><legend>Fixtures by type</legend>
             <label>Link to layout drawings (preferred) or lighting schedule<input name="files_link" type="url" placeholder="https://… (Dropbox, Google Drive, plan room)" maxlength="300"></label>
-            <p class="raw" style="margin:6px 0 14px">Layout drawings showing the patterns are best, so the manufacturer can confirm the bill of materials. Without a drawing, enter the total linear feet for each type below.</p>
+            <p class="raw" style="margin:6px 0 14px">Layout drawings showing the patterns are best, so the manufacturer can confirm the bill of materials. <b>Types L3, L7, L15, L15A, L17 and L18 need a layout drawing before the manufacturer can quote.</b> For other types without a drawing, enter the total linear feet below.</p>
             <div id="lenRows"></div><button type="button" class="link" id="lenAdd">Add another type</button></fieldset>
           <label class="full"><span id="msgLabel">Anything we should know</span><textarea name="message" maxlength="3000"></textarea></label>
           <fieldset class="full len" id="momoBox"><legend>KKDC Momo Sauna options</legend><div class="og" data-g="mounting"><b>Mounting</b><label class="chk"><input type="checkbox" value="KKCP-03"> KKCP-03</label><label class="chk"><input type="checkbox" value="KKCP-53"> KKCP-53</label><label class="chk"><input type="checkbox" value="KKCP-09"> KKCP-09</label><label class="chk"><input type="checkbox" value="KKBK-07"> KKBK-07</label><label class="chk"><input type="checkbox" value="KKBK-21"> KKBK-21</label></div><div class="og" data-g="power feed"><b>Power feed</b><label class="chk"><input type="checkbox" value="CN67-2P-0300"> CN67-2P-0300</label><label class="chk"><input type="checkbox" value="CN67-2P-1000"> CN67-2P-1000</label><label class="chk"><input type="checkbox" value="CN67-2P-3000"> CN67-2P-3000</label></div><div class="og" data-g="exterior junction box"><b>Exterior junction box</b><label class="chk"><input type="checkbox" value="KKJB-07"> KKJB-07</label><label class="chk"><input type="checkbox" value="KKJB-07R"> KKJB-07R</label></div></fieldset>
@@ -197,6 +197,10 @@ function openForm(kind,project){
   f.querySelector('input[name=contact]').focus();
 }
 let LEN=false;
+/* built to a layout: the manufacturer quotes these from drawings. Same list as lib/portal.js */
+const LAYOUT=['L3','L7','L15','L15A','L17','L18'];
+const tagKey=t=>String(t||'').toUpperCase().replace(/^\s*TYPE\b/,'').replace(/[^A-Z0-9]/g,'');
+const layoutTags=()=>[...new Set([...document.querySelectorAll('.lt')].map(x=>tagKey(x.value)).filter(t=>LAYOUT.includes(t)))];
 const momoOn=q=>[...q.querySelectorAll('input:checked')].map(x=>x.value);
 function clearMomo(){$('momoBox').querySelectorAll('input').forEach(x=>x.checked=false)}
 function momo(){const g=[...$('momoBox').querySelectorAll('.og')].filter(q=>momoOn(q).length).map(q=>q.dataset.g+' '+momoOn(q).join(' + '));return g.length?'KKDC Momo Sauna '+g.join(', '):''}
@@ -205,8 +209,9 @@ function addLen(){const d=document.createElement('div');d.className='lr';d.inner
 function mod27(){const on=$('kind').value!='access'&&/\bM(?:I)?MI[\s-]*SL\b|\bR014\b|\bMOD[\s:-]*27\b/i.test($('fIntake').elements.message.value+' '+[...document.querySelectorAll('.lp')].map(x=>x.value).join(' '));$('mod27').hidden=!on;if(!on)$('mod27on').checked=false}
 /* lengths and options go at the front of the message, in the form lib/portal.js reads. Returns an error, or null */
 function pack(body){
-  const L=[],N=[],D=[],link=body.files_link,tidy=x=>x.replace(/[=;]/g,' ').replace(/\s+/g,' ').trim();
-  if($('kind').value!='access')for(const r of document.querySelectorAll('.lr')){const t=tidy(r.querySelector('.lt').value),p=tidy(r.querySelector('.lp').value),v=r.querySelector('.lf').value.replace(/,/g,'').replace(/\s*(ft|feet|')\.?$/i,'').trim();
+  const L=[],N=[],D=[],X=$('kind').value=='access'?[]:layoutTags(),link=body.files_link,tidy=x=>x.replace(/[=;]/g,' ').replace(/\s+/g,' ').trim();
+  if(X.length&&!link)return (X.length>1?'Types ':'Type ')+X.join(', ')+(X.length>1?' need':' needs')+' a layout drawing showing the patterns, so the manufacturer can confirm the bill of materials. Please add the link.';
+  if($('kind').value!='access')for(const r of document.querySelectorAll('.lr')){const t=tidy(r.querySelector('.lt').value).replace(/^type\s+/i,''),p=tidy(r.querySelector('.lp').value),v=r.querySelector('.lf').value.replace(/,/g,'').replace(/\s*(ft|feet|')\.?$/i,'').trim();
     if(!t&&!v&&!p)continue;if(!t)return 'Please add the type for each fixture.';if(!v&&!p&&!link)return 'Please add the linear feet for '+t+', or a link to the layout drawing.';if(!v&&link)D.push(t);
     if(v&&(!/^\d+(\.\d{1,2})?$/.test(v)||!+v))return 'Please add the length of '+t+' in feet, such as 48 or 12.5.';if(v)L.push(t+' = '+(+v)+' ft');if(p)N.push(t+' = '+p)}
   const O=$('kind').value=='access'?[]:[$('mod27on').checked?'MOD27, KKDC MIMI SL R014 in 2700K':'',momo()].filter(Boolean);
@@ -221,7 +226,7 @@ $('signout').addEventListener('click',()=>{store.del('lumeCode');CODE='';$('who'
 $('cancel').addEventListener('click',()=>show(last));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-form]');if(b)openForm(b.dataset.form,b.dataset.project)});
 $('lenAdd').addEventListener('click',()=>addLen().querySelector('input').focus());
-$('lenRows').addEventListener('click',e=>{const b=e.target.closest('.lx');if(b){b.parentElement.remove();if(!$('lenRows').children.length)addLen()}});
+$('lenRows').addEventListener('click',e=>{const b=e.target.closest('.lx');if(b){b.parentElement.remove();if(!$('lenRows').children.length)addLen();mod27()}});
 $('fIntake').addEventListener('input',mod27);
 $('fIntake').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,m=$('formMsg'),body={action:'client_intake',code:CODE};

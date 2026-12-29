@@ -15,3 +15,5 @@ for (const [g, k] of [['mounting', 'mounting'], ['power feed', 'power_feed'], ['
   const box = html.split(`data-g="${g}">`)[1].split('</div>')[0];
   eq('Momo Sauna ' + g + ' options match the record', [...box.matchAll(/value="(.*?)"/g)].map(x => x[1]), momo[k]);
 }
+eq('the portal and the Bid Desk ask for drawings on the same types', JSON.parse(/const LAYOUT=(\[.*?\])/.exec(html)[1].replace(/'/g, '"')), P.LAYOUT);
+eq('only the named types need a layout drawing', ['L3', 'l15a', 'L18', 'L3-K', 'L7A', 'L1'].map(P.needsLayout), [true, true, true, false, false, false]);
