@@ -203,7 +203,7 @@ const LAYOUT=['L3','L7','L15','L15A','L17','L18'];
 const tagKey=t=>String(t||'').toUpperCase().replace(/^\s*TYPE\b/,'').replace(/[^A-Z0-9]/g,'');
 const LKEY=LAYOUT.map(tagKey),layoutTags=()=>[...new Set([...document.querySelectorAll('.lt')].map(x=>LKEY.indexOf(tagKey(x.value))).filter(i=>i>=0))].map(i=>LAYOUT[i]);
 /* L2 needs one only with inside (IC) or outside (OC) corners in its part number; "IC CONTROLS" is integrated controls */
-const CORNER=/(^|[^A-Z0-9])\d*(IC|OC)\d*(?![A-Z0-9])(?!\s*CONTROL)|(INSIDE|OUTSIDE)\s+CORNER/i;
+const CORNER=/(^|[^A-Z0-9])(\d*(IC|OC))+\d*(?![A-Z0-9])(?!\s*CONTROL)|(INSIDE|OUTSIDE)\s+CORNER/i;
 const cornerTags=()=>[...new Set([...document.querySelectorAll('.lr')].filter(r=>/^L2([A-Z]|$)/.test(tagKey(r.querySelector('.lt').value))&&CORNER.test(r.querySelector('.lp').value)).map(r=>r.querySelector('.lt').value.trim().replace(/^type\s+/i,'').toUpperCase()))];
 /* on some projects the same tag is a downlight: the client says so, one tick for each type */
 const notLinear=()=>[...$('notRun').querySelectorAll('input:checked')].map(x=>x.value);
