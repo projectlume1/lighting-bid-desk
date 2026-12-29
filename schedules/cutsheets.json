@@ -389,6 +389,8 @@
    "page": "https://www.kkdc.lighting/en/products/momo-sauna/a008-280lm-m-35lm-w",
    "note": "A008 version, 8 W. R007 is a separate sheet",
    "mounting": ["KKCP-03", "KKCP-53", "KKCP-09", "KKBK-07", "KKBK-21"],
+   "power_feed": ["CN67-2P-0300", "CN67-2P-1000", "CN67-2P-3000"],
+   "junction_box": ["KKJB-07", "KKJB-07R"],
    "conf": "exact",
    "checked": "2026-12-22"
   },

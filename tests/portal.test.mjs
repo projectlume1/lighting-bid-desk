@@ -7,8 +7,11 @@ eq('lengths are read, repeats added, notes ignored', P.lengths(msg), [{ tag: 'L1
 eq('an ordinary message has none', P.lengths('Please quote Linear feet: L1 = 4 ft.'), []);
 const m = P.match(P.lengths(msg), [{ tag: 'L15A', unit: 'ft' }, { tag: 'LP5', unit: 'ea' }]);
 eq('only types sold by the foot are set', [m.hit.map(h => [h.type.tag, h.ft]), m.miss, m.each], [[['L15A', 50]], ['D9'], ['LP5']]);
-// the portal offers exactly the mounting part numbers recorded from the Momo Sauna sheet
+// the portal offers exactly the part numbers recorded from the Momo Sauna sheet
 const fs = await import('node:fs'), rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const cs = JSON.parse(rd('schedules/cutsheets.json')), momo = (Array.isArray(cs) ? cs : Object.values(cs).find(Array.isArray)).find(e => (e.match || []).includes('momo sauna'));
-const box = /id="momo">(.*?)<\/select>/.exec(rd('portal/index.html'))[1];
-eq('Momo Sauna mounting options match the record', [...box.matchAll(/<option>(.*?)<\/option>/g)].map(x => x[1]), momo.mounting);
+const html = rd('portal/index.html');
+for (const [g, k] of [['mounting', 'mounting'], ['power feed', 'power_feed'], ['exterior junction box', 'junction_box']]) {
+  const box = html.split(`data-g="${g}">`)[1].split('</div>')[0];
+  eq('Momo Sauna ' + g + ' options match the record', [...box.matchAll(/value="(.*?)"/g)].map(x => x[1]), momo[k]);
+}

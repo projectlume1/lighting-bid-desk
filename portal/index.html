@@ -62,6 +62,7 @@ label input,label textarea{margin-top:4px;font-weight:400}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:0 0 12px}
 dt{font-size:13px;color:var(--mute)}dd{margin:0;font-weight:500}
 .len{border:1px solid var(--hair);padding:12px 14px;margin:0}.len legend{font-size:14px;font-weight:500;padding:0 6px}.lr{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-bottom:8px}
+.og{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:6px 0}.og b{font-weight:500;font-size:14px;flex:0 0 11em}.og .chk{margin:0;padding:4px 0}
 .note{background:var(--soft);border:1px solid var(--hair);padding:10px 14px;margin:0 0 12px;white-space:pre-wrap}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px}
 .full{grid-column:1/-1}
@@ -121,7 +122,7 @@ footer.band{border-top:1px solid var(--hair);margin-top:40px;font-size:14px;colo
             <p class="raw" style="margin:0 0 8px">For fixtures sold by the foot. Use the type tag from the lighting schedule, such as L5, and the total length.</p>
             <div id="lenRows"></div><button type="button" class="link" id="lenAdd">Add another type</button></fieldset>
           <label class="full"><span id="msgLabel">Anything we should know</span><textarea name="message" maxlength="3000"></textarea></label>
-          <label class="pm" id="momoBox">KKDC Momo Sauna mounting<select id="momo"><option value="">Not needed</option><option>KKCP-03</option><option>KKCP-53</option><option>KKCP-09</option><option>KKBK-07</option><option>KKBK-21</option></select></label>
+          <fieldset class="full len" id="momoBox"><legend>KKDC Momo Sauna options</legend><div class="og" data-g="mounting"><b>Mounting</b><label class="chk"><input type="checkbox" value="KKCP-03"> KKCP-03</label><label class="chk"><input type="checkbox" value="KKCP-53"> KKCP-53</label><label class="chk"><input type="checkbox" value="KKCP-09"> KKCP-09</label><label class="chk"><input type="checkbox" value="KKBK-07"> KKBK-07</label><label class="chk"><input type="checkbox" value="KKBK-21"> KKBK-21</label></div><div class="og" data-g="power feed"><b>Power feed</b><label class="chk"><input type="checkbox" value="CN67-2P-0300"> CN67-2P-0300</label><label class="chk"><input type="checkbox" value="CN67-2P-1000"> CN67-2P-1000</label><label class="chk"><input type="checkbox" value="CN67-2P-3000"> CN67-2P-3000</label></div><div class="og" data-g="exterior junction box"><b>Exterior junction box</b><label class="chk"><input type="checkbox" value="KKJB-07"> KKJB-07</label><label class="chk"><input type="checkbox" value="KKJB-07R"> KKJB-07R</label></div></fieldset>
           <label class="full chk" id="mod27" hidden><input type="checkbox" id="mod27on"> KKDC MIMI SL R014 in 2700K (option MOD27, a modified version)</label>
           <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
         </div>
@@ -188,13 +189,16 @@ function openForm(kind,project){
   $('formTitle').textContent=acc?'Request access':len?'Lengths for '+project:'Send us a project';
   $('formSub').textContent=acc?'Tell us who you are and which projects you are bidding. We will send you an access link by email.':len?'Enter the total linear feet for each type. We will confirm by email.':'Tell us about the job and share the drawings or lighting schedule. We will confirm by email.';
   $('msgLabel').textContent=acc?'Projects you would like to follow':'Anything we should know';
-  document.querySelectorAll('.pj').forEach(e=>e.hidden=acc||len);$('lenBox').hidden=$('momoBox').hidden=acc;$('momo').value='';
+  document.querySelectorAll('.pj').forEach(e=>e.hidden=acc||len);$('lenBox').hidden=$('momoBox').hidden=acc;clearMomo();
   if(project!=null)f.elements.project.value=project;else if(LEN)f.elements.project.value='';
   LEN=len;$('lenRows').innerHTML='';addLen();mod27();
   $('formMsg').className='msg';$('formMsg').textContent='';show('vForm');
   f.querySelector('input[name=contact]').focus();
 }
 let LEN=false;
+const momoOn=q=>[...q.querySelectorAll('input:checked')].map(x=>x.value);
+function clearMomo(){$('momoBox').querySelectorAll('input').forEach(x=>x.checked=false)}
+function momo(){const g=[...$('momoBox').querySelectorAll('.og')].filter(q=>momoOn(q).length).map(q=>q.dataset.g+' '+momoOn(q).join(' + '));return g.length?'KKDC Momo Sauna '+g.join(', '):''}
 function addLen(){const d=document.createElement('div');d.className='lr';d.innerHTML='<label>Type<input class="lt" maxlength="30" autocomplete="off"></label><label>Linear feet<input class="lf" inputmode="decimal" maxlength="10" autocomplete="off"></label><button type="button" class="link lx" aria-label="Remove this type">Remove</button>';$('lenRows').append(d);return d}
 /* the 2700K version of this product is a modification: offered once the client names the product */
 function mod27(){const on=$('kind').value!='access'&&/\bM(?:I)?MI[\s-]*SL\b|\bR014\b|\bMOD[\s:-]*27\b/i.test($('fIntake').elements.message.value);$('mod27').hidden=!on;if(!on)$('mod27on').checked=false}
@@ -203,7 +207,7 @@ function pack(body){
   const L=[];
   if($('kind').value!='access')for(const r of document.querySelectorAll('.lr')){const t=r.querySelector('.lt').value.replace(/[=;]/g,' ').replace(/\s+/g,' ').trim(),v=r.querySelector('.lf').value.replace(/,/g,'').replace(/\s*(ft|feet|')\.?$/i,'').trim();
     if(!t&&!v)continue;if(!t)return 'Please add the type for each length.';if(!/^\d+(\.\d{1,2})?$/.test(v)||!+v)return 'Please add the length of '+t+' in feet, such as 48 or 12.5.';L.push(t+' = '+(+v)+' ft')}
-  const O=$('kind').value=='access'?[]:[$('mod27on').checked?'MOD27, KKDC MIMI SL R014 in 2700K':'',$('momo').value?'KKDC Momo Sauna mounting '+$('momo').value:''].filter(Boolean);
+  const O=$('kind').value=='access'?[]:[$('mod27on').checked?'MOD27, KKDC MIMI SL R014 in 2700K':'',momo()].filter(Boolean);
   if(LEN&&!L.length&&!O.length)return 'Please add at least one length.';
   body.message=[L.length?'Linear feet: '+L.join('; ')+'.':'',O.length?'Options: '+O.join('; ')+'.':'',body.message.trim()].filter(Boolean).join(' ');
   return body.message.length>3000?'That is a little long. Please shorten your note.':null;
