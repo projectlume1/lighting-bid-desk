@@ -62,8 +62,9 @@ label input,label textarea{margin-top:4px;font-weight:400}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:0 0 12px}
 dt{font-size:13px;color:var(--mute)}dd{margin:0;font-weight:500}
 .len{border:1px solid var(--hair);padding:12px 14px;margin:0}.len legend{font-size:14px;font-weight:500;padding:0 6px}.lr{display:grid;grid-template-columns:1fr 3fr 1fr auto;gap:10px;align-items:end;margin-bottom:8px}
-@media(max-width:640px){.lr{grid-template-columns:1fr 1fr auto}.lr label:nth-child(2){grid-column:1/-1;order:-1}.lr label:first-child{order:-2;grid-column:1/-1}fieldset .og b{flex-basis:100%}}
+@media(max-width:640px){.lr{grid-template-columns:1fr 1fr auto}.lr>label:nth-child(2){grid-column:1/-1;order:-1}.lr>label:first-child{order:-2;grid-column:1/-1}fieldset .og b{flex-basis:100%}}
 .og{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:6px 0}.og b{font-weight:500;font-size:14px;flex:0 0 11em}.og .chk{margin:0;padding:4px 0}
+.cn{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-bottom:6px}.cn[hidden]{display:none}.cn label{flex:0 1 10em}.cn .raw{flex:1 1 14em;padding-bottom:10px}
 .note{background:var(--soft);border:1px solid var(--hair);padding:10px 14px;margin:0 0 12px;white-space:pre-wrap}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px}
 .full{grid-column:1/-1}
@@ -205,6 +206,10 @@ const LKEY=LAYOUT.map(tagKey),layoutTags=()=>[...new Set([...document.querySelec
 /* L2 needs one only with inside (IC) or outside (OC) corners in its part number; "IC CONTROLS" is integrated controls */
 const CORNER=/(^|[^A-Z0-9])(\d*(IC|OC))+\d*(?![A-Z0-9])(?!\s*CONTROL)|(INSIDE|OUTSIDE)\s+CORNER/i;
 const cornerTags=()=>[...new Set([...document.querySelectorAll('.lr')].filter(r=>/^L2([A-Z]|$)/.test(tagKey(r.querySelector('.lt').value))&&CORNER.test(r.querySelector('.lp').value)).map(r=>r.querySelector('.lt').value.trim().replace(/^type\s+/i,'').toUpperCase()))];
+/* corner counts for L2: written into the part number the way manufacturers read it, 2IC or 1IC + 1OC */
+function corners(e){for(const r of document.querySelectorAll('.lr'))r.querySelector('.cn').hidden=!/^L2([A-Z]|$)/.test(tagKey(r.querySelector('.lt').value));
+  const x=e&&e.target;if(!x||!x.matches||!x.matches('.ci,.co'))return;const r=x.closest('.lr'),p=r.querySelector('.lp'),n=c=>+r.querySelector(c).value.replace(/\D/g,'')||0,i=n('.ci'),o=n('.co');
+  const base=p.value.trim().replace(/(^|\s*-?\s*)\d+(IC|OC)(\s*\+\s*\d+(IC|OC))*$/i,''),c=[i?i+'IC':'',o?o+'OC':''].filter(Boolean).join(' + ');p.value=base+(base&&c?'-':'')+c}
 /* on some projects the same tag is a downlight: the client says so, one tick for each type */
 const notLinear=()=>[...$('notRun').querySelectorAll('input:checked')].map(x=>x.value);
 function notRun(){const on=notLinear(),T=$('kind').value=='access'?[]:layoutTags(),now=[...$('notRun').querySelectorAll('input')].map(x=>x.value);
@@ -212,7 +217,7 @@ function notRun(){const on=notLinear(),T=$('kind').value=='access'?[]:layoutTags
 const momoOn=q=>[...q.querySelectorAll('input:checked')].map(x=>x.value);
 function clearMomo(){$('momoBox').querySelectorAll('input').forEach(x=>x.checked=false)}
 function momo(){const g=[...$('momoBox').querySelectorAll('.og')].filter(q=>momoOn(q).length).map(q=>q.dataset.g+' '+momoOn(q).join(' + '));return g.length?'KKDC Momo Sauna '+g.join(', '):''}
-function addLen(){const d=document.createElement('div');d.className='lr';d.innerHTML='<label>Type<input class="lt" maxlength="30" placeholder="L5" autocomplete="off"></label><label>Cut sheet part number<input class="lp" maxlength="120" placeholder="Full number from the cut sheet" autocomplete="off"></label><label>Linear feet<input class="lf" inputmode="decimal" maxlength="10" autocomplete="off"></label><button type="button" class="link lx" aria-label="Remove this type">Remove</button>';$('lenRows').append(d);return d}
+function addLen(){const d=document.createElement('div');d.className='lr';d.innerHTML='<label>Type<input class="lt" maxlength="30" placeholder="L5" autocomplete="off"></label><label>Cut sheet part number<input class="lp" maxlength="120" placeholder="Full number from the cut sheet" autocomplete="off"></label><label>Linear feet<input class="lf" inputmode="decimal" maxlength="10" autocomplete="off"></label><button type="button" class="link lx" aria-label="Remove this type">Remove</button><div class="cn" hidden><label>Inside corners (IC)<input class="ci" inputmode="numeric" maxlength="2" placeholder="0" autocomplete="off"></label><label>Outside corners (OC)<input class="co" inputmode="numeric" maxlength="2" placeholder="0" autocomplete="off"></label><span class="raw">Added to the part number for you, such as 1IC + 1OC</span></div>';$('lenRows').append(d);return d}
 /* the 2700K version of this product is a modification: offered once the client names the product */
 function mod27(){const on=$('kind').value!='access'&&/\bM(?:I)?MI[\s-]*SL\b|\bR014\b|\bMOD[\s:-]*27\b/i.test($('fIntake').elements.message.value+' '+[...document.querySelectorAll('.lp')].map(x=>x.value).join(' '));$('mod27').hidden=!on;if(!on)$('mod27on').checked=false}
 /* lengths and options go at the front of the message, in the form lib/portal.js reads. Returns an error, or null */
@@ -235,7 +240,7 @@ $('cancel').addEventListener('click',()=>show(last));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-form]');if(b)openForm(b.dataset.form,b.dataset.project)});
 $('lenAdd').addEventListener('click',()=>addLen().querySelector('input').focus());
 $('lenRows').addEventListener('click',e=>{const b=e.target.closest('.lx');if(b){b.parentElement.remove();if(!$('lenRows').children.length)addLen();mod27();notRun()}});
-$('fIntake').addEventListener('input',()=>{mod27();notRun()});
+$('fIntake').addEventListener('input',e=>{corners(e);mod27();notRun()});
 $('fIntake').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,m=$('formMsg'),body={action:'client_intake',code:CODE};
   for(const el of f.elements)if(el.name)body[el.name]=el.value;

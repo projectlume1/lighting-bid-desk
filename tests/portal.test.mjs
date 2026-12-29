@@ -21,3 +21,7 @@ const L2 = ['BMPRLED-500-90-27-SO-RG3-20-IC-W', 'BMPRLED-500-2OC-W', 'BMPRLED-50
 eq('L2 needs a drawing only with corners', L2.map(c => P.needsLayout('L2', c)), [true, true, true, true, true, true, false, false, false, false]);
 eq('corners count on L2 types only', [P.needsLayout('L2-K', 'A-IC-B'), P.needsLayout('L8', 'M1RD-IC-RM'), P.needsLayout('L20', 'A-IC')], [true, false, false]);
 eq('the portal uses the same corner rule', /const CORNER=(\/.*\/i);/.exec(html)[1], /var CORNER = (\/.*\/i);/.exec(rd('lib/portal.js'))[1]);
+const msg2 = 'Linear feet: L2 = 24.5 ft. Lengths from drawing: L3. Part numbers: L2 = BMPRLED-500-1IC + 1OC; L7 = 06.X.90. Options: MOD27, KKDC.';
+eq('client part numbers are read', P.numbers(msg2), [{ tag: 'L2', code: 'BMPRLED-500-1IC + 1OC' }, { tag: 'L7', code: '06.X.90' }]);
+eq('part numbers at the end, or none', [P.numbers('Part numbers: L2 = 2IC.'), P.numbers('Hello. Part numbers: L2 = X1.')], [[{ tag: 'L2', code: '2IC' }], []]);
+eq('corners typed on their own', ['2IC', '1IC + 1OC', 'BMP-2IC', ''].map(P.onlyCorners), [true, true, false, false]);
