@@ -450,7 +450,7 @@ async function propLoad(s,f){
     for(const n of wb.SheetNames){P=PROP.read(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true,blankrows:false}));if(P&&P.lines.length)break}
     if(!P||!P.lines.length)throw new Error('no table with TYPE, QTY and UNIT COST columns');
     const old=s.rows.filter(r=>r.prop),rows=s.rows.filter(r=>!r.prop),L=lines({...s,rows});
-    const G=PROP.group(P,L.map(l=>({tag:l.sp.tag,qty:l.sp.qty,perFt:l.sp.perFt||l.sp.wPerFt,mfr:l.sp.specMfr||l.sp.mfr,cct:l.sp.cct,omit:l.sp.flags.omit||l.sp.flags.byOwner})));
+    const G=PROP.group(P,L.map(l=>({tag:l.sp.tag,qty:l.sp.qty,perFt:l.sp.perFt||l.sp.wPerFt||l.sp.unit=='ft',mfr:l.sp.specMfr||l.sp.mfr,cct:l.sp.cct,omit:l.sp.flags.omit||l.sp.flags.byOwner})));
     const hit=G.filter(g=>g.known&&g.total>0),add=G.filter(g=>!g.known&&g.total>0),none=G.filter(g=>!(g.total>0)),miss=L.filter(l=>!l.sp.flags.omit&&!l.sp.flags.byOwner&&!G.some(g=>g.tag==l.sp.tag));
     if(!hit.length)throw new Error('none of its types are on this project\'s schedule');
     if(!confirm(`Load ${f.name} into ${s.project}?\n\n${P.lines.length} lines, ${money(P.total)} total cost.\n${hit.length} of ${L.length} schedule types priced${add.length?', '+add.length+' more not on the schedule':''}.\n\nThis replaces the unit costs, quantities and lead times already entered for those types.`))return;
@@ -534,7 +534,7 @@ function parse(s,row,seen){
   if(fi>=0&&row.cells[fi])sp.finish=row.cells[fi].replace(/[~\s]+/g,' ').trim();
   else for(const x of String(sp.desc||'').toLowerCase().split(/[.;,]\s*/)){const m=x.match(FC);if(m&&(/finish|painted|\bcolou?r\b/.test(x)||new RegExp(m[1]+'\\s+(trim|housing|shade|bevel|baffle|reflector)').test(x))){sp.finish=m[1]+(/bevel/.test(x)?' bevel':/reflector/.test(x)?' reflector':'');break}}
   if(!sp.finish)finishFrom(sp,pc,FC);
-  const qt=R.qty!=null?c('qty'):'';sp.qty=num(qt);sp.unit=sp.wU=='/sq ft'?'sq ft':/ft/i.test(qt)||sp.perFt||sp.wPerFt||sp.category=='tape'?'ft':'ea';
+  const qt=R.qty!=null?c('qty'):'';sp.qty=num(qt);sp.unit=sp.wU=='/sq ft'?'sq ft':/ft/i.test(qt)||sp.perFt||sp.wPerFt||sp.category=='tape'||trackRun(sp)?'ft':'ea';
   // "Same as L1, except ...": whatever this row does not say comes from that row
   if(from&&from!==sp){for(const g of [['cct','ccts','cctAll'],['cri','criPlus'],['watts','wU','wAll']])if(sp[g[0]]==null)for(const k of g)sp[k]=from[k];
     for(const k of ['category','mount','volt','dim','drv','beam','size','shape','finish','mfr','series'])if(sp[k]==null||sp[k]==='')sp[k]=from[k];
@@ -775,6 +775,8 @@ function readOrder(l){
   return {s1,s2,d,comp,conf,drivers,unk:d.segs.filter(g=>g.key=='unknown').length};
 }
 const segHtml=(q)=>`${q.pre?`<span class="sg pre"><code>${esc(q.pre)}</code><small>${esc(q.preName||'Family')}</small></span>`:''}${q.segs.map(g=>`<span class="sg ${g.key=='unknown'?'unk':''} ${g.adder?'add':''}" title="${esc(g.src)}"><code>${esc(g.t)}</code><small>${esc(g.key=='unknown'?'? check ordering guide':g.label)}</small>${g.val?esc(g.val):''}</span>`).join('')}`;
+// the track itself (no light output of its own) is bought by the foot; a head or module on it is not
+function trackRun(sp){const d=String(sp.desc||'').split(/[;\n]|\.(?!\d)/)[0];return !sp.lm&&!sp.watts&&/\b(linear|magnet\w*|circuit)\b.*\btrack\b/i.test(d)&&!/track[- ]?(mounted|head|light|cylinder|spot)|\b(spot ?light|module|connector|feed|end cap)\b/i.test(d)}
 const lmText=sp=>sp.lm?sp.lmAll||sp.lm.toLocaleString()+(sp.lmU||(sp.perFt?' lm/ft':' lm')):'';
 // the component that makes the light carries the schedule's lumens
 function lightPart(P){if(P.length<2)return 0;const i=P.findIndex(q=>/module|engine|lamp|light source|\bled\b|tape/i.test(q.part)&&!/housing|trim|driver|supply/i.test(q.part));return i<0?P.findIndex(q=>/fixture|luminaire/i.test(q.part)):i}
@@ -1164,6 +1166,8 @@ function rowCut(b,r){if(/^part number to confirm$/i.test(r.code||''))return null
   if(b.pick.from=='archive'&&!b.pick.x?.bod)return isUrl(b.pick.url)?{url:b.pick.url,conf:'exact'}:null;
   // by maker and part number first; a driver, bulb or clip never borrows the fixture's sheet
   const own=PROP.counted.test(r.part||''),k={code:String(r.code||'').split(' + ')[0],part:own?'DRIVER':r.part||''},s1={...sp,parts:own?[{code:'~'}]:[],series:own?'':sp.series},c=cutFor(s1,k);
+  // KKDC, Cosine and Flos quote under their own numbers: the fixture line of a loaded quote is the one on the schedule
+  if(c&&c.url&&c.conf!='exact'&&(st.k[b.k]||{}).lines&&/^(\d.*)?$/.test(r.part||'')&&/^(kkdc|cosine|flos)\b/i.test(b.sp.mfr||'')&&(b.sp.parts||[])[0]){const o=cutFor(b.sp,b.sp.parts[0]);if(o&&o.url==c.url&&o.conf=='exact')return o}
   return c&&c.url?c:null}
 const extTx=r=>r.incl?'Included':money(r.ext)||'—';
 function quoteNo(s){const d=new Date();return 'Q-'+s.project.split(/\s+/).map(w=>w[0]).join('').toUpperCase().replace(/[^A-Z0-9]/g,'')+'-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
