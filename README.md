@@ -52,6 +52,7 @@ The source runs unlocked locally. Serve the folder with any static server, for e
 index.html            the app
 lib/decode.js         ordering-guide decoder for catalog numbers
 lib/order.js          price estimates, order quantities and order-by dates
+lib/quotes.js         matches prices from manufacturers' replies to a project's types
 lib/scan.js           cuts scanned sheets for the AI reader and joins its answers
 schedules/            archive, sample schedules, configuration
 portal/        client portal (public, no data)
