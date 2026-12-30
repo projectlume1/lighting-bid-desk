@@ -490,17 +490,19 @@ async function pbLoad(f){
 function pbFill(s){
   const got=[],two=[],ft=[],no=[];let kept=0;const has=v=>v!=null&&v!=='';
   for(const l of lines(s)){
-    if(!l.pick||l.sp.flags.omit||l.sp.flags.byOwner)continue;const u=st.k[l.k]||{};
+    if(!l.pick||l.sp.flags.omit||l.sp.flags.byOwner)continue;const u=st.k[l.k]||{};let leads=null;
     const one=(maker,code,full,ea,put)=>{if(!PB.some(b=>PRICEBOOK.same(b.maker,maker)))return;if(full){kept++;return}
-      const x=PRICEBOOK.find(PB,maker,code),t=l.sp.tag+' '+code;if(!x)no.push(t);else if(x.twoPrices)two.push(t);else if(!ea)ft.push(t);else{put(x);got.push(t+' '+money(x.cost)+(/limited/i.test(x.status)?' (limited availability)':''))}};
+      const x=PRICEBOOK.find(PB,maker,code),t=l.sp.tag+' '+code;if(!x)no.push(t);else if(x.twoPrices)two.push(t);else if(!ea)ft.push(t);else{put(x);if(x.lead)(leads=leads||[]).push(x.lead);got.push(t+' '+money(x.cost)+(x.lead?', '+x.lead:'')+(/limited/i.test(x.status)?' (limited availability)':''))}};
     if(l.pt)for(const p of l.pt){const m=p.maker||l.pick.mfr,fl=u.lines||isFinite(p.price)||has(u.price);one(m,p.code,fl,p.i>0||l.sp.unit=='ea',x=>{const o={...((st.k[l.k]||{}).pl||{})};o[p.i]={...(o[p.i]||{}),p:String(x.cost)};setK(l.k,'pl',o)})}
     else one(l.pick.mfr,l.ocode,has(u.price)||isFinite(l.price),l.sp.unit=='ea',x=>setK(l.k,'price',String(x.cost)));
+    // the longest lead time of the parts, only where none is entered
+    if(leads&&!has(l.lead))setK(l.k,'lead',leads.sort((a,b)=>(OP.leadDays(b)||0)-(OP.leadDays(a)||0))[0]);
   }
   render();const q=(t,a)=>a.length?`\n\n${t}\n`+a.slice(0,25).join('\n')+(a.length>25?`\nand ${a.length-25} more`:''):'';
   alert(`${got.length} cost${got.length==1?'':'s'} filled in from your price lists.${kept?` ${kept} already had one and were not changed.`:''}`+q('Filled in:',got)+q('Not on the price list, check the part number:',no)+q('Sold by the foot here, priced each on the list, enter by hand:',ft)+q('Two different costs on the list, enter by hand:',two));
 }
 const pbRows=()=>{const r=PRICEBOOK.search(PB,pbq,30);return !pbq.trim()?'':!r.n?'<p class="raw">Nothing found.</p>':`<p class="raw">${r.n.toLocaleString()} found${r.n>30?', first 30 shown':''}. Your cost, for internal use only.</p><div class="scroll"><table class="stack"><thead><tr><th>Manufacturer</th><th>Part number</th><th>Description</th><th class="num">Your cost</th><th>Note</th></tr></thead><tbody>${r.list.map(x=>`<tr><td data-l="Manufacturer">${esc(x.maker)}</td><td data-l="Part number"><code>${esc(x.code)}</code></td><td data-l="Description">${esc(x.desc)}</td><td class="num" data-l="Your cost">${money(x.cost)}</td><td data-l="Note">${esc([x.status,x.lead].filter(Boolean).join(', '))}</td></tr>`).join('')}</tbody></table></div>`};
-const pbHtml=()=>`<details class="raw" ${PB.length?'open':''}><summary>Manufacturer price lists</summary><p>Load a manufacturer's Excel price list once. It stays in this browser only and is never published. A newer list for the same manufacturer replaces the old one. Lead times still come from the manufacturer.</p>
+const pbHtml=()=>`<details class="raw" ${PB.length?'open':''}><summary>Manufacturer price lists</summary><p>Load a manufacturer's Excel price list once. It stays in this browser only and is never published. A newer list for the same manufacturer replaces the old one. Lead times are filled in too when the list has them; otherwise they come from the manufacturer.</p>
   ${PB.length?`<ul>${PB.map((b,i)=>`<li><b>${esc(b.maker)}</b>: ${b.items.length.toLocaleString()} parts, loaded ${esc(fmtD(b.at))} <button type="button" class="small" data-pbdel="${i}">Remove</button></li>`).join('')}</ul>`:''}
   <div class="ctl"><label class="btn" for="pbf">Load price list (Excel)</label><input id="pbf" type="file" accept=".xlsx,.xls,.csv" style="position:absolute;width:1px;height:1px;opacity:0">${PB.length?' <button type="button" id="pbfill">Fill in missing costs</button>':''}</div>
   ${PB.length?`<label style="display:block;margin-top:14px">Look up a part<input id="pbq" value="${esc(pbq)}" placeholder="Part number or words, such as step light" autocomplete="off" style="display:block;width:100%;max-width:30em;min-height:44px;padding:8px 12px;margin:4px 0 10px;border:1px solid var(--ink)"></label><div id="pbres">${pbRows()}</div>`:''}</details>`;
