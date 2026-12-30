@@ -242,6 +242,7 @@ html:has(.onsite){scroll-padding-top:120px}.site{max-width:40em}.sjob,.sq label{
 <script src="lib/xlsxout.js"></script>
 <script src="lib/order.js"></script>
 <script src="lib/portal.js"></script>
+<script src="lib/pricebook.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -466,6 +467,43 @@ async function propLoad(s,f){
 function propHtml(s){const p=(st.prop||{})[s.project];
   return `<div class="ctl"><label class="btn" for="propf">Load pricing proposal (Excel)</label><input id="propf" type="file" accept=".xlsx,.xls" style="position:absolute;width:1px;height:1px;opacity:0"></div>
   ${p?`<details class="raw" ${p.list.length?'open':''}><summary>${esc(p.file)}: ${p.n} lines, ${money(p.total)} cost, loaded ${esc(fmtD(p.at))}. ${p.list.length?p.list.length+' to check':'Nothing to check'}</summary><ul>${p.list.map(([t,x])=>`<li>${t?`<b>${esc(t)}</b> `:''}${esc(x)}</li>`).join('')}</ul></details>`:''}`}
+/* ---------- manufacturer price lists ---------- */
+// Loaded once from the maker's Excel file and kept in this browser only: costs are never published or synced
+let PB=[],pbq='';
+function pbStore(op,val){return new Promise(res=>{try{const q=indexedDB.open('lbd-prices',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>res(null);
+  q.onsuccess=()=>{try{const os=q.result.transaction('kv',op=='put'?'readwrite':'readonly').objectStore('kv'),r=op=='put'?os.put(val,'books'):os.get('books');r.onsuccess=()=>res(op=='put'?true:r.result);r.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}})}
+const pbSave=()=>pbStore('put',PB.map(({map,...b})=>b));
+async function pbBoot(){const v=await pbStore('get');if(v&&v.length){PB=v.map(b=>({...b,map:PRICEBOOK.index(b.items)}));if(S.length)render()}}
+async function pbLoad(f){
+  try{
+    if(!window.XLSX)throw new Error('the Excel reader did not load');
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});let b=null;
+    for(const n of wb.SheetNames){b=PRICEBOOK.read(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:null,raw:true,blankrows:false}));if(b)break}
+    if(!b)throw new Error('no table with a part number and a net or dealer price column');
+    const g=(/\b(?!US\b|THE\b|PRICE\b|LIST\b|NET\b|DEALER\b)[A-Z][A-Za-z0-9]+/.exec(f.name.replace(/[_-]+/g,' '))||[''])[0];
+    const maker=(prompt(`${b.items.length.toLocaleString()} parts found. Cost comes from the column "${b.costCol}".\n\nWhich manufacturer is this price list for?`,g)||'').trim();if(!maker)return;
+    PB=PB.filter(x=>!PRICEBOOK.same(x.maker,maker)).concat({maker,file:f.name,at:new Date().toISOString().slice(0,10),col:b.costCol,items:b.items,map:PRICEBOOK.index(b.items)});
+    const ok=await pbSave();render();toast(ok?`${maker} price list loaded`:'Loaded for now, but this browser did not save it');
+  }catch(e){alert('Could not read that price list: '+e.message)}
+}
+// costs for parts on this project that have none yet. A quote or a typed cost is never replaced
+function pbFill(s){
+  const got=[],two=[],ft=[],no=[];let kept=0;const has=v=>v!=null&&v!=='';
+  for(const l of lines(s)){
+    if(!l.pick||l.sp.flags.omit||l.sp.flags.byOwner)continue;const u=st.k[l.k]||{};
+    const one=(maker,code,full,ea,put)=>{if(!PB.some(b=>PRICEBOOK.same(b.maker,maker)))return;if(full){kept++;return}
+      const x=PRICEBOOK.find(PB,maker,code),t=l.sp.tag+' '+code;if(!x)no.push(t);else if(x.twoPrices)two.push(t);else if(!ea)ft.push(t);else{put(x);got.push(t+' '+money(x.cost)+(/limited/i.test(x.status)?' (limited availability)':''))}};
+    if(l.pt)for(const p of l.pt){const m=p.maker||l.pick.mfr,fl=u.lines||isFinite(p.price)||has(u.price);one(m,p.code,fl,p.i>0||l.sp.unit=='ea',x=>{const o={...((st.k[l.k]||{}).pl||{})};o[p.i]={...(o[p.i]||{}),p:String(x.cost)};setK(l.k,'pl',o)})}
+    else one(l.pick.mfr,l.ocode,has(u.price)||isFinite(l.price),l.sp.unit=='ea',x=>setK(l.k,'price',String(x.cost)));
+  }
+  render();const q=(t,a)=>a.length?`\n\n${t}\n`+a.slice(0,25).join('\n')+(a.length>25?`\nand ${a.length-25} more`:''):'';
+  alert(`${got.length} cost${got.length==1?'':'s'} filled in from your price lists.${kept?` ${kept} already had one and were not changed.`:''}`+q('Filled in:',got)+q('Not on the price list, check the part number:',no)+q('Sold by the foot here, priced each on the list, enter by hand:',ft)+q('Two different costs on the list, enter by hand:',two));
+}
+const pbRows=()=>{const r=PRICEBOOK.search(PB,pbq,30);return !pbq.trim()?'':!r.n?'<p class="raw">Nothing found.</p>':`<p class="raw">${r.n.toLocaleString()} found${r.n>30?', first 30 shown':''}. Your cost, for internal use only.</p><div class="scroll"><table class="stack"><thead><tr><th>Manufacturer</th><th>Part number</th><th>Description</th><th class="num">Your cost</th><th>Note</th></tr></thead><tbody>${r.list.map(x=>`<tr><td data-l="Manufacturer">${esc(x.maker)}</td><td data-l="Part number"><code>${esc(x.code)}</code></td><td data-l="Description">${esc(x.desc)}</td><td class="num" data-l="Your cost">${money(x.cost)}</td><td data-l="Note">${esc([x.status,x.lead].filter(Boolean).join(', '))}</td></tr>`).join('')}</tbody></table></div>`};
+const pbHtml=()=>`<details class="raw" ${PB.length?'open':''}><summary>Manufacturer price lists</summary><p>Load a manufacturer's Excel price list once. It stays in this browser only and is never published. A newer list for the same manufacturer replaces the old one. Lead times still come from the manufacturer.</p>
+  ${PB.length?`<ul>${PB.map((b,i)=>`<li><b>${esc(b.maker)}</b>: ${b.items.length.toLocaleString()} parts, loaded ${esc(fmtD(b.at))} <button type="button" class="small" data-pbdel="${i}">Remove</button></li>`).join('')}</ul>`:''}
+  <div class="ctl"><label class="btn" for="pbf">Load price list (Excel)</label><input id="pbf" type="file" accept=".xlsx,.xls,.csv" style="position:absolute;width:1px;height:1px;opacity:0">${PB.length?' <button type="button" id="pbfill">Fill in missing costs</button>':''}</div>
+  ${PB.length?`<label style="display:block;margin-top:14px">Look up a part<input id="pbq" value="${esc(pbq)}" placeholder="Part number or words, such as step light" autocomplete="off" style="display:block;width:100%;max-width:30em;min-height:44px;padding:8px 12px;margin:4px 0 10px;border:1px solid var(--ink)"></label><div id="pbres">${pbRows()}</div>`:''}</details>`;
 /* ---------- error alerts ---------- */
 // Failures on the site go to the Errors tab of the Register, which the morning digest reads. No project, client or file names.
 const ERRS={n:0};
@@ -890,6 +928,7 @@ function assess(sp,m){
   if(bod){const r=LIB.find(f=>f.id==bod.f.repl&&f.status!='discontinued'),ra=r&&m.find(x=>x.f.id==r.id);const a=ra||alt;return a?{state:'swap',rec:a.f.id,alt:a,bod,why:'Specified product is discontinued'+(bod.f.repl&&!r?' ('+bod.f.repl+')':'')}:{state:'source',rec:sp.specMfr?'spec':'',bod,why:'Specified product is discontinued and nothing in the archive replaces it'}}
   if(sp.specMfr){
     const carried=LIB.some(f=>brandIs(sp.specMfr,f)),miss=carried?'This '+sp.specMfr+' product'+(sp.cat?' ('+sp.cat+')':'')+' is not in the archive yet':sp.specMfr+' is not in the archive';
+    if(PB.length&&(sp.parts||[{code:sp.cat}]).some(q=>PRICEBOOK.find(PB,sp.specMfr,q.code)))return {state:'source',rec:'spec',alt,why:'The specified part is on your '+sp.specMfr+' price list'};
     if(sp.flags.noSub)return {state:'source',rec:'spec',alt,why:'No substitutions allowed. '+miss};
     if(good(alt))return {state:'swap',rec:alt.f.id,alt,why:miss};
     return {state:'source',rec:'spec',alt,why:miss+(alt?'. The closest product has too many unknowns or differences to recommend':'')};
@@ -1186,6 +1225,7 @@ function vBid(s,L){
   ${wait?`<p class="cf">${wait} alternate${wait==1?'':'s'} waiting for the client's answer. The proposal has a box to check for each one; tick "Client approved" below when they say yes, or change the product back to the specified one.</p>`:''}
   <details class="raw" ${st.company?'':'open'}><summary>Company heading on the proposal</summary><p>Company name on the first line, then address, phone and website, one per line. Used on every project.</p><textarea id="coname" aria-label="Company heading" rows="4" style="width:100%;max-width:40em">${esc(st.company||'')}</textarea></details>
   <details class="raw"><summary>Paste company settings</summary><p>Copy the settings line from the Bid_Terms tab of the Lume Register. It sets the standard markup, freight and each project's sales tax in this browser.</p><input id="stdset" aria-label="Company settings line" autocomplete="off" style="width:100%;max-width:40em"></details>
+  ${pbHtml()}
   <div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Manufacturer and code</th><th class="num">Qty</th><th class="num">Unit cost</th><th>Lead time</th><th class="num">Unit on proposal</th><th class="num">Extended</th></tr></thead><tbody>${B.map(b=>`<tr><td class="tag" data-l="Type">${esc(b.sp.tag)}</td><td data-l="Product">${esc(b.pick.mfr)}<div class="raw">${b.pt||b.isAlt||b.pick.from=='proposal'?`<code>${esc(b.ocode)}</code>`:pnBox('final',b.k,b.ocode,b.sp.tag)}</div>${b.isAlt?`<label class="raw" style="display:flex;align-items:center;gap:8px;margin-top:6px"><input type="checkbox" data-altok="${esc(b.k)}" data-sel="${esc(b.sel)}" ${b.altOk?'checked':''} style="width:20px;height:20px;min-height:0"> Client approved this alternate for ${esc(b.sp.specMfr)}${b.sp.cat?' '+esc(b.sp.cat):''}</label>`:''}</td><td class="num" data-l="Qty">${b.qty||'—'}<span class="unit">${b.sp.unit}</span></td>
   <td class="num" data-l="Unit price"><input inputmode="decimal" data-price="${esc(b.k)}" value="${isFinite(b.price)?r2(b.price*1e4)/1e4:''}" ${b.pt&&b.pt.priced?'disabled title="Adds up from the parts below"':b.pt?'placeholder="Set price"':''} aria-label="Unit cost for ${esc(b.sp.tag)}"></td><td data-l="Lead time"><input class="lead" data-lead="${esc(b.k)}" value="${esc(b.lead)}" aria-label="Lead time for ${esc(b.sp.tag)}"></td><td class="num" data-l="Unit on proposal">${money(b.sell)||'—'}</td><td class="num" data-l="Extended">${money(b.ext)||'—'}${b.gap?`<div class="raw over">${b.gap} part${b.gap==1?'':'s'} to price</div>`:''}</td></tr>${(b.pt||[]).map(p=>`<tr class="pt"><td data-l="Part">${esc(partTag(b,p))}</td><td data-l="Product"><span class="raw">${esc(p.maker)}</span> ${b.pt.quoted?`<code>${esc(p.code)}</code>`:pnBox('ptc',b.k+'|'+p.i,p.code,b.sp.tag+' '+p.name)}</td><td class="num" data-l="Qty"><input inputmode="decimal" data-ptq="${esc(b.k+'|'+p.i)}" value="${p.qty>=0?p.qty:''}" placeholder="Qty" aria-label="Quantity for ${esc(b.sp.tag+' '+p.name)}" style="width:5em"></td><td class="num" data-l="Unit cost"><input inputmode="decimal" data-ptp="${esc(b.k+'|'+p.i)}" value="${isFinite(p.price)?p.price:''}" placeholder="${b.pt.priced?'Cost':'In set'}" aria-label="Unit cost for ${esc(b.sp.tag+' '+p.name)}"></td><td data-l="Lead time">${esc(p.lead)}</td><td class="num" data-l="Unit on proposal">${money(r2(p.price))||'—'}</td><td class="num" data-l="Extended">${money(r2(r2(p.price)*p.qty))||'—'}</td></tr>`).join('')}`).join('')}</tbody></table></div>
   <div class="sheet">
@@ -1508,7 +1548,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if
 $('pipe').addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-area]');if(!b)return;if(b.dataset.area)go(b.dataset.area);else go('bid',b.dataset.tab)});
 $('proj').addEventListener('change',e=>{pi=+e.target.value;st.pi=pi;save();render()});
 let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{tab='types';render()},150)});
-$('out').addEventListener('change',e=>{const t=e.target,d=t.dataset;
+$('out').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(t.id=='pbf'){if(t.files[0])pbLoad(t.files[0]);t.value='';return}if(t.id=='pbq')return;
   if(d.pick!=null){setK(d.pick,'pick',t.value);setK(d.pick,'ok',true);render()}
   else if(d.qty!=null){setK(d.qty,'qty',t.value);render()}
   else if(d.final!=null){setK(d.final,'final',t.value.trim());render()}
@@ -1549,7 +1589,7 @@ $('out').addEventListener('change',e=>{const t=e.target,d=t.dataset;
   else if(t.id=='skey'){KEY=t.value.trim();PORTAL.codes=PORTAL.intake=null;try{localStorage.setItem('lbd1key',KEY)}catch(x){}render();if(KEY)sync('pull')}
   else if(t.id=='acat'){AF.cat=t.value;render()}else if(t.id=='abr'){AF.brand=t.value;render()}else if(t.id=='asrc'){AF.src=t.value;render()}});
 let atm;
-$('out').addEventListener('input',e=>{const t=e.target;if(t.id=='terms'){st.terms=t.value;save()}
+$('out').addEventListener('input',e=>{const t=e.target;if(t.id=='pbq'){pbq=t.value;$('pbres').innerHTML=pbRows();return}if(t.id=='terms'){st.terms=t.value;save()}
   if(t.id=='aq'){AF.q=t.value;clearTimeout(atm);atm=setTimeout(()=>{const p=t.selectionStart;render();const n=$('aq');n.focus();n.setSelectionRange(p,p)},150)}});
 $('out').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.choose!=null){setK(d.choose,'pick',d.v);setK(d.choose,'ok',true);render()}
@@ -1574,6 +1614,8 @@ $('out').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.id=='sgo')sync('pull');
   if(t.id=='cpRe')portalLoad();
   if(d.uselen)useLengths(d.uselen);
+  if(t.id=='pbfill')pbFill(S[pi]);
+  if(d.pbdel!=null&&confirm(`Remove the ${PB[d.pbdel].maker} price list from this browser?`)){PB.splice(+d.pbdel,1);pbSave();render()}
   if(d.mkcode)mkCode(d.mkcode);
   if(d.cplink)copy(portalLink(d.cplink),'Portal link copied');
   if(d.revoke)revoke(d.revoke,d.cl);
@@ -1658,6 +1700,7 @@ function feedCache(op,val){return new Promise(res=>{try{const q=indexedDB.open('
   q.onsuccess=()=>{try{const tx=q.result.transaction('kv',op=='put'?'readwrite':'readonly'),os=tx.objectStore('kv'),r=op=='put'?os.put({at:Date.now(),A:val},'feed'):os.get('feed');
     r.onsuccess=()=>res(op=='put'?true:(r.result&&Date.now()-r.result.at<30*864e5?r.result.A:null));r.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}})}
 async function boot(){
+  pbBoot();
   try{
     meta=await (await fetch('schedules/index.json')).json();
     REG=meta.register_url||'';

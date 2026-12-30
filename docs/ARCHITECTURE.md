@@ -63,3 +63,7 @@ An answer that was cut off, refused or late is an error, never a short schedule.
 
 ## Error alerts (optional)
 Same address. `action=error, rows`: one row in the Register's `Errors` tab (time, "Bid Desk website", where, type, message, page address, `OPEN`). Sent for page errors and for failures of the AI reader, cut sheet finder and Register sync. Each message is sent once a day per browser, ten at most per page load, with no project or file names.
+
+### Manufacturer price lists
+
+**Bid package > Manufacturer price lists** reads a maker's Excel list (`lib/pricebook.js` finds the part number and net cost columns by heading; advertised and list prices are never used as cost). The list is kept in this browser's IndexedDB (`lbd-prices`), never in the repository, the Register or the published site. **Fill in missing costs** prices parts by exact number for the same maker, and never replaces a quote or a typed cost. A specified part that is on a loaded list stays as specified instead of getting a swap.
