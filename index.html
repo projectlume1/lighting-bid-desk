@@ -265,7 +265,7 @@ const NOM=[
  ['flag','omit','Not used on this project',/omitted from project|^\s*not used|\|\s*not used\b/,'NOT USED, OMITTED FROM PROJECT'],['flag','byOwner','By owner, not in bid',/owner[\s-]*(?:furnished|supplied|provided|purchased)|(?:furnished|supplied|provided|purchased)\s+by\s+(?:the\s+)?(?:owner|client)|(?:^|[|(;\n-])\s*by\s+owner\b|\bofci\b|\bofoi\b/,'BY OWNER, OWNER FURNISHED, FURNISHED BY OWNER, OFCI'],['flag','pc','Photocell',/photocell|\bpc\b/,'PHOTOCELL, PC'],['flag','wet','Wet or damp location',/\bwet\b|\bdamp\b|\bip\s?-?6[5-9]k?\b|\bsteam[- ]?(?:room|rated|shower)s?\b/,'WET, DAMP LABEL, IP65 AND UP, STEAM ROOM']
 ];
 const NOMX=[['40K, 35K, 4000K','Color temperature in kelvin'],['80 CRI, 90+ CRI','Color rendering index'],['LM, LM/FT','Lumens, lumens per foot'],['AFF','Above finished floor'],['SAME AS TYPE A1','Copies type A1, then applies the differences']];
-const STATE={archive:'In archive',swap:'Swap recommended',source:'Needs sourcing',owner:'By owner',out:'Left out'};
+const STATE={added:'Added',archive:'In archive',swap:'Swap recommended',source:'Needs sourcing',owner:'By owner',out:'Left out'};
 let LIB=[],S=[],st={},tab='types',area='search',pi=0,meta={},arch={};
 try{st=JSON.parse(localStorage.getItem('lbd1'))||{}}catch(e){}
 st.k=st.k||{};st.ai=st.ai||{};
@@ -483,9 +483,23 @@ async function pbLoad(f){
     if(!b)throw new Error('no table with a part number and a net or dealer price column');
     const g=(/\b(?!US\b|THE\b|PRICE\b|LIST\b|NET\b|DEALER\b)[A-Z][A-Za-z0-9]+/.exec(f.name.replace(/[_-]+/g,' '))||[''])[0];
     const maker=(prompt(`${b.items.length.toLocaleString()} parts found. Cost comes from the column "${b.costCol}".\n\nWhich manufacturer is this price list for?`,g)||'').trim();if(!maker)return;
+    const was=PB.find(x=>PRICEBOOK.same(x.maker,maker));
     PB=PB.filter(x=>!PRICEBOOK.same(x.maker,maker)).concat({maker,file:f.name,at:new Date().toISOString().slice(0,10),col:b.costCol,items:b.items,map:PRICEBOOK.index(b.items)});
-    const ok=await pbSave();render();toast(ok?`${maker} price list loaded`:'Loaded for now, but this browser did not save it');
+    const ok=await pbSave();if(was)pbChanged(was,PB[PB.length-1]);render();toast(ok?`${maker} price list loaded`:'Loaded for now, but this browser did not save it');
   }catch(e){alert('Could not read that price list: '+e.message)}
+}
+// a newer list: what changed, and the open bids still holding the old list price. Nothing is changed without a yes
+function pbChanged(was,now){
+  const C=PRICEBOOK.compare(was.items,now.items),hit=[],p=x=>`${x.code} ${money(x.was)} to ${money(x.cost)}`;
+  for(const s of S){if((crm(s.project).status||'Bidding')!='Bidding')continue;
+    for(const l of lines(s)){if(!l.pick)continue;const u=st.k[l.k]||{},t=(maker,code,v,put)=>{if(v==null||v===''||u.lines)return;const f=b=>PRICEBOOK.find([b],maker,code)||PRICEBOOK.family([b],maker,code),o=f(was),n=o&&f(now);if(!n||o.twoPrices||n.twoPrices||!(n.cost>0)||+v!==o.cost||n.cost===o.cost)return;const x={code,was:o.cost,cost:n.cost};hit.push({t:s.project+', '+l.sp.tag+' '+p(x),x,put,s})};
+      t(l.pick.mfr,l.ocode,u.price,x=>setK(l.k,'price',String(x.cost)));
+      for(const q of l.pt||[])t(q.maker||l.pick.mfr,q.code,((u.pl||{})[q.i]||{}).p,x=>{const o={...((st.k[l.k]||{}).pl||{})};o[q.i]={...(o[q.i]||{}),p:String(x.cost)};setK(l.k,'pl',o)})}}
+  const n=C.up.length+C.down.length;if(!n&&!C.added&&!C.gone){alert(`${now.maker}: same parts and prices as the list before.`);return}
+  const top=C.up.concat(C.down).sort((a,b)=>Math.abs(b.cost/b.was-1)-Math.abs(a.cost/a.was-1)).slice(0,10);
+  const head=`${now.maker}, compared with the list from ${fmtD(was.at)}:\n${C.up.length.toLocaleString()} up, ${C.down.length.toLocaleString()} down, ${C.added.toLocaleString()} new, ${C.gone.toLocaleString()} no longer listed.${top.length?'\n\nBiggest changes:\n'+top.map(p).join('\n'):''}`;
+  if(!hit.length){alert(head+'\n\nNo open bid uses a price that changed.');return}
+  if(confirm(head+`\n\n${hit.length} line${hit.length==1?'':'s'} on open bids still at the old list price:\n`+hit.slice(0,20).map(h=>h.t).join('\n')+(hit.length>20?`\nand ${hit.length-20} more`:'')+'\n\nOK updates these lines to the new price. Cancel leaves them as they are.'))for(const h of hit)h.put(h.x);
 }
 // costs for parts on this project that have none yet. A quote or a typed cost is never replaced
 function pbFill(s){
@@ -496,7 +510,7 @@ function pbFill(s){
     if(l.isAlt&&u.pick==null&&PB.some(b=>PRICEBOOK.covers(b.maker,l.sp.specMfr)))alt.push(l.sp.tag+' '+l.sp.specMfr+(l.sp.cat?' '+l.sp.cat:'')+': the bid has '+l.pick.mfr+' '+l.pick.family);
     const one=(maker,code,full,ea,put)=>{if(!PB.some(b=>PRICEBOOK.covers(b.maker,maker)))return;if(full){kept++;return}
       const x=PRICEBOOK.find(PB,maker,code),t=l.sp.tag+' '+code;
-      if(!x){const f=PRICEBOOK.family(PB,maker,code);if(!f)no.push(t);else if(!(f.cost>0))near.push(t+': '+f.n+' versions, '+money(f.lo)+' to '+money(f.hi)+', such as '+f.eg);else if(!ea)ft.push(t);else{put(f);fam.push(t+' '+money(f.cost)+', such as '+f.eg+(f.limited?' ('+f.limited+' of '+f.n+' limited availability)':''))}return}
+      if(!x){const f=PRICEBOOK.family(PB,maker,code);if(!f)no.push(t);else if(!(f.cost>0))near.push(t+': '+f.n+' versions, '+money(f.lo)+' to '+money(f.hi)+', such as '+f.eg);else if(!ea)ft.push(t);else{put(f);if(f.lead)(leads=leads||[]).push(f.lead);fam.push(t+' '+money(f.cost)+(f.lead?', '+f.lead:'')+', such as '+f.eg+(f.limited?' ('+f.limited+' of '+f.n+' limited availability)':''))}return}
       if(x.twoPrices)two.push(t);else if(!ea)ft.push(t);else{put(x);if(x.lead)(leads=leads||[]).push(x.lead);got.push(t+' '+money(x.cost)+(x.lead?', '+x.lead:'')+(/limited/i.test(x.status)?' (limited availability)':''))}};
     if(l.pt)for(const p of l.pt){const m=p.maker||l.pick.mfr,fl=u.lines||isFinite(p.price)||has(u.price);one(m,p.code,fl,p.i>0||l.sp.unit=='ea',x=>{const o={...((st.k[l.k]||{}).pl||{})};o[p.i]={...(o[p.i]||{}),p:String(x.cost)};setK(l.k,'pl',o)})}
     else one(l.pick.mfr,l.ocode,has(u.price)||isFinite(l.price),l.sp.unit=='ea',x=>setK(l.k,'price',String(x.cost)));
@@ -506,10 +520,10 @@ function pbFill(s){
   render();const q=(t,a)=>a.length?`\n\n${t}\n`+a.slice(0,25).join('\n')+(a.length>25?`\nand ${a.length-25} more`:''):'';
   const n=got.length+fam.length;alert(`${n} cost${n==1?'':'s'} filled in from your price lists.${kept?` ${kept} already had one and were not changed.`:''}`+q('Filled in:',got)+q('Filled in, but the number is not complete. Every version on the list costs the same. Add the finish or option before ordering:',fam)+q('Number not complete and the versions cost different amounts, enter by hand:',near)+q('Not on the price list, check the part number:',no)+q('Specified from a maker whose list you loaded, but not found on it, so the bid has another product. Check the part number or the choice:',alt)+q('Sold by the foot here, priced each on the list, enter by hand:',ft)+q('Two different costs on the list, enter by hand:',two));
 }
-const pbRows=()=>{const r=PRICEBOOK.search(PB,pbq,30);return !pbq.trim()?'':!r.n?'<p class="raw">Nothing found.</p>':`<p class="raw">${r.n.toLocaleString()} found${r.n>30?', first 30 shown':''}. Your cost, for internal use only.</p><div class="scroll"><table class="stack"><thead><tr><th>Manufacturer</th><th>Part number</th><th>Description</th><th class="num">Your cost</th><th>Note</th></tr></thead><tbody>${r.list.map(x=>`<tr><td data-l="Manufacturer">${esc(x.maker)}</td><td data-l="Part number"><code>${esc(x.code)}</code></td><td data-l="Description">${esc(x.desc)}</td><td class="num" data-l="Your cost">${money(x.cost)}</td><td data-l="Note">${esc([x.status,x.lead].filter(Boolean).join(', '))}</td></tr>`).join('')}</tbody></table></div>`};
-const pbHtml=()=>`<details class="raw" ${PB.length?'open':''}><summary>Manufacturer price lists</summary><p>Load a manufacturer's Excel price list once. It stays in this browser only and is never published. A newer list for the same manufacturer replaces the old one. Lead times are filled in too when the list has them; otherwise they come from the manufacturer.</p>
-  ${PB.length?`<ul>${PB.map((b,i)=>`<li><b>${esc(b.maker)}</b>: ${b.items.length.toLocaleString()} parts, loaded ${esc(fmtD(b.at))} <button type="button" class="small" data-pbdel="${i}">Remove</button></li>`).join('')}</ul>`:''}
-  <div class="ctl"><label class="btn" for="pbf">Load price list (Excel)</label><input id="pbf" type="file" accept=".xlsx,.xls,.csv" style="position:absolute;width:1px;height:1px;opacity:0">${PB.length?' <button type="button" id="pbfill">Fill in missing costs</button>':''}</div>
+const pbRows=()=>{const r=PRICEBOOK.search(PB,pbq,30);return !pbq.trim()?'':!r.n?'<p class="raw">Nothing found.</p>':`<p class="raw">${r.n.toLocaleString()} found${r.n>30?', first 30 shown':''}. Your cost, for internal use only.</p><div class="scroll"><table class="stack"><thead><tr><th>Manufacturer</th><th>Part number</th><th>Description</th><th class="num">Your cost</th><th>Note</th><th>Add to this bid</th></tr></thead><tbody>${r.list.map(x=>`<tr><td data-l="Manufacturer">${esc(x.maker)}</td><td data-l="Part number"><code>${esc(x.code)}</code></td><td data-l="Description">${esc(x.desc)}</td><td class="num" data-l="Your cost">${money(x.cost)}</td><td data-l="Note">${esc([x.status,x.lead].filter(Boolean).join(', '))}</td><td data-l="Add" style="white-space:nowrap"><input inputmode="numeric" value="1" aria-label="Quantity of ${esc(x.code)}" style="width:4em"> <button type="button" class="small" data-pbadd="${esc(x.maker+'|'+x.code)}">Add</button></td></tr>`).join('')}</tbody></table></div>`};
+const pbHtml=()=>`<details class="raw" ${PB.length?'open':''}><summary>Manufacturer price lists</summary><p>Load a manufacturer's Excel price list once. It stays in this browser only and is never published. A newer list for the same manufacturer replaces the old one. Lead times are filled in too when the list has them; otherwise they come from the manufacturer. To put a part on this bid that is not on the schedule, look it up and press Add.</p>
+  ${PB.length?`<ul>${PB.map((b,i)=>`<li><b>${esc(b.maker)}</b>: ${b.items.length.toLocaleString()} parts, loaded ${esc(fmtD(b.at))}${-dDiff(b.at)>90?' <span class="over">over 90 days old, check for a newer list</span>':''} <button type="button" class="small" data-pbdel="${i}">Remove</button></li>`).join('')}</ul>`:''}
+  <div class="ctl"><label class="btn" for="pbf">Load price lists (Excel)</label><input id="pbf" type="file" multiple accept=".xlsx,.xls,.csv" style="position:absolute;width:1px;height:1px;opacity:0">${PB.length?' <button type="button" id="pbfill">Fill in missing costs</button>':''}</div>
   ${PB.length?`<label style="display:block;margin-top:14px">Look up a part<input id="pbq" value="${esc(pbq)}" placeholder="Part number or words, such as step light" autocomplete="off" style="display:block;width:100%;max-width:30em;min-height:44px;padding:8px 12px;margin:4px 0 10px;border:1px solid var(--ink)"></label><div id="pbres">${pbRows()}</div>`:''}</details>`;
 /* ---------- error alerts ---------- */
 // Failures on the site go to the Errors tab of the Register, which the morning digest reads. No project, client or file names.
@@ -945,6 +959,30 @@ function assess(sp,m){
   if(good(m[0]))return {state:'archive',rec:m[0].f.id};
   return {state:'source',rec:'',alt:m[0]||null,why:'No manufacturer given and nothing in the archive fits'};
 }
+// parts put on a bid from a price list, such as controls no schedule calls for
+const ADDH=['TYPE','DESCRIPTION','MANUFACTURER','CATALOG NUMBER'];
+function addedLine(s,a){
+  const row={cells:[a.t,a.d,a.m,a.c],line:0},sp=parse({headers:ADDH,project:s.project},row,{}),k=s.project+':'+a.t,u=st.k[k]||{};
+  Object.assign(sp,{tag:a.t,mfr:a.m,specMfr:a.m,cat:a.c,order:a.c,parts:[{part:'',code:a.c}],tbd:[],other:[],series:'',flags:{},unit:'ea',qty:0,perFt:false,wPerFt:false});
+  const price=u.price!=null&&u.price!==''?+u.price:NaN,out=u.pick==='',code=u.final||a.c;
+  return {k,sp,m:[],a:{state:'added',rec:'spec',alt:null,why:'Added to this bid from your '+a.m+' price list'},state:out?'out':'added',sel:out?'':'spec',added:a,
+    pick:out?null:{mfr:a.m,family:a.d.split(',')[0]||a.c,sheet:'Cut sheet requested',from:'spec'},qty:+u.qty||0,price,lead:u.lead??'',pt:null,basis:out?'Not in bid':'Added',ocode:code,isAlt:false,altOk:false,row};
+}
+// an added part that already has its list price needs no price request
+const toAsk=l=>!(l.added&&isFinite(l.price));
+function addPart(s,maker,code,qty){
+  const x=PRICEBOOK.find(PB,maker,code);if(!x)return;const A=(st.add=st.add||{})[s.project]=st.add[s.project]||[],had=A.find(a=>PRICEBOOK.same(a.m,maker)&&a.c==x.code);
+  if(had){const u=st.k[s.project+':'+had.t]=st.k[s.project+':'+had.t]||{};u.qty=String((+u.qty||0)+qty);touch(s.project);save();toast(`${had.t}: ${x.code}, quantity now ${u.qty}`);return}
+  const used=new Set(lines(s).map(l=>l.sp.tag.toUpperCase()));let n=1;while(used.has('ADD-'+n))n++;const t='ADD-'+n;
+  A.push({t,m:maker,c:x.code,d:x.desc});st.k[s.project+':'+t]={pick:'spec',ok:true,qty:String(qty),...(x.twoPrices?{}:{price:String(x.cost)}),...(x.lead?{lead:x.lead}:{})};
+  touch(s.project);save();toast(`${x.code} added as ${t}${x.twoPrices?'. The list has two costs for it, enter the right one':''}`);
+}
+function addRename(s,t,v){
+  v=v.trim();const A=(st.add||{})[s.project]||[],a=A.find(a=>a.t==t);if(!a||!v||v==t)return;
+  if(/[:|]/.test(v)||lines(s).some(l=>l.sp.tag!=t&&l.sp.tag.toUpperCase()==v.toUpperCase())){toast(/[:|]/.test(v)?'A type name cannot have : or | in it':'Type '+v+' is already on this bid');return}
+  st.k[s.project+':'+v]=st.k[s.project+':'+t];delete st.k[s.project+':'+t];a.t=v;touch(s.project);save();
+}
+function addRemove(s,t){st.add[s.project]=st.add[s.project].filter(a=>a.t!=t);delete st.k[s.project+':'+t];touch(s.project);save()}
 function lines(s){
   const seen={};
   return s.rows.map(r=>{
@@ -964,7 +1002,7 @@ function lines(s){
     const isAlt=!!(pick&&pick.from!='spec'&&!pick.x?.bod&&sp.specMfr),altOk=isAlt&&u.altOk===sel;
     const ocode=pick?.from=='proposal'?u.prod.code:u.final&&(pick?.from=='spec'||hit?.bod||pick?.x?.bod)?u.final:pick?.from=='spec'?(sp.order||'Catalog number to confirm'):hit?.bod&&sp.order?sp.order:code(hit?.f,sp);
     return {k,sp,m,a,state,sel,pick,qty,price,lead,pt,basis:isAlt?`Alternate for ${sp.specMfr}, ${altOk?'approved by client':'client to confirm'}`:basis,ocode,isAlt,altOk,row:r};
-  });
+  }).concat(((st.add||{})[s.project]||[]).map(a=>addedLine(s,a)));
 }
 // The same fields for every fixture, in the same order. Never blank: a value, the schedule's own words, or "not on schedule"
 const nm=(k,v)=>(NOM.find(x=>x[0]==k&&x[1]==v)||[])[2]||'';
@@ -1022,7 +1060,7 @@ function render(){
 function pipe(s,L){
   if(!s){$('pipe').innerHTML='';return}
   const c=x=>L.filter(l=>l.state==x).length,priced=L.filter(l=>l.pick&&isFinite(l.price)).length,inBid=L.filter(l=>l.pick).length,M=new Set(L.filter(l=>l.pick).map(l=>l.pick.mfr)).size;
-  const Ms=[...new Set(L.filter(l=>l.pick).map(l=>l.pick.mfr))],sent=Ms.filter(m=>(st.rq||{})[s.project+':'+m]?.sent).length,recv=Ms.filter(m=>(st.rq||{})[s.project+':'+m]?.recv).length;
+  const Ms=[...new Set(L.filter(l=>l.pick&&toAsk(l)).map(l=>l.pick.mfr))],sent=Ms.filter(m=>(st.rq||{})[s.project+':'+m]?.sent).length,recv=Ms.filter(m=>(st.rq||{})[s.project+':'+m]?.recv).length;
   const T=bidTot(bidRows(L,s),s);const P=[['types','Fixture types read',L.length,''],['types','In archive',c('archive'),''],['source','Swaps and sourcing',c('swap')+c('source'),c('swap')+c('source')?'warn':''],['reqs','Price requests sent / in',sent+' / '+recv+' of '+M,''],['bid','Priced · bid total',priced+' of '+inBid+(T.grand?' · '+money(T.grand).replace(/\.\d\d$/,''):''),'']];
   $('pipe').innerHTML=P.map(p=>`<button type="button" ${p[0]=='source'?'data-area="source"':`data-tab="${p[0]}"`} class="${p[3]}"><span>${p[1]}</span><b>${p[2]}</b></button>`).join('');
 }
@@ -1171,7 +1209,7 @@ function reqText(s,M,ls){
   ((cs=>cs.length?`\n\nCut sheets on file: ${cs.join(', ')}`:'')([...new Set(ls.filter(l=>l.pick.from=='archive'&&!cuts(l).some(x=>x[1]&&x[1].url)).map(l=>l.pick.sheet).filter(Boolean))]))+`\n\nThank you`;
 }
 function vReqs(s,bid){
-  const by={};bid.forEach(l=>(by[l.pick.mfr]=by[l.pick.mfr]||[]).push(l));
+  const by={};bid.filter(toAsk).forEach(l=>(by[l.pick.mfr]=by[l.pick.mfr]||[]).push(l));
   const M=Object.keys(by);
   return `<div class="lede"><div><h2>${M.length} price request${M.length==1?'':'s'} for ${esc(s.project)}</h2><p>One email per manufacturer, built from steps 1 and 2. Sourced items ask for the cut sheet too. Copy one into your mail; later the project mailbox sends these after you approve them.</p></div></div>
   <div class="reqs">${M.map(m=>{const r=(st.rq||{})[s.project+':'+m]||{};return `<section class="req"><header><h2>${esc(m)}</h2><button type="button" data-copyreq="${esc(m)}">Copy email</button></header>
@@ -1236,7 +1274,7 @@ function vBid(s,L){
   <details class="raw"><summary>Paste company settings</summary><p>Copy the settings line from the Bid_Terms tab of the Lume Register. It sets the standard markup, freight and each project's sales tax in this browser.</p><input id="stdset" aria-label="Company settings line" autocomplete="off" style="width:100%;max-width:40em"></details>
   ${pbHtml()}
   ${vQuotes(s,B)}
-  <div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Manufacturer and code</th><th class="num">Qty</th><th class="num">Unit cost</th><th>Lead time</th><th class="num">Unit on proposal</th><th class="num">Extended</th></tr></thead><tbody>${B.map(b=>`<tr><td class="tag" data-l="Type">${esc(b.sp.tag)}</td><td data-l="Product">${esc(b.pick.mfr)}<div class="raw">${b.pt||b.isAlt||b.pick.from=='proposal'?`<code>${esc(b.ocode)}</code>`:pnBox('final',b.k,b.ocode,b.sp.tag)}</div>${b.isAlt?`<label class="raw" style="display:flex;align-items:center;gap:8px;margin-top:6px"><input type="checkbox" data-altok="${esc(b.k)}" data-sel="${esc(b.sel)}" ${b.altOk?'checked':''} style="width:20px;height:20px;min-height:0"> Client approved this alternate for ${esc(b.sp.specMfr)}${b.sp.cat?' '+esc(b.sp.cat):''}</label>`:''}</td><td class="num" data-l="Qty">${b.qty||'—'}<span class="unit">${b.sp.unit}</span></td>
+  <div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Manufacturer and code</th><th class="num">Qty</th><th class="num">Unit cost</th><th>Lead time</th><th class="num">Unit on proposal</th><th class="num">Extended</th></tr></thead><tbody>${B.map(b=>`<tr><td class="tag" data-l="Type">${b.added?`<input data-adt="${esc(b.sp.tag)}" value="${esc(b.sp.tag)}" aria-label="Type name for ${esc(b.ocode)}" style="width:6.5em;text-align:left;display:block"><button type="button" class="small" style="margin:6px 0 0" data-adx="${esc(b.sp.tag)}">Remove</button>`:esc(b.sp.tag)}</td><td data-l="Product">${esc(b.pick.mfr)}<div class="raw">${b.pt||b.isAlt||b.pick.from=='proposal'?`<code>${esc(b.ocode)}</code>`:pnBox('final',b.k,b.ocode,b.sp.tag)}</div>${b.isAlt?`<label class="raw" style="display:flex;align-items:center;gap:8px;margin-top:6px"><input type="checkbox" data-altok="${esc(b.k)}" data-sel="${esc(b.sel)}" ${b.altOk?'checked':''} style="width:20px;height:20px;min-height:0"> Client approved this alternate for ${esc(b.sp.specMfr)}${b.sp.cat?' '+esc(b.sp.cat):''}</label>`:''}</td><td class="num" data-l="Qty">${b.added?`<input inputmode="numeric" data-adq="${esc(b.k)}" value="${b.qty||''}" aria-label="Quantity for ${esc(b.sp.tag)}" style="width:5em">`:b.qty||'—'}<span class="unit">${b.sp.unit}</span></td>
   <td class="num" data-l="Unit price"><input inputmode="decimal" data-price="${esc(b.k)}" value="${isFinite(b.price)?r2(b.price*1e4)/1e4:''}" ${b.pt&&b.pt.priced?'disabled title="Adds up from the parts below"':b.pt?'placeholder="Set price"':''} aria-label="Unit cost for ${esc(b.sp.tag)}"></td><td data-l="Lead time"><input class="lead" data-lead="${esc(b.k)}" value="${esc(b.lead)}" aria-label="Lead time for ${esc(b.sp.tag)}"></td><td class="num" data-l="Unit on proposal">${money(b.sell)||'—'}</td><td class="num" data-l="Extended">${money(b.ext)||'—'}${b.gap?`<div class="raw over">${b.gap} part${b.gap==1?'':'s'} to price</div>`:''}</td></tr>${(b.pt||[]).map(p=>`<tr class="pt"><td data-l="Part">${esc(partTag(b,p))}</td><td data-l="Product"><span class="raw">${esc(p.maker)}</span> ${b.pt.quoted?`<code>${esc(p.code)}</code>`:pnBox('ptc',b.k+'|'+p.i,p.code,b.sp.tag+' '+p.name)}</td><td class="num" data-l="Qty"><input inputmode="decimal" data-ptq="${esc(b.k+'|'+p.i)}" value="${p.qty>=0?p.qty:''}" placeholder="Qty" aria-label="Quantity for ${esc(b.sp.tag+' '+p.name)}" style="width:5em"></td><td class="num" data-l="Unit cost"><input inputmode="decimal" data-ptp="${esc(b.k+'|'+p.i)}" value="${isFinite(p.price)?p.price:''}" placeholder="${b.pt.priced?'Cost':'In set'}" aria-label="Unit cost for ${esc(b.sp.tag+' '+p.name)}"></td><td data-l="Lead time">${esc(p.lead)}</td><td class="num" data-l="Unit on proposal">${money(r2(p.price))||'—'}</td><td class="num" data-l="Extended">${money(r2(r2(p.price)*p.qty))||'—'}</td></tr>`).join('')}`).join('')}</tbody></table></div>
   <div class="sheet">
     <div class="hd"><div><span>Lighting fixture quotation</span><strong>${esc(s.project)}</strong></div><div><span>Architect</span>${esc(s.architect||'Not given')}</div><div><span>Bid date</span>${esc(fmtD(s.bid)||'Not set')}</div><div><span>Quote</span>${esc(quoteNo(s))}<br>${esc(today)}</div></div>
@@ -1279,7 +1317,7 @@ function followDue(){
   for(const x of S){const c=crm(x.project),stt=c.status||'Bidding',L=lines(x);if(/won|lost|no bid/i.test(stt))continue;
     const bd=dDiff(x.bid);if(stt=='Bidding'&&isFinite(bd)&&bd<=7)out.push({x,kind:'bid',txt:`${x.project}: bid ${bd<0?'was due '+(-bd)+' days ago':bd==0?'due today':'due in '+bd+' day'+(bd==1?'':'s')}`,hot:bd<=2});
     const fd=dDiff(c.follow);if(isFinite(fd)&&fd<=0)out.push({x,kind:'fup',txt:`${x.project}: follow-up ${fd==0?'today':(-fd)+' days overdue'}`,hot:true});
-    if(stt=='Bidding'){const Ms=[...new Set(L.filter(l=>l.pick).map(l=>l.pick.mfr))];for(const m of Ms){const r=(st.rq||{})[x.project+':'+m]||{};const sd=dDiff(r.sent);if(r.sent&&!r.recv&&sd<=-3)out.push({x,kind:'chase',m,txt:`${x.project}: ${m} quote outstanding ${-sd} days`,hot:-sd>=5})}}
+    if(stt=='Bidding'){const Ms=[...new Set(L.filter(l=>l.pick&&toAsk(l)).map(l=>l.pick.mfr))];for(const m of Ms){const r=(st.rq||{})[x.project+':'+m]||{};const sd=dDiff(r.sent);if(r.sent&&!r.recv&&sd<=-3)out.push({x,kind:'chase',m,txt:`${x.project}: ${m} quote outstanding ${-sd} days`,hot:-sd>=5})}}
   }
   return out;
 }
@@ -1288,7 +1326,7 @@ function fupText(s){const c=crm(s.project),T=bidTot(bidRows(lines(s),s),s);retur
 const STAT=['Bidding','Submitted','Won','Lost','No bid'];
 function vFollow(){
   const due=followDue(),groups=[['Bid dates',due.filter(d=>d.kind=='bid')],['Follow-ups due',due.filter(d=>d.kind=='fup')],['Manufacturer quotes to chase',due.filter(d=>d.kind=='chase')]];
-  const rows=S.map((x,i)=>{const c=crm(x.project),L=lines(x),T=bidTot(bidRows(L,x),x),Ms=[...new Set(L.filter(l=>l.pick).map(l=>l.pick.mfr))],rq=m=>(st.rq||{})[x.project+':'+m]||{},inn=Ms.filter(m=>rq(m).recv).length,wait=Ms.filter(m=>rq(m).sent&&!rq(m).recv),bd=dDiff(x.bid);return {x,i,c,T,Ms,inn,wait,bd,stt:c.status||'Bidding'}});
+  const rows=S.map((x,i)=>{const c=crm(x.project),L=lines(x),T=bidTot(bidRows(L,x),x),Ms=[...new Set(L.filter(l=>l.pick&&toAsk(l)).map(l=>l.pick.mfr))],rq=m=>(st.rq||{})[x.project+':'+m]||{},inn=Ms.filter(m=>rq(m).recv).length,wait=Ms.filter(m=>rq(m).sent&&!rq(m).recv),bd=dDiff(x.bid);return {x,i,c,T,Ms,inn,wait,bd,stt:c.status||'Bidding'}});
   const cl={};for(const r of rows){const k=r.c.gc||r.x.architect||'Not given';const g=cl[k]=cl[k]||{n:0,open:0,won:0,lost:0,wonv:0,bidv:0};g.n++;if(r.stt=='Won'){g.won++;g.wonv+=r.T.grand}else if(r.stt=='Lost')g.lost++;else if(r.stt!='No bid')g.open++;g.bidv+=r.T.grand}
   return `<div class="lede"><div><h2>Follow-up and clients</h2><p>What needs attention, every bid's status, and how each client has gone. Statuses, dates, notes and price-request dates are kept in this browser and, once connected, in the team register sheet.</p></div></div>
   ${vSync()}<div class="due">${groups.map(([h,G])=>`<div class="${G.some(g=>g.hot)?'hot':''}"><h3>${h}</h3>${G.length?`<ul>${G.map(g=>`<li>${esc(g.txt)}${g.kind=='chase'?` <button type="button" class="link" data-chase="${esc(g.m)}" data-p="${esc(g.x.project)}">copy chase</button>`:g.kind=='fup'?` <button type="button" class="link" data-fup="${esc(g.x.project)}">copy follow-up</button>`:''}</li>`).join('')}</ul>`:'<p class="raw" style="margin:0">Nothing due.</p>'}</div>`).join('')}</div>
@@ -1460,7 +1498,7 @@ function payload(){
   const bids=[],requests=[];
   for(const x of S){const c=crm(x.project),L=lines(x),T=bidTot(bidRows(L,x),x),inb=L.filter(l=>l.pick);
     bids.push({project:x.project,architect:x.architect||'',bidding_to:c.gc||'',contact:c.contact||'',bid_date:x.bid||'',status:c.status||'Bidding',submitted:c.subm||'',next_follow_up:c.follow||'',notes:c.notes||'',bid_total:T.grand?T.grand.toFixed(2):'',cost_total:T.cost?T.cost.toFixed(2):'',types:L.length,in_bid:inb.length,to_source:L.filter(l=>l.state=='source').length,quote_no:quoteNo(x),updated_at:c.u||'',contact_email:c.email||'',follow_up_text:fupText(x),portal:c.portal=='hide'?'hide':'show',client_note:c.cnote||'',quote_url:c.qurl||''});
-    const by={};inb.forEach(l=>(by[l.pick.mfr]=by[l.pick.mfr]||[]).push(l));
+    const by={};inb.filter(toAsk).forEach(l=>(by[l.pick.mfr]=by[l.pick.mfr]||[]).push(l));
     for(const m in by){const r=(st.rq||{})[x.project+':'+m]||{};requests.push({request_id:x.project+'|'+m,project:x.project,manufacturer:m,types:by[m].map(l=>l.sp.tag).join(' '),sent:r.sent||'',received:r.recv||'',bid_date:x.bid||'',request_text:reqText(x,m,by[m]),chase_text:chaseText(x,m),updated_at:r.u||''})}}
   return {bids,requests};
 }
@@ -1584,7 +1622,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if
 $('pipe').addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-area]');if(!b)return;if(b.dataset.area)go(b.dataset.area);else go('bid',b.dataset.tab)});
 $('proj').addEventListener('change',e=>{pi=+e.target.value;st.pi=pi;save();render()});
 let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{tab='types';render()},150)});
-$('out').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(t.id=='pbf'){if(t.files[0])pbLoad(t.files[0]);t.value='';return}if(t.id=='pbq')return;
+$('out').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(t.id=='pbf'){const F=[...t.files];t.value='';(async()=>{for(const f of F)await pbLoad(f)})();return}if(t.id=='pbq')return;
   if(d.pick!=null){setK(d.pick,'pick',t.value);setK(d.pick,'ok',true);render()}
   else if(d.qty!=null){setK(d.qty,'qty',t.value);render()}
   else if(d.final!=null){setK(d.final,'final',t.value.trim());render()}
@@ -1592,6 +1630,8 @@ $('out').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(t.id=='pb
   else if(d.ptq!=null||d.ptp!=null){const z=d.ptq??d.ptp,c=z.lastIndexOf('|'),k=z.slice(0,c),i=z.slice(c+1),o={...((st.k[k]||{}).pl||{})};o[i]={...(o[i]||{}),[d.ptq!=null?'q':'p']:t.value.trim()===''?'':plainNum(t.value)};setK(k,'pl',o);render()}
   else if(d.price!=null){setK(d.price,'price',t.value);render()}
   else if(d.lead!=null){setK(d.lead,'lead',t.value);render()}
+  else if(d.adt){addRename(S[pi],d.adt,t.value);render()}
+  else if(d.adq){const q=plainNum(t.value);setK(d.adq,'qty',q>0?String(q):'');render()}
   else if(d.altok!=null){setK(d.altok,'altOk',t.checked?d.sel:'');render()}
   else if(t.id=='pdA'||t.id=='pdB'){const s=S[pi];s[t.id=='pdA'?'architect':'bid']=t.value;saveUp();touch(s.project);render()}
   else if(t.id=='propf'){const f=t.files[0];t.value='';if(f)propLoad(S[pi],f)}
@@ -1636,7 +1676,7 @@ $('out').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.aiprompt){for(const x of S){const l=lines(x).find(z=>z.k==d.aiprompt);if(l){copy(aiPrompt(x,l,altsFor(l)),'Prompt copied. Paste it into any AI chat.');break}}}
   if(t.id=='pdX'){const s=S[pi];S.splice(pi,1);saveUp();pi=Math.max(0,pi-1);toast('Removed '+s.project);render()}
   if(d.rq){const s=S[pi],k=s.project+':'+d.rq;st.rq=st.rq||{};const r=st.rq[k]=st.rq[k]||{};const today=new Date().toLocaleDateString('en-CA');if(d.f=='undo')delete st.rq[k];else{r[d.f]=r[d.f]?'':today;r.u=now()}save();touch(s.project);render()}
-  if(d.copyreq){const s=S[pi],ls=lines(s).filter(l=>l.pick&&l.pick.mfr==d.copyreq);copy(reqText(s,d.copyreq,ls),'Email copied')}
+  if(d.copyreq){const s=S[pi],ls=lines(s).filter(l=>l.pick&&toAsk(l)&&l.pick.mfr==d.copyreq);copy(reqText(s,d.copyreq,ls),'Email copied')}
   if(t.id=='cpQ'){const q=srcItems().filter(o=>o.l.sp.specMfr&&(!st.srcP||o.s.project==st.srcP));copy('Archive additions requested\nManufacturer\tCatalog\tDescription\tProject\n'+q.map(o=>`${o.l.sp.specMfr}\t${o.l.sp.cat||''}\t${o.l.sp.desc}\t${o.s.project}`).join('\n'),'Copied the list for the archive')}
   if(d.openp!=null){pi=+d.openp;st.pi=pi;go('bid','types')}
   if(d.open){const [i,tag]=d.open.split('|');pi=+i;st.pi=pi;$('q').value=tag;go('bid','types')}
@@ -1653,6 +1693,8 @@ $('out').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.useq!=null)useQuote(+d.useq);
   if(d.uselen)useLengths(d.uselen);
   if(t.id=='pbfill')pbFill(S[pi]);
+  if(d.pbadd){const q=Math.round(+t.previousElementSibling.value);if(!(q>0)){toast('Enter a quantity');return}const i=d.pbadd.indexOf('|');addPart(S[pi],d.pbadd.slice(0,i),d.pbadd.slice(i+1),q);render()}
+  if(d.adx&&confirm(`Remove ${d.adx} from this bid?`)){addRemove(S[pi],d.adx);render()}
   if(d.pbdel!=null&&confirm(`Remove the ${PB[d.pbdel].maker} price list from this browser?`)){PB.splice(+d.pbdel,1);pbSave();render()}
   if(d.mkcode)mkCode(d.mkcode);
   if(d.cplink)copy(portalLink(d.cplink),'Portal link copied');

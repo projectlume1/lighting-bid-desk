@@ -20,3 +20,7 @@ eq('missing finish, one cost for every version', (({ n, cost }) => [n, cost])(P.
 eq('missing options with different costs give a range, not a cost', (({ n, lo, hi, cost }) => [n, lo, hi, Number.isNaN(cost)])(P.family(W, 'WAC', 'WS-W200')), [3, 50, 60, true]);
 eq('a number cut inside a part, too short, or of another maker finds nothing', [P.family(W, 'WAC', 'WS-W10'), P.family(W, 'WAC', 'WS'), P.family(W, 'Other', 'WS-W100')], [null, null, null]);
 eq('dweLED is looked up on the WAC list, but does not replace it', [P.find(W, 'dweLED', 'WS-W100-BK')?.cost, P.covers('dweLED', 'WAC'), P.same('WAC', 'dweLED')], [40, false, false]);
+const C = P.compare([['Q-1', '', 10, '', '', 0], ['Q-2', '', 5, '', '', 0], ['Q-3', '', 7, '', '', 0], ['Q-4', '', 1, '', '', 1]], [['q-1', '', 12, '', '', 0], ['Q-2', '', 4, '', '', 0], ['Q-4', '', 2, '', '', 0], ['Q-5', '', 9, '', '', 0]]);
+eq('a newer list: up, down, new and gone; two-cost parts left out', [C.up.map(x => [x.was, x.cost]), C.down.map(x => x.code), C.added, C.gone, C.map.size], [[[10, 12]], ['Q-2'], 1, 1, 2]);
+const G = P.read([['Part Number', 'Net Price', 'Lead Time'], ['QQ-TOG-WH', 6, '5 days'], ['QQ-TOG-IV', 6, '5 days'], ['QQ-RKR-WH', 7, '5 days'], ['QQ-RKR-IV', 7, '9 days']]).items, V = [{ maker: 'QQ', items: G, map: P.index(G) }];
+eq('numbers without digits work, and a shared lead time comes along', ['QQ-TOG', 'QQ-RKR', 'QQTOG'].map(c => { const f = P.family(V, 'QQ', c); return f && [f.cost, f.lead]; }), [[6, '5 days'], [7, ''], null]);
