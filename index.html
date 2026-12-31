@@ -488,18 +488,22 @@ async function pbLoad(f){
 }
 // costs for parts on this project that have none yet. A quote or a typed cost is never replaced
 function pbFill(s){
-  const got=[],two=[],ft=[],no=[];let kept=0;const has=v=>v!=null&&v!=='';
+  const got=[],fam=[],near=[],two=[],ft=[],no=[],alt=[];let kept=0;const has=v=>v!=null&&v!=='';
   for(const l of lines(s)){
     if(!l.pick||l.sp.flags.omit||l.sp.flags.byOwner)continue;const u=st.k[l.k]||{};let leads=null;
-    const one=(maker,code,full,ea,put)=>{if(!PB.some(b=>PRICEBOOK.same(b.maker,maker)))return;if(full){kept++;return}
-      const x=PRICEBOOK.find(PB,maker,code),t=l.sp.tag+' '+code;if(!x)no.push(t);else if(x.twoPrices)two.push(t);else if(!ea)ft.push(t);else{put(x);if(x.lead)(leads=leads||[]).push(x.lead);got.push(t+' '+money(x.cost)+(x.lead?', '+x.lead:'')+(/limited/i.test(x.status)?' (limited availability)':''))}};
+    // the desk chose another maker by itself although this maker's list is loaded: say so
+    if(l.isAlt&&u.pick==null&&PB.some(b=>PRICEBOOK.covers(b.maker,l.sp.specMfr)))alt.push(l.sp.tag+' '+l.sp.specMfr+(l.sp.cat?' '+l.sp.cat:'')+': the bid has '+l.pick.mfr+' '+l.pick.family);
+    const one=(maker,code,full,ea,put)=>{if(!PB.some(b=>PRICEBOOK.covers(b.maker,maker)))return;if(full){kept++;return}
+      const x=PRICEBOOK.find(PB,maker,code),t=l.sp.tag+' '+code;
+      if(!x){const f=PRICEBOOK.family(PB,maker,code);if(!f)no.push(t);else if(!(f.cost>0))near.push(t+': '+f.n+' versions, '+money(f.lo)+' to '+money(f.hi)+', such as '+f.eg);else if(!ea)ft.push(t);else{put(f);fam.push(t+' '+money(f.cost)+', such as '+f.eg+(f.limited?' ('+f.limited+' of '+f.n+' limited availability)':''))}return}
+      if(x.twoPrices)two.push(t);else if(!ea)ft.push(t);else{put(x);if(x.lead)(leads=leads||[]).push(x.lead);got.push(t+' '+money(x.cost)+(x.lead?', '+x.lead:'')+(/limited/i.test(x.status)?' (limited availability)':''))}};
     if(l.pt)for(const p of l.pt){const m=p.maker||l.pick.mfr,fl=u.lines||isFinite(p.price)||has(u.price);one(m,p.code,fl,p.i>0||l.sp.unit=='ea',x=>{const o={...((st.k[l.k]||{}).pl||{})};o[p.i]={...(o[p.i]||{}),p:String(x.cost)};setK(l.k,'pl',o)})}
     else one(l.pick.mfr,l.ocode,has(u.price)||isFinite(l.price),l.sp.unit=='ea',x=>setK(l.k,'price',String(x.cost)));
     // the longest lead time of the parts, only where none is entered
     if(leads&&!has(l.lead))setK(l.k,'lead',leads.sort((a,b)=>(OP.leadDays(b)||0)-(OP.leadDays(a)||0))[0]);
   }
   render();const q=(t,a)=>a.length?`\n\n${t}\n`+a.slice(0,25).join('\n')+(a.length>25?`\nand ${a.length-25} more`:''):'';
-  alert(`${got.length} cost${got.length==1?'':'s'} filled in from your price lists.${kept?` ${kept} already had one and were not changed.`:''}`+q('Filled in:',got)+q('Not on the price list, check the part number:',no)+q('Sold by the foot here, priced each on the list, enter by hand:',ft)+q('Two different costs on the list, enter by hand:',two));
+  const n=got.length+fam.length;alert(`${n} cost${n==1?'':'s'} filled in from your price lists.${kept?` ${kept} already had one and were not changed.`:''}`+q('Filled in:',got)+q('Filled in, but the number is not complete. Every version on the list costs the same. Add the finish or option before ordering:',fam)+q('Number not complete and the versions cost different amounts, enter by hand:',near)+q('Not on the price list, check the part number:',no)+q('Specified from a maker whose list you loaded, but not found on it, so the bid has another product. Check the part number or the choice:',alt)+q('Sold by the foot here, priced each on the list, enter by hand:',ft)+q('Two different costs on the list, enter by hand:',two));
 }
 const pbRows=()=>{const r=PRICEBOOK.search(PB,pbq,30);return !pbq.trim()?'':!r.n?'<p class="raw">Nothing found.</p>':`<p class="raw">${r.n.toLocaleString()} found${r.n>30?', first 30 shown':''}. Your cost, for internal use only.</p><div class="scroll"><table class="stack"><thead><tr><th>Manufacturer</th><th>Part number</th><th>Description</th><th class="num">Your cost</th><th>Note</th></tr></thead><tbody>${r.list.map(x=>`<tr><td data-l="Manufacturer">${esc(x.maker)}</td><td data-l="Part number"><code>${esc(x.code)}</code></td><td data-l="Description">${esc(x.desc)}</td><td class="num" data-l="Your cost">${money(x.cost)}</td><td data-l="Note">${esc([x.status,x.lead].filter(Boolean).join(', '))}</td></tr>`).join('')}</tbody></table></div>`};
 const pbHtml=()=>`<details class="raw" ${PB.length?'open':''}><summary>Manufacturer price lists</summary><p>Load a manufacturer's Excel price list once. It stays in this browser only and is never published. A newer list for the same manufacturer replaces the old one. Lead times are filled in too when the list has them; otherwise they come from the manufacturer.</p>
@@ -830,6 +834,8 @@ const mk1=m=>norm(String(m||'').split(/\s+/)[0]);
 // the part of a number that names the product, before its options: E2LK-35-ICAD > E2LK35, ELK-19-30D-X > ELK19, ELK2818-W > ELK2818
 function csRoot(code){const t=String(code||'').toUpperCase().split(/[\s\-_,\/]+/).filter(Boolean);let o=t.shift()||'';if(o.length<5&&t.length)o+=t.shift();return norm(o)}
 const csKey=(sp,q)=>mk1(q.maker||sp.mfr)+':'+csRoot(q.code);
+// the remembered sheet. A dweLED part is filed under WAC, whose number it carries
+const csHit=(sp,q)=>{const k=csKey(sp,q),m=CS[k];if(m&&isUrl(m.url))return m;const p=PRICEBOOK.parent(q.maker||sp.mfr),w=p&&CS[p+k.slice(k.indexOf(':'))];return w&&isUrl(w.url)?w:m};
 const serW=x=>norm(String(x||'').toLowerCase().replace(/\b(the|system|series|collection)\b|[^a-z0-9 ]/g,''));
 const isUrl=u=>/^https?:\/\//i.test(u||'');
 // schedules/cutsheets.json: sheets checked by hand, by maker and series. Install guides, info sheets and web pages never pass as a cut sheet
@@ -853,7 +859,7 @@ function fixSheet(f){
 }
 function cutFor(sp,q){
   if(CSL.noSheet(q.maker||sp.mfr,q.code))return {none:true,std:true};
-  const m=CS[csKey(sp,q)];if(m&&isUrl(m.url))return {url:m.url,title:m.title,conf:m.conf};
+  const m=csHit(sp,q);if(m&&isUrl(m.url))return {url:m.url,title:m.title,conf:m.conf};
   const sp0=sp;if(q.maker)sp={mfr:q.maker,series:q.series};{const [m1,s1]=csSplit(sp.mfr,sp.series);if(s1&&!sp.series)sp={...sp,mfr:m1,series:s1}}
   const mine=sp.mfr?LIB.filter(f=>brandIs(sp.mfr,f)):[],c=String(q.code).toUpperCase().replace(/[^A-Z0-9]/g,'');
   for(const f of mine){const G=guideFor(q.code,f);if(G&&isUrl(G.g.cutsheet))return {url:G.g.cutsheet,title:G.g.name,conf:'exact'}}
@@ -930,7 +936,7 @@ function assess(sp,m){
   if(bod){const r=LIB.find(f=>f.id==bod.f.repl&&f.status!='discontinued'),ra=r&&m.find(x=>x.f.id==r.id);const a=ra||alt;return a?{state:'swap',rec:a.f.id,alt:a,bod,why:'Specified product is discontinued'+(bod.f.repl&&!r?' ('+bod.f.repl+')':'')}:{state:'source',rec:sp.specMfr?'spec':'',bod,why:'Specified product is discontinued and nothing in the archive replaces it'}}
   if(sp.specMfr){
     const carried=LIB.some(f=>brandIs(sp.specMfr,f)),miss=carried?'This '+sp.specMfr+' product'+(sp.cat?' ('+sp.cat+')':'')+' is not in the archive yet':sp.specMfr+' is not in the archive';
-    if(PB.length&&(sp.parts||[{code:sp.cat}]).some(q=>PRICEBOOK.find(PB,sp.specMfr,q.code)))return {state:'source',rec:'spec',alt,why:'The specified part is on your '+sp.specMfr+' price list'};
+    if(PB.length&&(sp.parts||[{code:sp.cat}]).some(q=>PRICEBOOK.find(PB,sp.specMfr,q.code)||PRICEBOOK.family(PB,sp.specMfr,q.code)))return {state:'source',rec:'spec',alt,why:'The specified part is on your '+sp.specMfr+' price list'};
     if(sp.flags.noSub)return {state:'source',rec:'spec',alt,why:'No substitutions allowed. '+miss};
     if(good(alt))return {state:'swap',rec:alt.f.id,alt,why:miss};
     return {state:'source',rec:'spec',alt,why:miss+(alt?'. The closest product has too many unknowns or differences to recommend':'')};
