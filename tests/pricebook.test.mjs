@@ -12,3 +12,11 @@ eq('exact number and same maker only', [P.find(books, 'ZZ', 'zz-100-bk')?.cost, 
 eq('search by words', P.search(books, 'track zz').list.map(x => x.code), ['ZZ-200']);
 const L = [{ maker: 'ZZ', items: [['ZZ-1', 'LED STEP LGT RECT', 5, '', '', 0]], map: new Map() }];
 eq('plain words find short forms', P.search(L, 'step light rectangular').n, 1);
+const F = P.read([['Part Number', 'Net Price'], ['WS-W100-BK', 40], ['WS-W100-WT', 40], ['WS-W200-27-BK', 50], ['WS-W200-27-WT', 50], ['WS-W200-30-BK', 60], ['AB-1C-D', 1], ['AB-1-CD', 2]]).items;
+const W = [{ maker: 'WAC', items: F, map: P.index(F) }];
+eq('dashes and slashes do not matter', P.find(W, 'WAC Lighting', 'WSW100 BK')?.code, 'WS-W100-BK');
+eq('two parts that look alike without dashes are not guessed', [P.find(W, 'WAC', 'AB1CD'), P.find(W, 'WAC', 'AB-1C-D')?.cost], [null, 1]);
+eq('missing finish, one cost for every version', (({ n, cost }) => [n, cost])(P.family(W, 'WAC', 'ws-w100')), [2, 40]);
+eq('missing options with different costs give a range, not a cost', (({ n, lo, hi, cost }) => [n, lo, hi, Number.isNaN(cost)])(P.family(W, 'WAC', 'WS-W200')), [3, 50, 60, true]);
+eq('a number cut inside a part, too short, or of another maker finds nothing', [P.family(W, 'WAC', 'WS-W10'), P.family(W, 'WAC', 'WS'), P.family(W, 'Other', 'WS-W100')], [null, null, null]);
+eq('dweLED is looked up on the WAC list, but does not replace it', [P.find(W, 'dweLED', 'WS-W100-BK')?.cost, P.covers('dweLED', 'WAC'), P.same('WAC', 'dweLED')], [40, false, false]);
